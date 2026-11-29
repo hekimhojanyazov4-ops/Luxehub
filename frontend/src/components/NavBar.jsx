@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
+import {
+  FiUser, FiHome, FiBox, FiBook
+} from 'react-icons/fi';
 
 const NavBar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,7 +17,7 @@ const NavBar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-brand">
-        <NavLink to="/" onClick={closeMenu}>
+        <NavLink className='navbar-brand-link' to="/" onClick={closeMenu}>
           Luxe<span>Hub</span>
         </NavLink>
       </div>
@@ -35,21 +38,24 @@ const NavBar = () => {
       <ul className={`nav-links ${isOpen ? "active" : ""}`}>
         <li className="nav-item">
           <NavLink to="/" end className={navLinkClass} onClick={closeMenu}>
+            <FiHome/>
             Home
           </NavLink>
         </li>
         <li className="nav-item">
           <NavLink to="/rooms" className={navLinkClass} onClick={closeMenu}>
+            <FiBox/>
             Suites
           </NavLink>
         </li>
         <li className="nav-item">
           <NavLink to="/contact" className={navLinkClass} onClick={closeMenu}>
-            Contact
+           <FiUser/> Contact
           </NavLink>
         </li>
         <li className="nav-item">
           <NavLink to="/about" className={navLinkClass} onClick={closeMenu}>
+            <FiBook/>
             About
           </NavLink>
         </li>

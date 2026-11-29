@@ -1,27 +1,32 @@
 import { useState } from "react";
-import { FiCalendar, FiUsers, FiHome } from "react-icons/fi";
+import { FiCalendar, FiUsers, FiHome, FiArrowRight } from "react-icons/fi";
 import heroBg from "../assets/hotel/heroBg.jpg";
 import '../css/Home.css'
+import {Link} from 'react-router-dom'
 
 
 import image1 from "../assets/hotel/5.jpg";
 import image2 from "../assets/hotel/2.jpg";
 
 
+
 const Home = () => {
     const [adults, setAdults] = useState(1);
     const [children, setChildren] = useState(0);
     const [rooms, setRooms] = useState(1);
+    
 
     return (
         <div className="wrapper">
             <div className="home" style={{ backgroundImage: `url(${heroBg})` }}>
                 <div className="left-section">
-                    <h1 className="hero-title">Enjoy A Luxury Experience</h1>
+                    <h1 className="hero-title">Enjoy A Luxuary Experience</h1>
                     <p className="hero-desc">
                        Where Timeless Elegance Meets Unrivaled Comfort.Subheadline: Step into a sanctuary of refined luxury, bespoke service, and unforgettable moments. From panoramic city views to Michelin-inspired dining, every detail of your stay is crafted to perfection.CTA: Reserve Your Stay
                     </p>
-                    <button className="hero-btn">Visit us</button>
+                    <Link className="hero-btn" to='/rooms' style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        Visit us<FiArrowRight/>
+                    </Link>
                 </div>
 
                 <div className="right-section">

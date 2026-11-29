@@ -187,3 +187,32 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+.email-form {
+    outline: none;
+    height: 50px;
+    width: 500px;
+    display: flex;
+    flex-direction: row;
+}
+
+.email {
+    padding: 8px 12px;
+    font-style: italic;
+    transition: all 0.5s ease;
+    border: none;
+}
+
+.email-btn {
+    border: none;
+    background-color: goldenrod;
+    padding: 12px;
+    color: white;
+    transition: all .5s ease;
+    cursor: pointer;
+}
+
+.email-btn:hover {
+    background-color: var(--secondary-color);
+}

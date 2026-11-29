@@ -1,9 +1,15 @@
-import React from 'react'
+import { getRooms } from '../api/rooms'
+import { useEffect } from 'react'
+import Room from '../components/Room'
+import '../css/Rooms.css'
+
 
 const Rooms = () => {
+
+
+
   return (
-    <div>
-      Rooms
+    <div className='rooms-container'>
     </div>
   )
 }

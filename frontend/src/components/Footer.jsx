@@ -101,6 +101,10 @@ const Footer = () => {
                         </ul>
                     </div>
                 </div>
+                <form className="email-form">
+                    <input type="email" required={true} placeholder="example@mail.ru" name="" className="email" />
+                    <button className="email-btn">Subscribe</button>
+                </form>
             </div>
 
             <div className="footer-bottom">
