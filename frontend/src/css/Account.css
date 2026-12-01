@@ -1,0 +1,93 @@
+.account-page {
+    display: grid;
+    min-height: 65vh;
+    place-items: center;
+    padding: 56px 20px;
+    background: #f8f5f2;
+}
+
+.account-form {
+    display: flex;
+    width: min(100%, 480px);
+    flex-direction: column;
+    gap: 16px;
+    padding: 34px;
+    border: 1px solid #e8e0db;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 16px 42px rgba(43, 33, 28, 0.08);
+}
+
+.account-eyebrow {
+    margin-bottom: -10px;
+    color: #a97958;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.account-form h1 {
+    color: #2b211c;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 32px;
+}
+
+.account-description {
+    margin-top: -10px;
+    color: #746b66;
+    line-height: 1.5;
+}
+
+.account-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #564a43;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.account-form input {
+    height: 43px;
+    padding: 0 11px;
+    border: 1px solid #ddd3cc;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.account-submit {
+    min-height: 46px;
+    border: 0;
+    border-radius: 6px;
+    background: #8d6249;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-submit:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.account-mode-toggle {
+    border: 0;
+    background: transparent;
+    color: #8d6249;
+    font: inherit;
+    cursor: pointer;
+}
+
+.account-error {
+    color: #a22d25;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    .account-form {
+        padding: 24px 18px;
+    }
+}

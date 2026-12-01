@@ -1,60 +1,134 @@
-.room-container {
-    display: flex;
-    flex-direction: column;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+.room-card {
+    overflow: hidden;
+    border: 1px solid #e8e0db;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 12px 30px rgba(43, 33, 28, 0.07);
+}
+
+.room-image {
+    display: block;
     width: 100%;
-    height: 100vh;
+    height: 230px;
+    object-fit: cover;
+    background: #eee8e2;
 }
 
-.rooms-header {
-    border: 1px solid silver;
-    height: 100px;
-    padding: 12px;
+.room-card-content {
+    padding: 22px;
+}
+
+.room-card-heading {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 1em;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
 }
 
-.rooms-title {
-    text-align: left;
-    font-family: "PlayFair Display";
-    text-transform: uppercase;
-    font-weight: 800;
-    font-size: 60px;
-    color: burlywood;
+.room-card-heading h2 {
+    margin-bottom: 0;
+    color: #2b211c;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 25px;
 }
 
-.room-search-form {
+.room-rating {
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: #f7f0e5;
+    color: #865c26;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.room-description {
+    min-height: 48px;
+    margin: 14px 0 8px;
+    color: #746b66;
+    line-height: 1.55;
+}
+
+.room-capacity {
+    margin-bottom: 12px;
+    color: #63574f;
+    font-size: 13px;
+}
+
+.room-price {
     display: flex;
-    border: 1px solid silver;
-    align-items: center;
-    border-radius: 2px;
-    width: 60%;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 18px;
+    color: #8d6249;
 }
 
-.room-search-form input {
-    transition: all 0.5s ease;
-    width: 300px;
-    padding: 13px;
-    font-size: 16px;
-    font-family: "PlayFair Display";
-    font-style: italic;
-    border: none;
-    width: 90%;
-    outline: none;
+.room-price s {
+    color: #9c928b;
+    font-size: 14px;
 }
 
-.room-search-form input:focus .room-search-form {
-    box-shadow: 0 0 0 3px burlywood;
+.room-price strong {
+    font-size: 23px;
 }
 
-.room-search-form button {
-    border: none;
-    padding: 12px 20px;
+.room-price span {
+    color: #746b66;
+    font-size: 13px;
+}
+
+.room-booking-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid #eee8e2;
+}
+
+.room-action {
+    min-height: 42px;
+    align-self: end;
+    border: 0;
+    border-radius: 6px;
+    background: #8d6249;
+    color: white;
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
-    width: 10%;
-    height: 40px;
-    background: transparent;
 }
 
+.room-action:hover:not(:disabled) {
+    background: #684630;
+}
+
+.room-action:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.room-reserve-action {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.room-message,
+.room-login-note {
+    margin: 12px 0 0;
+    color: #62544b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.room-login-note a {
+    color: #8d6249;
+    text-decoration: underline;
+}
+
+@media (max-width: 420px) {
+    .room-card-content {
+        padding: 16px;
+    }
+
+    .room-booking-form {
+        grid-template-columns: 1fr;
+    }
+}

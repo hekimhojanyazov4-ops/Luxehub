@@ -1,0 +1,137 @@
+.rooms-page {
+    max-width: 1280px;
+    min-height: 55vh;
+    margin: 0 auto;
+    padding: 72px 6% 88px;
+}
+
+.rooms-intro {
+    margin-bottom: 32px;
+    text-align: center;
+}
+
+.rooms-eyebrow,
+.room-eyebrow {
+    margin-bottom: 8px;
+    color: #a97958;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.rooms-title {
+    margin-bottom: 10px;
+    color: #2b211c;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(36px, 5vw, 56px);
+}
+
+.rooms-intro > p:last-child {
+    color: #746b66;
+}
+
+.rooms-filter-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 36px;
+    padding: 22px;
+    border: 1px solid #e8e0db;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgba(43, 33, 28, 0.06);
+}
+
+.rooms-filter-form label,
+.room-booking-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #564a43;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rooms-filter-form input,
+.rooms-filter-form select,
+.room-booking-form input,
+.room-booking-form select {
+    min-width: 0;
+    height: 42px;
+    padding: 0 10px;
+    border: 1px solid #ddd3cc;
+    border-radius: 6px;
+    background-color: white;
+    color: #302722;
+    font: inherit;
+}
+
+.rooms-filter-button,
+.rooms-pagination button {
+    min-height: 42px;
+    align-self: end;
+    border: 0;
+    border-radius: 6px;
+    background: #8d6249;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rooms-filter-button:hover,
+.rooms-pagination button:not(:disabled):hover {
+    background: #684630;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 24px;
+}
+
+.rooms-message {
+    padding: 30px 12px;
+    color: #63574f;
+    text-align: center;
+}
+
+.rooms-error {
+    color: #a22d25;
+}
+
+.rooms-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 32px;
+}
+
+.rooms-pagination button {
+    min-width: 100px;
+    padding: 0 14px;
+}
+
+.rooms-pagination button:disabled {
+    background: #c9c1bb;
+    cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+    .rooms-page {
+        padding: 48px 5% 64px;
+    }
+
+    .rooms-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 16px;
+    }
+}
+
+@media (max-width: 440px) {
+    .rooms-filter-form {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
 import {
@@ -60,9 +60,15 @@ const NavBar = () => {
           </NavLink>
         </li>
         <li className="nav-item">
-          <button className="reservation-btn" onClick={closeMenu}>
+          <NavLink to="/account" className={navLinkClass} onClick={closeMenu}>
+            <FiUser/>
+            Account
+          </NavLink>
+        </li>
+        <li className="nav-item">
+          <NavLink className="reservation-btn" to="/rooms" onClick={closeMenu}>
             RESERVE NOW
-          </button>
+          </NavLink>
         </li>
       </ul>
     </nav>

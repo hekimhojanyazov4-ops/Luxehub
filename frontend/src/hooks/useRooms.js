@@ -1,36 +1,15 @@
-// src/hooks/useRooms.js
-import { useEffect, useState } from "react";
-import { fetchRooms } from "../lib/rooms";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchRooms } from "../redux/RoomSlice";
 
 export function useRooms(filters = {}) {
-    const [rooms, setRooms] = useState([]);
-    const [count, setCount] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const dispatch = useDispatch();
+    const roomState = useSelector((state) => state.room);
+    const filtersKey = JSON.stringify(filters);
 
     useEffect(() => {
-        let cancelled = false;
-        setLoading(true);
-        setError(null);
-        fetchRooms(filters)
-            .then((data) => {
-                if (cancelled) return;
-                setRooms(Array.isArray(data) ? data : (data.results ?? []));
-                setCount(Array.isArray(data) ? data.length : (data.count ?? 0));
-            })
-            .catch((err) => {
-                if (cancelled) return;
-                setError(
-                    err.response?.data?.detail ||
-                        err.message ||
-                        "Rooms load error",
-                );
-            })
-            .finally(() => !cancelled && setLoading(false));
-        return () => {
-            cancelled = true;
-        };
-    }, [JSON.stringify(filters)]);
+        dispatch(fetchRooms(JSON.parse(filtersKey)));
+    }, [dispatch, filtersKey]);
 
-    return { rooms, count, loading, error };
+    return roomState;
 }

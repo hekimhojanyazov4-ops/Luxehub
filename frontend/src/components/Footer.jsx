@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import '../css/Footer.css'
+import { subscribeToNewsletter } from "../api/rooms";
 import {
     FiFacebook,
     FiInstagram,
@@ -38,6 +40,29 @@ const SOCIALS = [
 
 const Footer = () => {
     const year = new Date().getFullYear();
+    const [newsletterMessage, setNewsletterMessage] = useState("");
+    const [subscribing, setSubscribing] = useState(false);
+
+    const subscribe = async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const email = new FormData(form).get("email");
+        setSubscribing(true);
+        setNewsletterMessage("");
+        try {
+            await subscribeToNewsletter(email);
+            setNewsletterMessage("Thanks for subscribing.");
+            form.reset();
+        } catch (error) {
+            setNewsletterMessage(
+                error.response?.data?.email?.[0] ||
+                error.response?.data?.detail ||
+                "Subscription failed. Please try again.",
+            );
+        } finally {
+            setSubscribing(false);
+        }
+    };
 
     return (
         <footer className="site-footer">
@@ -101,10 +126,20 @@ const Footer = () => {
                         </ul>
                     </div>
                 </div>
-                <form className="email-form">
-                    <input type="email" required={true} placeholder="example@mail.ru" name="" className="email" />
-                    <button className="email-btn">Subscribe</button>
+                <form className="email-form" onSubmit={subscribe}>
+                    <input
+                        type="email"
+                        required
+                        placeholder="example@mail.ru"
+                        name="email"
+                        className="email"
+                        aria-label="Email address for newsletter"
+                    />
+                    <button className="email-btn" disabled={subscribing}>
+                        {subscribing ? "Submitting..." : "Subscribe"}
+                    </button>
                 </form>
+                {newsletterMessage && <p className="newsletter-message" role="status">{newsletterMessage}</p>}
             </div>
 
             <div className="footer-bottom">

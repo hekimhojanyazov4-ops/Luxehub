@@ -1,15 +1,15 @@
-import { publicApi, api } from "./client";
+import { api, publicApi } from "./client";
 
-
-export async function register({ email, password, first_name, last_name, ...rest }) {
-    const { data } = await publicApi.post("/auth/register/", {
-        email, password, first_name, last_name, ...rest
-    });
+export async function register(user) {
+    const { data } = await publicApi.post("/auth/register/", user);
     return data;
 }
 
-export const login = async ({ email, password }) => {
-    const { data } = await publicApi.post("/auth/token/", { email, password });
+export async function login({ username, email, password }) {
+    const { data } = await publicApi.post("/token/", {
+        username: username || email,
+        password,
+    });
     localStorage.setItem("access", data.access);
     localStorage.setItem("refresh", data.refresh);
     return data;
@@ -20,9 +20,7 @@ export function logout() {
     localStorage.removeItem("refresh");
 }
 
-
 export async function me() {
-    const { data } = await api.get("/auth/me");
-    return data
+    const { data } = await api.get("/auth/me/");
+    return data;
 }
-

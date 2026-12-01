@@ -6,6 +6,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import Rooms from './pages/Rooms'
+import Account from './pages/Account'
 
 
 
@@ -21,6 +22,7 @@ const App = () => {
           <Route path='/about' element={<About />}></Route>
           <Route path='/rooms' element={<Rooms />}></Route>
           <Route path='/contact' element={<Contact/>}></Route>
+          <Route path='/account' element={<Account/>}></Route>
         </Routes>
        </main>
       <Footer/>
