@@ -1,2 +1,40 @@
-# Luxehub
-Hotel room booking app with react
+# LuxeHub
+
+LuxeHub is a hotel room booking application with a React/Vite frontend and a
+Django REST Framework API.
+
+## Run locally
+
+1. Configure `backend/.env` with a Django `SECRET_KEY`. Do not commit secrets.
+2. From `backend`, activate the project's Python environment and run database
+   migrations and the API:
+
+   ```powershell
+   .\venv\Scripts\Activate.ps1
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+3. From `frontend`, install the dependencies and start Vite:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+The frontend uses `http://127.0.0.1:8000/api` by default. To use another API
+address, set `VITE_API_BASE_URL` to the API root URL (for example,
+`http://localhost:8000/api`) before starting or building the frontend. The
+backend must allow the frontend's origin in `CORS_ALLOWED_ORIGINS`.
+
+## Connected flows
+
+- Browse, filter, and paginate active rooms from `GET /api/rooms/`.
+- Check room dates with `POST /api/rooms/{id}/check_availability/`.
+- Register at `/api/auth/register/`; sign in at `/api/token/` with username or
+  email and password.
+- Submit a reservation to `POST /api/reservations/` while signed in.
+- Subscribe from the footer using `POST /api/newsletter/`.
+
+Room and reservation records are managed through the Django API; payment
+processing is not part of the current booking flow.
