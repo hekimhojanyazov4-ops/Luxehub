@@ -1,72 +1,178 @@
-import { useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+import {
+    FiUsers,
+    FiCalendar,
+    FiArrowRight,
+    FiCheckCircle,
+    FiXCircle,
+    FiStar,
+    FiWifi,
+    FiMaximize2,
+    FiShield,
+} from "react-icons/fi";
+
 import { checkRoomAvailability, createReservation } from "../api/rooms";
+
 import { BASE_URL } from "../api/client";
 import fallbackImage from "../assets/hotel/5.jpg";
 import "../css/Room.css";
 
 const localToday = new Date();
 localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+
 const today = localToday.toISOString().slice(0, 10);
 
 function dayAfter(dateString) {
     if (!dateString) return today;
+
     const date = new Date(`${dateString}T00:00:00`);
     date.setDate(date.getDate() + 1);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+    ].join("-");
 }
 
 function getErrorMessage(error) {
     const data = error.response?.data;
+
     if (typeof data === "string") return data;
     if (data?.detail) return data.detail;
+
     if (data && typeof data === "object") {
-        return Object.values(data).flat().join(" ");
+        return Object.values(data)
+            .flat()
+            .map((item) =>
+                typeof item === "string" ? item : JSON.stringify(item),
+            )
+            .join(" ");
     }
+
     return error.message || "Something went wrong. Please try again.";
 }
 
-export default function Room({ room, checkIn = "", checkOut = "" }) {
+function getRoomImage(room) {
+    const imagePath = room.images?.[0]?.image;
+
+    if (!imagePath) return fallbackImage;
+
+    try {
+        return new URL(imagePath, `${BASE_URL.replace(/\/api\/?$/, "")}/`).href;
+    } catch {
+        return fallbackImage;
+    }
+}
+
+export default function Room({
+    room,
+    checkIn = "",
+    checkOut = "",
+    initialGuests = 1,
+}) {
     const navigate = useNavigate();
-    const [dates, setDates] = useState({ check_in: checkIn, check_out: checkOut });
-    const [guests, setGuests] = useState(1);
-    const [available, setAvailable] = useState(false);
+    const cardRef = useRef(null);
+
+    const [dates, setDates] = useState({
+        check_in: checkIn,
+        check_out: checkOut,
+    });
+
+    const [guests, setGuests] = useState(
+        Math.min(Number(initialGuests) || 1, room.capacity),
+    );
+
+    const [image, setImage] = useState(() => getRoomImage(room));
+    const [available, setAvailable] = useState(null);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const [reservationSuccess, setReservationSuccess] = useState(false);
 
-    const imagePath = room.images?.[0]?.image;
-    const imageUrl = imagePath
-        ? new URL(imagePath, `${BASE_URL.replace(/\/api\/?$/, "")}/`).href
-        : fallbackImage;
-    const price = room.discount_price_per_night || room.price_per_night;
+    const price = Number(room.discount_price_per_night || room.price_per_night);
+
+    const hasDiscount =
+        room.discount_price_per_night != null &&
+        Number(room.discount_price_per_night) < Number(room.price_per_night);
+
+    const isAuthenticated = Boolean(localStorage.getItem("access"));
+
+    useEffect(() => {
+        setDates({
+            check_in: checkIn,
+            check_out: checkOut,
+        });
+
+        setGuests(Math.min(Number(initialGuests) || 1, room.capacity));
+
+        setAvailable(null);
+        setMessage("");
+        setReservationSuccess(false);
+    }, [checkIn, checkOut, initialGuests, room.id, room.capacity]);
 
     const updateDate = (event) => {
         const { name, value } = event.target;
+
         setDates((current) => {
-            const updated = { ...current, [name]: value };
-            if (name === "check_in" && updated.check_out <= updated.check_in) {
+            const updated = {
+                ...current,
+                [name]: value,
+            };
+
+            if (
+                name === "check_in" &&
+                updated.check_out &&
+                updated.check_out <= value
+            ) {
                 updated.check_out = "";
             }
+
             return updated;
         });
-        setAvailable(false);
+
+        setAvailable(null);
         setMessage("");
+        setReservationSuccess(false);
     };
 
     const checkAvailability = async (event) => {
         event.preventDefault();
-        if (dates.check_out <= dates.check_in) {
-            setMessage("Check-out must be after check-in.");
-            setAvailable(false);
+
+        if (!dates.check_in || !dates.check_out) {
+            setMessage("Please select both dates.");
             return;
         }
+
+        if (dates.check_in < today) {
+            setMessage("Check-in cannot be in the past.");
+            return;
+        }
+
+        if (dates.check_out <= dates.check_in) {
+            setMessage("Check-out must be after check-in.");
+            return;
+        }
+
         setLoading(true);
+        setAvailable(null);
         setMessage("");
+        setReservationSuccess(false);
+
         try {
             const result = await checkRoomAvailability(room.id, dates);
-            setAvailable(result.available);
-            setMessage(result.available ? "This room is available for your dates." : "This room is not available for those dates.");
+
+            setAvailable(Boolean(result.available));
+
+            setMessage(
+                result.available
+                    ? "Excellent! This room is available for your selected dates."
+                    : "This room is not available for your selected dates.",
+            );
         } catch (error) {
+            setAvailable(null);
             setMessage(getErrorMessage(error));
         } finally {
             setLoading(false);
@@ -74,21 +180,33 @@ export default function Room({ room, checkIn = "", checkOut = "" }) {
     };
 
     const reserveRoom = async () => {
-        if (!localStorage.getItem("access")) {
-            navigate("/account?next=/rooms");
+        if (!isAuthenticated) {
+            const next = encodeURIComponent(
+                `/rooms?check_in=${dates.check_in}&check_out=${dates.check_out}`,
+            );
+
+            navigate(`/account?next=${next}`);
             return;
         }
 
+        if (!available || loading) return;
+
         setLoading(true);
         setMessage("");
+
         try {
             await createReservation({
                 room: room.id,
                 ...dates,
                 guests_count: Number(guests),
             });
-            setMessage("Reservation request submitted. You can review its status with the hotel.");
+
+            setReservationSuccess(true);
             setAvailable(false);
+
+            setMessage(
+                "Your reservation request has been submitted successfully.",
+            );
         } catch (error) {
             setMessage(getErrorMessage(error));
         } finally {
@@ -96,85 +214,248 @@ export default function Room({ room, checkIn = "", checkOut = "" }) {
         }
     };
 
+    const handlePointerMove = (event) => {
+        if (
+            window.matchMedia("(pointer: coarse)").matches ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            return;
+        }
+
+        const rect = cardRef.current.getBoundingClientRect();
+
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+
+        cardRef.current.style.setProperty("--rotate-x", `${(0.5 - y) * 4}deg`);
+
+        cardRef.current.style.setProperty("--rotate-y", `${(x - 0.5) * 4}deg`);
+    };
+
+    const resetPointer = () => {
+        if (!cardRef.current) return;
+
+        cardRef.current.style.setProperty("--rotate-x", "0deg");
+        cardRef.current.style.setProperty("--rotate-y", "0deg");
+    };
+
     return (
-        <article className="room-card">
-            <img
-                className="room-image"
-                src={imageUrl}
-                alt={`${room.room_type} room ${room.number}`}
-                onError={(event) => {
-                    event.currentTarget.src = fallbackImage;
-                }}
-            />
-            <div className="room-card-content">
-                <div className="room-card-heading">
-                    <div>
-                        <p className="room-eyebrow">{room.room_type}</p>
-                        <h2>Room {room.number}</h2>
-                    </div>
-                    {room.average_rating != null && (
-                        <span className="room-rating" aria-label={`Rated ${room.average_rating} out of 5`}>
-                            ★ {room.average_rating}
+        <article
+            className="room-card"
+            ref={cardRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={resetPointer}
+        >
+            {/* IMAGE */}
+            <div className="room-image-wrapper">
+                <img
+                    className="room-image"
+                    src={image}
+                    alt={`${room.room_type} room ${room.number}`}
+                    loading="lazy"
+                    onError={() => {
+                        if (image !== fallbackImage) {
+                            setImage(fallbackImage);
+                        }
+                    }}
+                />
+
+                <div className="room-image-overlay" />
+
+                <div className="room-image-top">
+                    <span className="room-type-badge">{room.room_type}</span>
+
+                    {hasDiscount && (
+                        <span className="room-discount-badge">
+                            SPECIAL OFFER
                         </span>
                     )}
                 </div>
-                <p className="room-description">{room.description}</p>
-                <p className="room-capacity">Up to {room.capacity} guests</p>
-                <p className="room-price">
-                    {room.discount_price_per_night && (
-                        <s>${room.price_per_night}</s>
-                    )}
-                    <strong>${price}</strong> <span>per night</span>
+
+                {room.average_rating != null && (
+                    <div className="room-image-rating">
+                        <FiStar />
+                        {Number(room.average_rating).toFixed(1)}
+                    </div>
+                )}
+
+                <span className="room-image-number">ROOM {room.number}</span>
+            </div>
+
+            {/* CONTENT */}
+            <div className="room-card-content">
+                <div className="room-card-heading">
+                    <div>
+                        <span className="room-card-category">
+                            LUXEHUB COLLECTION
+                        </span>
+
+                        <h2>{room.room_type} Room</h2>
+                    </div>
+
+                    <div className="room-price">
+                        {hasDiscount && (
+                            <del>
+                                ${Number(room.price_per_night).toFixed(2)}
+                            </del>
+                        )}
+
+                        <strong>${price.toFixed(2)}</strong>
+                        <span>/ night</span>
+                    </div>
+                </div>
+
+                <p className="room-description">
+                    {room.description ||
+                        "Enjoy an elegant accommodation experience with comfort and thoughtful details."}
                 </p>
 
-                <form className="room-booking-form" onSubmit={checkAvailability}>
-                    <label>
-                        Check in
-                        <input
-                            type="date"
-                            name="check_in"
-                            value={dates.check_in}
-                            min={today}
-                            onChange={updateDate}
-                            required
-                        />
-                    </label>
-                    <label>
-                        Check out
-                        <input
-                            type="date"
-                            name="check_out"
-                            value={dates.check_out}
-                            min={dayAfter(dates.check_in)}
-                            onChange={updateDate}
-                            required
-                        />
-                    </label>
-                    <label>
-                        Guests
-                        <select
-                            value={guests}
-                            onChange={(event) => setGuests(event.target.value)}
-                        >
-                            {Array.from({ length: room.capacity }, (_, index) => index + 1).map((count) => (
-                                <option key={count} value={count}>{count}</option>
-                            ))}
-                        </select>
-                    </label>
-                    <button className="room-action" type="submit" disabled={loading}>
-                        {loading ? "Please wait..." : "Check availability"}
+                {/* FEATURES */}
+                <div className="room-features">
+                    <span>
+                        <FiUsers />
+                        {room.capacity} Guests
+                    </span>
+
+                    <span>
+                        <FiMaximize2 />
+                        {room.area ? `${room.area} m²` : "Premium space"}
+                    </span>
+
+                    <span>
+                        <FiWifi />
+                        Free Wi-Fi
+                    </span>
+                </div>
+
+                {/* BOOKING FORM */}
+                <form
+                    className="room-booking-form"
+                    onSubmit={checkAvailability}
+                >
+                    <div className="room-booking-title">
+                        <FiCalendar />
+                        <span>Check your dates</span>
+                    </div>
+
+                    <div className="room-booking-fields">
+                        <label>
+                            Check in
+                            <input
+                                type="date"
+                                name="check_in"
+                                value={dates.check_in}
+                                min={today}
+                                onChange={updateDate}
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Check out
+                            <input
+                                type="date"
+                                name="check_out"
+                                value={dates.check_out}
+                                min={dayAfter(dates.check_in)}
+                                onChange={updateDate}
+                                required
+                            />
+                        </label>
+
+                        <label className="room-guests-field">
+                            Guests
+                            <select
+                                value={guests}
+                                onChange={(event) => {
+                                    setGuests(Number(event.target.value));
+                                    setAvailable(null);
+                                    setMessage("");
+                                }}
+                            >
+                                {Array.from(
+                                    { length: room.capacity },
+                                    (_, index) => index + 1,
+                                ).map((number) => (
+                                    <option key={number} value={number}>
+                                        {number}{" "}
+                                        {number === 1 ? "Guest" : "Guests"}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+
+                    <button
+                        className="room-check-button"
+                        type="submit"
+                        disabled={loading || reservationSuccess}
+                    >
+                        {loading ? (
+                            <>
+                                <span className="room-spinner" />
+                                Checking...
+                            </>
+                        ) : (
+                            <>
+                                Check availability
+                                <FiArrowRight />
+                            </>
+                        )}
                     </button>
                 </form>
 
-                {message && <p className="room-message" role="status">{message}</p>}
+                {/* STATUS */}
+                {message && (
+                    <div
+                        className={`room-status ${
+                            reservationSuccess
+                                ? "success"
+                                : available === false
+                                  ? "unavailable"
+                                  : available === true
+                                    ? "available"
+                                    : "neutral"
+                        }`}
+                        role="status"
+                    >
+                        {reservationSuccess ? (
+                            <FiCheckCircle />
+                        ) : available === true ? (
+                            <FiCheckCircle />
+                        ) : available === false ? (
+                            <FiXCircle />
+                        ) : (
+                            <FiShield />
+                        )}
+
+                        <span>{message}</span>
+                    </div>
+                )}
+
+                {/* RESERVE */}
                 {available && (
-                    <button className="room-action room-reserve-action" type="button" onClick={reserveRoom} disabled={loading}>
+                    <button
+                        type="button"
+                        className="room-reserve-button"
+                        onClick={reserveRoom}
+                        disabled={loading}
+                    >
                         Reserve this room
+                        <FiArrowRight />
                     </button>
                 )}
-                {!localStorage.getItem("access") && (
+
+                {reservationSuccess && (
+                    <Link to="/reservations" className="room-reservation-link">
+                        View your reservations <FiArrowRight />
+                    </Link>
+                )}
+
+                {!isAuthenticated && (
                     <p className="room-login-note">
-                        A reservation requires an account. <Link to="/account">Sign in or create one</Link>.
+                        <FiShield />
+                        Sign in to complete your reservation.
                     </p>
                 )}
             </div>
