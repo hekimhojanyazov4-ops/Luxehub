@@ -191,13 +191,16 @@
 
 .email-form {
     outline: none;
-    height: 50px;
-    width: 500px;
+    min-height: 50px;
+    width: min(100%, 500px);
+    max-width: 100%;
     display: flex;
     flex-direction: row;
 }
 
 .email {
+    min-width: 0;
+    flex: 1;
     padding: 8px 12px;
     font-style: italic;
     transition: all 0.5s ease;
@@ -215,4 +218,9 @@
 
 .email-btn:hover {
     background-color: var(--secondary-color);
+}
+
+.newsletter-message {
+    color: var(--text-light);
+    font-size: 13px;
 }

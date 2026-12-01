@@ -46,7 +46,7 @@ const Footer = () => {
     const subscribe = async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
-        const email = new FormData(form).get("email");
+        const email = String(new FormData(form).get("email") || "");
         setSubscribing(true);
         setNewsletterMessage("");
         try {

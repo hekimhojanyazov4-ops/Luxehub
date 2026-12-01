@@ -24,14 +24,16 @@ export default function Rooms() {
     const dispatch = useDispatch();
     const { rooms, count, loading, error } = useSelector((state) => state.room);
     const [filters, setFilters] = useState(getInitialFilters);
+    const [appliedFilters, setAppliedFilters] = useState(getInitialFilters);
     const [page, setPage] = useState(1);
+    const appliedFiltersKey = JSON.stringify(appliedFilters);
 
     useEffect(() => {
         const query = Object.fromEntries(
-            Object.entries(filters).filter(([key, value]) => value && key !== "check_in" && key !== "check_out"),
+            Object.entries(JSON.parse(appliedFiltersKey)).filter(([key, value]) => value && key !== "check_in" && key !== "check_out"),
         );
         dispatch(fetchRooms({ ...query, page }));
-    }, [dispatch, filters.room_type, filters.guests, filters.min_price, filters.max_price, page]);
+    }, [dispatch, appliedFiltersKey, page]);
 
     const updateFilter = (event) => {
         setFilters((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -40,6 +42,7 @@ export default function Rooms() {
     const submitFilters = (event) => {
         event.preventDefault();
         setPage(1);
+        setAppliedFilters(filters);
     };
 
     return (
@@ -110,7 +113,7 @@ export default function Rooms() {
                         Previous
                     </button>
                     <span>Page {page}</span>
-                    <button type="button" onClick={() => setPage((current) => current + 1)} disabled={rooms.length < 12}>
+                    <button type="button" onClick={() => setPage((current) => current + 1)} disabled={page * 12 >= count}>
                         Next
                     </button>
                 </div>

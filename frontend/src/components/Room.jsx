@@ -2,10 +2,19 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { checkRoomAvailability, createReservation } from "../api/rooms";
 import { BASE_URL } from "../api/client";
-import fallbackImage from "../assets/hotel/1.jpg";
+import fallbackImage from "../assets/hotel/5.jpg";
 import "../css/Room.css";
 
-const today = new Date().toISOString().slice(0, 10);
+const localToday = new Date();
+localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+const today = localToday.toISOString().slice(0, 10);
+
+function dayAfter(dateString) {
+    if (!dateString) return today;
+    const date = new Date(`${dateString}T00:00:00`);
+    date.setDate(date.getDate() + 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 function getErrorMessage(error) {
     const data = error.response?.data;
@@ -32,13 +41,25 @@ export default function Room({ room, checkIn = "", checkOut = "" }) {
     const price = room.discount_price_per_night || room.price_per_night;
 
     const updateDate = (event) => {
-        setDates((current) => ({ ...current, [event.target.name]: event.target.value }));
+        const { name, value } = event.target;
+        setDates((current) => {
+            const updated = { ...current, [name]: value };
+            if (name === "check_in" && updated.check_out <= updated.check_in) {
+                updated.check_out = "";
+            }
+            return updated;
+        });
         setAvailable(false);
         setMessage("");
     };
 
     const checkAvailability = async (event) => {
         event.preventDefault();
+        if (dates.check_out <= dates.check_in) {
+            setMessage("Check-out must be after check-in.");
+            setAvailable(false);
+            return;
+        }
         setLoading(true);
         setMessage("");
         try {
@@ -124,7 +145,7 @@ export default function Room({ room, checkIn = "", checkOut = "" }) {
                             type="date"
                             name="check_out"
                             value={dates.check_out}
-                            min={dates.check_in || today}
+                            min={dayAfter(dates.check_in)}
                             onChange={updateDate}
                             required
                         />

@@ -1,4 +1,4 @@
-import { FiAirplay, FiArrowRight, FiMessageSquare, FiPaperclip, FiSend } from 'react-icons/fi'
+import { FiSend } from 'react-icons/fi'
 import '../css/Contact.css'
 import { LuMail, LuMessageSquare, LuContact } from 'react-icons/lu'
 

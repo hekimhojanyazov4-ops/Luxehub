@@ -4,6 +4,16 @@ import heroBg from "../assets/hotel/heroBg.jpg";
 import '../css/Home.css'
 import { Link, useNavigate } from 'react-router-dom'
 
+const today = new Date();
+today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+const minimumDate = today.toISOString().slice(0, 10);
+
+function getNextDate(dateString) {
+    if (!dateString) return minimumDate;
+    const date = new Date(`${dateString}T00:00:00`);
+    date.setDate(date.getDate() + 1);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 const Home = () => {
     const navigate = useNavigate();
@@ -50,12 +60,16 @@ const Home = () => {
                                 <div className="input-icon-group">
                                     <FiCalendar className="field-icon" />
                                     <input
-                                        name="check-in"
+                                        name="check_in"
                                         id="check-in"
                                         type="date"
                                         className="check-date"
                                         value={checkIn}
-                                        onChange={(event) => setCheckIn(event.target.value)}
+                                        min={minimumDate}
+                                        onChange={(event) => {
+                                            setCheckIn(event.target.value);
+                                            if (checkOut <= event.target.value) setCheckOut("");
+                                        }}
                                         required
                                     />
                                 </div>
@@ -73,7 +87,7 @@ const Home = () => {
                                         type="date"
                                         className="check-date"
                                         value={checkOut}
-                                        min={checkIn || undefined}
+                                        min={getNextDate(checkIn)}
                                         onChange={(event) => setCheckOut(event.target.value)}
                                         required
                                     />
