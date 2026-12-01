@@ -1,10 +1,10 @@
-import { createSlice } from 'react-redux'
+import { createSlice } from '@reduxjs/toolkit'
 
-const initialState = {
+const initialState = {  
     loading: false
 }
 
-export const appSlice = createSlice((
+export const appSlice = createSlice({
     name: 'app',
     initialState,
     reducers: {
@@ -13,7 +13,7 @@ export const appSlice = createSlice((
     extraReducers: (builder) => {
 
     }
-))
+})
 
 export const { } = appSlice.actions
 export default appSlice.reducer

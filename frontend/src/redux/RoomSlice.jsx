@@ -1,21 +1,19 @@
-import { CreateSlice } from 'react-redux'
+import { createSlice } from '@reduxjs/toolkit'
 
 
 
-const initialState = [
-    rooms = [],
+const initialState = {
+    rooms: [],
     selectedRoom: {},
     loading: false,
-]
+}
 
-export const roomSlice = createSlice(
+export const roomSlice = createSlice({
     name: 'room',
     initialState,
     reducers: {},
-    extraReducers: (builder) => (
+    extraReducers: (builder) => {}
+})
 
-    )
-)
-
-export const { } = roomSlice.actions;
+export const {} = roomSlice.actions;
 export default roomSlice.reducer

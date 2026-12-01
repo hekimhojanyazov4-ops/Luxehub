@@ -65,7 +65,7 @@
     width: 100%;
     height: 50px;
     border: 1px solid silver;
-    transition: all 0.5s ease;
+    transition: all 0.3s ease;
     padding: 4px 12px;
     border-radius: 2px;
     background: whitesmoke;
@@ -96,12 +96,13 @@
     outline: none;
     padding: 6px 8px;
     border: 1px solid silver;
-    transition: all 0.5s ease;
+    transition: all 0.3s ease;
     font-size: 16px;
     font-style: italic;
     font-family: "PlayFair Display";
     background: whitesmoke;
     letter-spacing: 2px;
+    resize: none;
 }
 
 .message::placeholder {
