@@ -96,6 +96,25 @@ class TokenLoginTests(APITestCase):
         self.assertEqual(response.status_code, 401)
         self.assertIn("Verify your email", response.data["detail"])
 
+    def test_invalid_password_does_not_reveal_verification_state(self):
+        User.objects.create_user(
+            username="unverified-private",
+            email="unverified-private@example.com",
+            password="SecurePass123!",
+            first_name="Private",
+            last_name="Guest",
+            phone="+99364123459",
+        )
+
+        response = self.client.post(
+            reverse("token_obtain_pair"),
+            {"username": "unverified-private", "password": "WrongPassword123!"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn("Verify your email", response.data["detail"])
+
     def test_verification_token_confirms_user_and_cannot_verify_another_email(self):
         user = User.objects.get(username="luxe-guest")
         token = signing.dumps(

@@ -18,15 +18,14 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
             user = user_model.objects.filter(email__iexact=identifier).only("username").first()
             if user:
                 attrs["username"] = user.get_username()
-        else:
-            user = user_model.objects.filter(username__iexact=identifier).first()
 
-        if user and not user.is_email_verified:
+        data = super().validate(attrs)
+        if not self.user.is_email_verified:
             raise AuthenticationFailed(
                 "Verify your email address before signing in."
             )
 
-        return super().validate(attrs)
+        return data
 
 
 class MyTokenObtainPairView(TokenObtainPairView):
