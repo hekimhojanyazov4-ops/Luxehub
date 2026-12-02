@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
     LuMail,
     LuMessageSquare,
@@ -13,19 +14,43 @@ import {
     LuCheck,
 } from "react-icons/lu";
 
+import { me } from "../api/auth";
+import { sendContactMessage } from "../api/contact";
 import "../css/Contact.css";
 
-const Contact = ({ onSubmit }) => {
+const Contact = () => {
     const [form, setForm] = useState({
         email: "",
         message: "",
     });
-
+    const [authStatus, setAuthStatus] = useState(() =>
+        localStorage.getItem("access") ? "checking" : "signed-out",
+    );
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState({
         type: "",
         message: "",
     });
+
+    useEffect(() => {
+        if (!localStorage.getItem("access")) return undefined;
+
+        let active = true;
+        me()
+            .then((user) => {
+                if (!active) return;
+                setForm((current) => ({ ...current, email: user.email }));
+                setAuthStatus("authenticated");
+            })
+            .catch(() => {
+                if (!active) return;
+                setAuthStatus("signed-out");
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const handleChange = (event) => {
         setForm((current) => ({
@@ -39,11 +64,8 @@ const Contact = ({ onSubmit }) => {
     const handleSubmit = async (event) => {
         event.preventDefault();
 
-        if (!onSubmit) {
-            setStatus({
-                type: "error",
-                message: "Message delivery is not configured yet.",
-            });
+        if (authStatus !== "authenticated") {
+            setStatus({ type: "error", message: "Sign in to send a message." });
             return;
         }
 
@@ -51,17 +73,18 @@ const Contact = ({ onSubmit }) => {
         setStatus({ type: "", message: "" });
 
         try {
-            await onSubmit(form);
+            await sendContactMessage({ message: form.message });
 
-            setForm({ email: "", message: "" });
+            setForm((current) => ({ ...current, message: "" }));
             setStatus({
                 type: "success",
-                message: "Your message has been sent successfully.",
+                message: "Your message has been delivered to LuxeHub support.",
             });
         } catch (error) {
             setStatus({
                 type: "error",
                 message:
+                    error.response?.data?.detail ||
                     error.message ||
                     "Unable to send your message. Please try again.",
             });
@@ -106,10 +129,11 @@ const Contact = ({ onSubmit }) => {
                             thoughts, we'd love to hear from you.
                         </p>
 
+                        {authStatus === "authenticated" ? (
                         <form className="contact-form" onSubmit={handleSubmit}>
                             <div className="contact-field">
                                 <label htmlFor="contact-email">
-                                    Email address
+                                    Your account email
                                 </label>
 
                                 <div className="contact-input-wrap">
@@ -121,9 +145,8 @@ const Contact = ({ onSubmit }) => {
                                         type="email"
                                         placeholder="you@example.com"
                                         value={form.email}
-                                        onChange={handleChange}
-                                        autoComplete="email"
-                                        required
+                                        readOnly
+                                        aria-readonly="true"
                                     />
                                 </div>
                             </div>
@@ -189,6 +212,29 @@ const Contact = ({ onSubmit }) => {
                                 Your information is treated with care.
                             </p>
                         </form>
+                        ) : (
+                            <div className="contact-auth-panel" role="status">
+                                <span className="contact-eyebrow">
+                                    {authStatus === "checking"
+                                        ? "CHECKING YOUR ACCOUNT"
+                                        : "ACCOUNT REQUIRED"}
+                                </span>
+                                <p>
+                                    {authStatus === "checking"
+                                        ? "Please wait while we confirm your sign-in."
+                                        : "Sign in to send a message directly to our support team."}
+                                </p>
+                                {authStatus === "signed-out" && (
+                                    <Link
+                                        to={`/account?next=${encodeURIComponent("/contact")}`}
+                                        className="contact-submit"
+                                    >
+                                        <span>Sign in to contact us</span>
+                                        <LuSend size={18} />
+                                    </Link>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {/* Information panel */}

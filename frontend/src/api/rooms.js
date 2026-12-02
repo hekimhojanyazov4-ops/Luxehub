@@ -39,6 +39,16 @@ export async function createReservation(reservation) {
     return data;
 }
 
+export async function getReservations(params = {}) {
+    const { data } = await api.get("/reservations/", { params });
+    return data;
+}
+
+export async function cancelReservation(id) {
+    const { data } = await api.post(`/reservations/${id}/cancel/`);
+    return data;
+}
+
 export async function subscribeToNewsletter(email) {
     const { data } = await publicApi.post("/newsletter/", { email });
     return data;

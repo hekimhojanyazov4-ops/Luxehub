@@ -1,14 +1,20 @@
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core import signing
 
 from .models import Favourite, NewsLetterSubscriber, Payment, Reservation, Review, Room, RoomImage
 from .permissions import IsAdminOrManager, IsAdminOrManagerOrReadOnly, IsOwnerOrAdminOrManager
 from .serializers import (
     FavouriteSerializer,
+    ContactMessageSerializer,
     NewsLetterSubscriberSerializer,
     PaymentSerializer,
     RegisterSerializer,
+    ResendVerificationSerializer,
     ReservationSerializer,
     ReservationStatusUpdateSerializer,
     ReviewSerializer,
@@ -17,6 +23,14 @@ from .serializers import (
     RoomSerializer,
     UserSerializer,
 )
+from .services import (
+    EMAIL_VERIFICATION_SALT,
+    EmailDeliveryError,
+    send_contact_email,
+    send_verification_email,
+)
+
+User = get_user_model()
 
 
 # ---------------------------------------------------------------------
@@ -29,6 +43,118 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+
+        try:
+            send_verification_email(user)
+        except EmailDeliveryError as error:
+            return Response(
+                {
+                    "detail": (
+                        "Your account was created, but the verification email "
+                        f"could not be sent. {error}"
+                    )
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(
+            {"detail": "Account created. Check your email to verify your account."},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ResendVerificationView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = ResendVerificationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = User.objects.filter(
+            email__iexact=serializer.validated_data["email"]
+        ).first()
+
+        if user and not user.is_email_verified:
+            try:
+                send_verification_email(user)
+            except EmailDeliveryError as error:
+                return Response(
+                    {"detail": str(error)},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+
+        return Response(
+            {
+                "detail": (
+                    "If an unverified account uses that address, "
+                    "a verification email has been sent."
+                )
+            }
+        )
+
+
+class VerifyEmailView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        token = request.data.get("token")
+        if not isinstance(token, str) or not token:
+            return Response(
+                {"detail": "A verification token is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            payload = signing.loads(
+                token,
+                salt=EMAIL_VERIFICATION_SALT,
+                max_age=settings.EMAIL_VERIFICATION_MAX_AGE,
+            )
+            user = User.objects.get(
+                pk=payload["user_id"],
+                email=payload["email"],
+            )
+        except (
+            signing.BadSignature,
+            KeyError,
+            TypeError,
+            ValueError,
+            User.DoesNotExist,
+        ):
+            return Response(
+                {"detail": "This verification link is invalid or has expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not user.is_email_verified:
+            user.is_email_verified = True
+            user.save(update_fields=["is_email_verified", "updated_at"])
+
+        return Response({"detail": "Email verified. You can now sign in."})
+
+
+class ContactMessageView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        serializer = ContactMessageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            send_contact_email(request.user, serializer.validated_data["message"])
+        except EmailDeliveryError as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response(
+            {"detail": "Your message has been delivered to LuxeHub support."},
+            status=status.HTTP_202_ACCEPTED,
+        )
 
 class MeView(generics.RetrieveUpdateAPIView):
     """GET/PATCH /auth/me/ — the logged-in user's own profile."""

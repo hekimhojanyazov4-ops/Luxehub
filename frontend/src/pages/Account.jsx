@@ -14,7 +14,7 @@ import {
     CheckCircle2,
 } from "lucide-react";
 
-import { login, register } from "../api/auth";
+import { login, register, resendVerification } from "../api/auth";
 import "../css/Account.css";
 
 function getErrorMessage(error) {
@@ -45,6 +45,8 @@ export default function Account() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [verificationEmail, setVerificationEmail] = useState("");
+    const [verificationNotice, setVerificationNotice] = useState("");
 
     const [form, setForm] = useState({
         username: "",
@@ -75,6 +77,11 @@ export default function Account() {
         try {
             if (isRegistering) {
                 await register(form);
+                setVerificationEmail(form.email);
+                setVerificationNotice(
+                    "A verification link has been sent. Verify your email before signing in.",
+                );
+                return;
             }
 
             await login({
@@ -86,7 +93,31 @@ export default function Account() {
                 replace: true,
             });
         } catch (requestError) {
-            setError(getErrorMessage(requestError));
+            if (isRegistering && requestError.response?.status === 503) {
+                setVerificationEmail(form.email);
+                setVerificationNotice(getErrorMessage(requestError));
+            } else {
+                setError(getErrorMessage(requestError));
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const resendLink = async (email) => {
+        if (!email) {
+            setError("Enter your email address first.");
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+        setVerificationNotice("");
+        try {
+            const result = await resendVerification(email);
+            setVerificationNotice(result.detail);
+        } catch (requestError) {
+            setVerificationNotice(getErrorMessage(requestError));
         } finally {
             setLoading(false);
         }
@@ -213,27 +244,63 @@ export default function Account() {
                             <span>LUXEHUB</span>
                         </div>
 
-                        <div className="account-heading">
-                            <span className="account-eyebrow">
-                                {isRegistering
-                                    ? "JOIN LUXEHUB"
-                                    : "WELCOME BACK"}
-                            </span>
+                        {verificationEmail ? (
+                            <section className="account-verification">
+                                <span className="account-eyebrow">ONE LAST STEP</span>
+                                <h1>Verify your email.</h1>
+                                <p>
+                                    We sent a secure verification link to{" "}
+                                    <strong>{verificationEmail}</strong>. You can
+                                    sign in after verifying your address.
+                                </p>
+                                {verificationNotice && (
+                                    <div className="account-verification-notice" role="status">
+                                        {verificationNotice}
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    className="account-submit"
+                                    onClick={() => resendLink(verificationEmail)}
+                                    disabled={loading}
+                                >
+                                    {loading ? "Sending..." : "Resend verification link"}
+                                    {!loading && <ArrowRight size={19} />}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="account-verification-back"
+                                    onClick={() => {
+                                        setVerificationEmail("");
+                                        setVerificationNotice("");
+                                        setIsRegistering(false);
+                                    }}
+                                    disabled={loading}
+                                >
+                                    Back to sign in
+                                </button>
+                            </section>
+                        ) : (
+                            <>
+                                <div className="account-heading">
+                                    <span className="account-eyebrow">
+                                        {isRegistering ? "JOIN LUXEHUB" : "WELCOME BACK"}
+                                    </span>
 
-                            <h1>
-                                {isRegistering
-                                    ? "Create your account."
-                                    : "Good to see you."}
-                            </h1>
+                                    <h1>
+                                        {isRegistering
+                                            ? "Create your account."
+                                            : "Good to see you."}
+                                    </h1>
 
-                            <p>
-                                {isRegistering
-                                    ? "Create your personal account and start discovering exceptional stays."
-                                    : "Sign in to access your account and manage your reservations."}
-                            </p>
-                        </div>
+                                    <p>
+                                        {isRegistering
+                                            ? "Create your personal account and start discovering exceptional stays."
+                                            : "Sign in to access your account and manage your reservations."}
+                                    </p>
+                                </div>
 
-                        <form onSubmit={submit} className="account-form">
+                                <form onSubmit={submit} className="account-form">
                             {isRegistering && (
                                 <div className="account-name-row">
                                     {inputField({
@@ -326,25 +393,27 @@ export default function Account() {
 
                                 {!loading && <ArrowRight size={19} />}
                             </button>
-                        </form>
+                                </form>
 
-                        <div className="account-switch">
-                            <span>
-                                {isRegistering
-                                    ? "Already have an account?"
-                                    : "New to LuxeHub?"}
-                            </span>
+                                <div className="account-switch">
+                                    <span>
+                                        {isRegistering
+                                            ? "Already have an account?"
+                                            : "New to LuxeHub?"}
+                                    </span>
 
-                            <button
-                                type="button"
-                                onClick={switchMode}
-                                disabled={loading}
-                            >
-                                {isRegistering
-                                    ? "Sign in"
-                                    : "Create an account"}
-                            </button>
-                        </div>
+                                    <button
+                                        type="button"
+                                        onClick={switchMode}
+                                        disabled={loading}
+                                    >
+                                        {isRegistering
+                                            ? "Sign in"
+                                            : "Create an account"}
+                                    </button>
+                                </div>
+                            </>
+                        )}
 
                         <div className="account-bottom">
                             <span>YOUR COMFORT. OUR PRIORITY.</span>

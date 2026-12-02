@@ -5,6 +5,16 @@ export async function register(user) {
     return data;
 }
 
+export async function resendVerification(email) {
+    const { data } = await publicApi.post("/auth/resend-verification/", { email });
+    return data;
+}
+
+export async function verifyEmail(token) {
+    const { data } = await publicApi.post("/auth/verify-email/", { token });
+    return data;
+}
+
 export async function login({ username, email, password }) {
     const { data } = await publicApi.post("/token/", {
         username: username || email,
