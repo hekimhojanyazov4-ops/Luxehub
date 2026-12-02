@@ -9,6 +9,8 @@ import Rooms from './pages/Rooms'
 import Account from './pages/Account'
 import RoomDetail from './pages/RoomDetail'
 import Admin from './pages/Admin'
+import Reservations from './pages/Reservations'
+import VerifyEmail from './pages/VerifyEmail'
 
 
 import { AnimatePresence } from "motion/react";
@@ -30,6 +32,8 @@ const App = () => {
             <Route path='/rooms' element={<Rooms />}></Route>
             <Route path='/rooms/:id' element={<RoomDetail />}></Route>
             <Route path='/admin' element={<Admin />}></Route>
+            <Route path='/reservations' element={<Reservations />}></Route>
+            <Route path='/verify-email' element={<VerifyEmail />}></Route>
             <Route path='/contact' element={<Contact/>}></Route>
             <Route path='/account' element={<Account/>}></Route>
           </Routes>

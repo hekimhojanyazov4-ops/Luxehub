@@ -341,6 +341,74 @@
     overflow-wrap: anywhere;
 }
 
+.account-resend-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--account-accent-dark);
+    font: 600 9px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.account-resend-link:hover,
+.account-verification-back:hover {
+    text-decoration: underline;
+}
+
+.account-resend-link:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+.account-verification {
+    width: 100%;
+}
+
+.account-verification h1 {
+    margin: 14px 0;
+    color: var(--account-text);
+    font: 500 34px/1.2 'Playfair Display', Georgia, serif;
+}
+
+.account-verification > p {
+    margin-bottom: 20px;
+    color: var(--account-muted);
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.account-verification > p strong {
+    color: var(--account-text);
+}
+
+.account-verification-notice {
+    margin: 15px 0;
+    padding: 12px 14px;
+    border-left: 3px solid #56876a;
+    background: #edf5ef;
+    color: #356a49;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.account-verification-back {
+    display: block;
+    margin: 18px auto 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--account-accent-dark);
+    font: 600 11px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.account-verification-back:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
 .account-switch {
     display: flex;
     justify-content: center;

@@ -369,6 +369,14 @@ export default function Account() {
                                         <LockKeyhole size={13} />
                                         Secure sign in
                                     </span>
+                                    <button
+                                        type="button"
+                                        className="account-resend-link"
+                                        onClick={() => resendLink(form.email)}
+                                        disabled={loading}
+                                    >
+                                        Resend verification email
+                                    </button>
                                 </div>
                             )}
 
@@ -393,6 +401,11 @@ export default function Account() {
 
                                 {!loading && <ArrowRight size={19} />}
                             </button>
+                            {verificationNotice && !verificationEmail && (
+                                <div className="account-verification-notice" role="status">
+                                    {verificationNotice}
+                                </div>
+                            )}
                                 </form>
 
                                 <div className="account-switch">

@@ -2,7 +2,7 @@ import { useState } from "react";
 import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
 import {
-  FiUser, FiHome, FiBox, FiBook
+  FiUser, FiHome, FiBox, FiBook, FiCalendar
 } from 'react-icons/fi';
 
 const NavBar = () => {
@@ -46,6 +46,12 @@ const NavBar = () => {
           <NavLink to="/rooms" className={navLinkClass} onClick={closeMenu}>
             <FiBox/>
             Suites
+          </NavLink>
+        </li>
+        <li className="nav-item">
+          <NavLink to="/reservations" className={navLinkClass} onClick={closeMenu}>
+            <FiCalendar/>
+            Reservations
           </NavLink>
         </li>
         <li className="nav-item">
