@@ -81,3 +81,31 @@ class RoomApiTests(APITestCase):
         self.assertEqual(reservation_response.status_code, 201)
         self.assertEqual(reservation_response.data["status"], Reservation.Status.PENDING)
         self.assertEqual(reservation_response.data["total_price"], "240.00")
+
+    def test_staff_cannot_create_customer_reservations(self):
+        staff_user = User.objects.create_user(
+            username="booking-manager",
+            email="manager@example.com",
+            password="SecurePass123!",
+            first_name="Booking",
+            last_name="Manager",
+            phone="+99363123456",
+            role=User.Role.MANAGER,
+        )
+        self.client.force_authenticate(user=staff_user)
+        check_in = timezone.localdate() + timedelta(days=30)
+        check_out = check_in + timedelta(days=2)
+
+        response = self.client.post(
+            reverse("reservation-list"),
+            {
+                "room": str(self.room.id),
+                "check_in": check_in.isoformat(),
+                "check_out": check_out.isoformat(),
+                "guests_count": 1,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Only customer accounts", response.data["user"][0])

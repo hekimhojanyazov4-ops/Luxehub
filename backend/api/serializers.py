@@ -110,6 +110,13 @@ class ReservationSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "user", "total_price", "status", "created_at"]
 
     def validate(self, attrs):
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if self.instance is None and user and not getattr(user, "is_customer", False):
+            raise serializers.ValidationError(
+                {"user": "Only customer accounts can create reservations."}
+            )
+
         check_in = attrs.get("check_in", getattr(self.instance, "check_in", None))
         check_out = attrs.get("check_out", getattr(self.instance, "check_out", None))
         room = attrs.get("room", getattr(self.instance, "room", None))

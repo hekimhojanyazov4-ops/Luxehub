@@ -801,7 +801,7 @@ html {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: rgba(23,23,20,.75);
+    background: rgba(23, 23, 20, 0.808);
 }
 
 .final-cta-content {

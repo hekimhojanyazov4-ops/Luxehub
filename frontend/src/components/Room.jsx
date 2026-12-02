@@ -290,7 +290,11 @@ export default function Room({
                             LUXEHUB COLLECTION
                         </span>
 
-                        <h2>{room.room_type} Room</h2>
+                        <h2>
+                            <Link to={`/rooms/${room.id}`}>
+                                {room.room_type} Room
+                            </Link>
+                        </h2>
                     </div>
 
                     <div className="room-price">
@@ -309,6 +313,10 @@ export default function Room({
                     {room.description ||
                         "Enjoy an elegant accommodation experience with comfort and thoughtful details."}
                 </p>
+
+                <Link className="room-details-link" to={`/rooms/${room.id}`}>
+                    Explore room details <FiArrowRight />
+                </Link>
 
                 {/* FEATURES */}
                 <div className="room-features">

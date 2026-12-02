@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
@@ -17,6 +16,8 @@ import {
 import { fetchRooms } from "../redux/RoomSlice";
 import Room from "../components/Room";
 import "../css/Rooms.css";
+
+
 
 const PAGE_SIZE = 12;
 
@@ -266,10 +267,10 @@ export default function Rooms() {
                                     onChange={updateFilter}
                                 >
                                     <option value="">All room types</option>
-                                    <option value="SINGLE">Single</option>
+                                    {/* <option value="SINGLE">Single</option>
                                     <option value="DOUBLE">Double</option>
                                     <option value="DELUXE">Deluxe</option>
-                                    <option value="SUITE">Suite</option>
+                                    <option value="SUITE">Suite</option> */}
                                 </select>
                             </div>
                         </label>

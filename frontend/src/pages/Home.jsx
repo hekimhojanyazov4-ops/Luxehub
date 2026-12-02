@@ -67,20 +67,17 @@ const experiences = [
 
 const testimonials = [
     {
-        quote:
-            "An exceptional experience from the first moment. Every detail made the stay feel special.",
+        quote: "An exceptional experience from the first moment. Every detail made the stay feel special.",
         author: "Guest experience",
         location: "A memorable stay",
     },
     {
-        quote:
-            "Beautiful surroundings, thoughtful details and a truly welcoming atmosphere.",
+        quote: "Beautiful surroundings, thoughtful details and a truly welcoming atmosphere.",
         author: "Guest experience",
         location: "A relaxing escape",
     },
     {
-        quote:
-            "The perfect place to slow down, enjoy comfort and create wonderful memories.",
+        quote: "The perfect place to slow down, enjoy comfort and create wonderful memories.",
         author: "Guest experience",
         location: "A special occasion",
     },
@@ -111,7 +108,7 @@ function useScrollReveal() {
             {
                 threshold: 0.12,
                 rootMargin: "0px 0px -50px 0px",
-            }
+            },
         );
 
         elements.forEach((element) => observer.observe(element));
@@ -219,7 +216,9 @@ function BookingForm() {
                     <select
                         id="guest-count"
                         value={guests}
-                        onChange={(event) => setGuests(Number(event.target.value))}
+                        onChange={(event) =>
+                            setGuests(Number(event.target.value))
+                        }
                     >
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
                             <option key={number} value={number}>
@@ -259,7 +258,8 @@ function ExperienceCarousel() {
 
     const previous = () => {
         setActiveIndex(
-            (current) => (current - 1 + experiences.length) % experiences.length
+            (current) =>
+                (current - 1 + experiences.length) % experiences.length,
         );
     };
 
@@ -288,9 +288,17 @@ function ExperienceCarousel() {
                     <motion.article
                         key={experiences[activeIndex].id}
                         className="experience-slide"
-                        initial={reduceMotion ? false : { opacity: 0, x: 45, rotateY: -8 }}
+                        initial={
+                            reduceMotion
+                                ? false
+                                : { opacity: 0, x: 45, rotateY: -8 }
+                        }
                         animate={{ opacity: 1, x: 0, rotateY: 0 }}
-                        exit={reduceMotion ? undefined : { opacity: 0, x: -35, rotateY: 7 }}
+                        exit={
+                            reduceMotion
+                                ? undefined
+                                : { opacity: 0, x: -35, rotateY: 7 }
+                        }
                         transition={{ duration: 0.65, ease: "easeInOut" }}
                     >
                         <div className="experience-image-wrap">
@@ -335,7 +343,9 @@ function ExperienceCarousel() {
                             className={`carousel-dot ${activeIndex === index ? "active" : ""}`}
                             onClick={() => setActiveIndex(index)}
                             aria-label={`Show ${item.title}`}
-                            aria-current={activeIndex === index ? "true" : undefined}
+                            aria-current={
+                                activeIndex === index ? "true" : undefined
+                            }
                         />
                     ))}
                 </div>
@@ -362,7 +372,10 @@ function Testimonials() {
         <section className="testimonial-section reveal">
             <span className="section-eyebrow">GUEST IMPRESSIONS</span>
 
-            <div className="testimonial-stars" aria-label="Five decorative stars">
+            <div
+                className="testimonial-stars"
+                aria-label="Five decorative stars"
+            >
                 {[1, 2, 3, 4, 5].map((star) => (
                     <FiStar key={star} />
                 ))}
@@ -406,7 +419,8 @@ export default function Home() {
     const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
     const handleHeroPointer = (event) => {
-        if (reduceMotion || window.matchMedia("(pointer: coarse)").matches) return;
+        if (reduceMotion || window.matchMedia("(pointer: coarse)").matches)
+            return;
 
         const rect = heroRef.current.getBoundingClientRect();
 
@@ -418,14 +432,16 @@ export default function Home() {
 
     return (
         <main className="home-page">
-
             {/* HERO */}
             <section
                 className="home-hero"
                 ref={heroRef}
                 onPointerMove={handleHeroPointer}
                 onPointerLeave={() => setPointer({ x: 0, y: 0 })}
-                style={{ "--hero-x": `${pointer.x * 12}px`, "--hero-y": `${pointer.y * 12}px` }}
+                style={{
+                    "--hero-x": `${pointer.x * 12}px`,
+                    "--hero-y": `${pointer.y * 12}px`,
+                }}
             >
                 <div className="hero-background">
                     <img src={heroBg} alt="" fetchPriority="high" />
@@ -463,7 +479,10 @@ export default function Home() {
                                 Discover our rooms <FiArrowRight />
                             </Link>
 
-                            <a href="#experiences" className="hero-secondary-btn">
+                            <a
+                                href="#experiences"
+                                className="hero-secondary-btn"
+                            >
                                 Explore experiences
                             </a>
                         </div>
@@ -509,8 +528,8 @@ export default function Home() {
 
                 <p>
                     At LuxeHub, we believe the finest experiences are created
-                    through thoughtful details, exceptional surroundings
-                    and genuine hospitality.
+                    through thoughtful details, exceptional surroundings and
+                    genuine hospitality.
                 </p>
 
                 <Link to="/about" className="text-link">
@@ -523,7 +542,9 @@ export default function Home() {
                 <div className="section-heading reveal">
                     <div>
                         <span className="section-eyebrow">EXPLORE LUXEHUB</span>
-                        <h2>Designed for <em>every moment.</em></h2>
+                        <h2>
+                            Designed for <em>every moment.</em>
+                        </h2>
                     </div>
 
                     <p>
@@ -551,7 +572,9 @@ export default function Home() {
                 </div>
 
                 <div className="highlights-copy reveal">
-                    <span className="section-eyebrow">THE LUXEHUB DIFFERENCE</span>
+                    <span className="section-eyebrow">
+                        THE LUXEHUB DIFFERENCE
+                    </span>
 
                     <h2>
                         Every detail
@@ -604,9 +627,7 @@ export default function Home() {
                         <em>something extraordinary.</em>
                     </h2>
 
-                    <p>
-                        Your next memorable stay is just a reservation away.
-                    </p>
+                    <p>Your next memorable stay is just a reservation away.</p>
 
                     <Link to="/rooms" className="hero-primary-btn">
                         Reserve your stay <FiArrowRight />

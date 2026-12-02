@@ -142,6 +142,29 @@
     line-height: 1.3;
 }
 
+.room-card-heading h2 a {
+    color: inherit;
+}
+
+.room-card-heading h2 a:hover {
+    color: #a88754;
+}
+
+.room-details-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 7px;
+    margin: -5px 0 16px;
+    color: #a88754;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.room-details-link:hover {
+    text-decoration: underline;
+}
+
 .room-price {
     display: flex;
     flex-direction: column;

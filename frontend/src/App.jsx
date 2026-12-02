@@ -7,6 +7,8 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import Rooms from './pages/Rooms'
 import Account from './pages/Account'
+import RoomDetail from './pages/RoomDetail'
+import Admin from './pages/Admin'
 
 
 
@@ -21,6 +23,8 @@ const App = () => {
           <Route path='*' element={<div style={{ padding: '4rem', textAlign: 'center', fontSize: '70px', fontFamily: 'Arial', fontWeight: 'bolder', color: 'goldenrod' }}>Page not found</div>} />
           <Route path='/about' element={<About />}></Route>
           <Route path='/rooms' element={<Rooms />}></Route>
+          <Route path='/rooms/:id' element={<RoomDetail />}></Route>
+          <Route path='/admin' element={<Admin />}></Route>
           <Route path='/contact' element={<Contact/>}></Route>
           <Route path='/account' element={<Account/>}></Route>
         </Routes>
