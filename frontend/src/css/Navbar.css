@@ -172,7 +172,7 @@
     }
 
     .nav-links.active {
-        max-height: 400px;
+        max-height: 600px;
         opacity: 1;
         padding: 24px 6%;
     }

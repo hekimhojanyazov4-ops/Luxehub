@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css/NavBar.css";
+import "../css/Navbar.css";
 import { NavLink } from "react-router-dom";
 import {
   FiUser, FiHome, FiBox, FiBook, FiCalendar
@@ -50,7 +50,7 @@ const NavBar = () => {
         </li>
         <li className="nav-item">
           <NavLink to="/reservations" className={navLinkClass} onClick={closeMenu}>
-            <FiCalendar/>
+            <FiCalendar />
             Reservations
           </NavLink>
         </li>

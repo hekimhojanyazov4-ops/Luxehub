@@ -6,6 +6,10 @@ Django REST Framework API.
 ## Run locally
 
 1. Configure `backend/.env` with a Django `SECRET_KEY`. Do not commit secrets.
+   For account verification and contact message delivery, also configure
+   `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`,
+   `CONTACT_RECEIVER_EMAIL`, and (when deployed) `FRONTEND_BASE_URL`.
+   Gmail SMTP requires an app password when two-step verification is enabled.
 2. From `backend`, activate the project's Python environment and run database
    migrations and the API:
 
@@ -32,8 +36,15 @@ backend must allow the frontend's origin in `CORS_ALLOWED_ORIGINS`.
 - Browse, filter, and paginate active rooms from `GET /api/rooms/`.
 - Check room dates with `POST /api/rooms/{id}/check_availability/`.
 - Register at `/api/auth/register/`; sign in at `/api/token/` with username or
-  email and password.
+  email and password. New accounts must verify their email first using the
+  expiring link sent at registration; request another link at
+  `/api/auth/resend-verification/`.
+- Signed-in users can send contact messages to `CONTACT_RECEIVER_EMAIL` via
+  `/api/contact/messages/`.
 - Submit a reservation to `POST /api/reservations/` while signed in.
+- View and cancel your bookings at `/reservations`; the page caches each
+  signed-in user's reservation pages in browser local storage and refreshes
+  them from the API.
 - Subscribe from the footer using `POST /api/newsletter/`.
 
 Room and reservation records are managed through the Django API; payment

@@ -126,6 +126,7 @@ export default function Account() {
     const switchMode = () => {
         setIsRegistering((current) => !current);
         setError("");
+        setVerificationNotice("");
         setShowPassword(false);
     };
 

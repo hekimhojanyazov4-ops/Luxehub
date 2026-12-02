@@ -20,6 +20,7 @@ class TokenLoginTests(APITestCase):
             first_name="Luxe",
             last_name="Guest",
             phone="+99361123456",
+            is_email_verified=True,
         )
 
     def test_customer_can_obtain_tokens_with_email(self):
