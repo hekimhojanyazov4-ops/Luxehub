@@ -12,7 +12,6 @@ import Admin from './pages/Admin'
 import Reservations from './pages/Reservations'
 import VerifyEmail from './pages/VerifyEmail'
 
-
 import { AnimatePresence } from "motion/react";
 import { lazy, Suspense } from "react";
 

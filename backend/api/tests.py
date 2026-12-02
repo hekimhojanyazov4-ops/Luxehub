@@ -1,10 +1,14 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.utils import timezone
+from django.core import signing
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from .models import Reservation, Room, User
+from .services import EMAIL_VERIFICATION_SALT
 
 
 class TokenLoginTests(APITestCase):
@@ -28,6 +32,96 @@ class TokenLoginTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="no-reply@example.com",
+        FRONTEND_BASE_URL="http://localhost:5173",
+    )
+    @patch("api.views.send_verification_email")
+    def test_registration_creates_unverified_user_and_sends_verification(self, send_email):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "new-guest",
+                "email": "new@example.com",
+                "password": "SecurePass123!",
+                "first_name": "New",
+                "last_name": "Guest",
+                "phone": "+99364123456",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        user = User.objects.get(username="new-guest")
+        self.assertFalse(user.is_email_verified)
+        send_email.assert_called_once_with(user)
+
+    @patch("api.views.send_verification_email")
+    def test_register_rejects_duplicate_username(self, send_email):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "username": "luxe-guest",
+                "email": "another@example.com",
+                "password": "SecurePass123!",
+                "first_name": "Another",
+                "last_name": "Guest",
+                "phone": "+99364123457",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        send_email.assert_not_called()
+
+    def test_unverified_user_cannot_sign_in(self):
+        User.objects.create_user(
+            username="unverified",
+            email="unverified@example.com",
+            password="SecurePass123!",
+            first_name="Unverified",
+            last_name="Guest",
+            phone="+99364123458",
+        )
+
+        response = self.client.post(
+            reverse("token_obtain_pair"),
+            {"username": "unverified", "password": "SecurePass123!"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("Verify your email", response.data["detail"])
+
+    def test_verification_token_confirms_user_and_cannot_verify_another_email(self):
+        user = User.objects.get(username="luxe-guest")
+        token = signing.dumps(
+            {"user_id": str(user.pk), "email": user.email},
+            salt=EMAIL_VERIFICATION_SALT,
+        )
+
+        response = self.client.post(
+            reverse("verify-email"),
+            {"token": token},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.is_email_verified)
+
+        invalid_token = signing.dumps(
+            {"user_id": str(user.pk), "email": "attacker@example.com"},
+            salt=EMAIL_VERIFICATION_SALT,
+        )
+        response = self.client.post(
+            reverse("verify-email"),
+            {"token": invalid_token},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
 
 
 class RoomApiTests(APITestCase):
@@ -109,3 +203,83 @@ class RoomApiTests(APITestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("Only customer accounts", response.data["user"][0])
+
+    def test_staff_can_filter_reservations_to_their_own(self):
+        staff_user = User.objects.create_user(
+            username="reservation-manager",
+            email="reservations-manager@example.com",
+            password="SecurePass123!",
+            first_name="Reservation",
+            last_name="Manager",
+            phone="+99365123456",
+            role=User.Role.MANAGER,
+        )
+        customer = User.objects.create_user(
+            username="reservation-customer",
+            email="reservations-customer@example.com",
+            password="SecurePass123!",
+            first_name="Reservation",
+            last_name="Customer",
+            phone="+99371123456",
+        )
+        check_in = timezone.localdate() + timedelta(days=30)
+        reservation = Reservation.objects.create(
+            user=customer,
+            room=self.room,
+            check_in=check_in,
+            check_out=check_in + timedelta(days=1),
+            guests_count=1,
+        )
+        self.client.force_authenticate(user=staff_user)
+
+        response = self.client.get(reverse("reservation-list"), {"mine": "1"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 0)
+        self.assertNotIn(
+            str(reservation.id),
+            [item["id"] for item in response.data["results"]],
+        )
+
+
+class ContactMessageTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="contact-guest",
+            email="contact@example.com",
+            password="SecurePass123!",
+            first_name="Contact",
+            last_name="Guest",
+            phone="+99372123456",
+            is_email_verified=True,
+        )
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="no-reply@example.com",
+        CONTACT_RECEIVER_EMAIL="support@example.com",
+    )
+    def test_authenticated_message_is_delivered_to_support(self):
+        from django.core import mail
+
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post(
+            reverse("contact-message"),
+            {"message": "I need help with my upcoming stay."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["support@example.com"])
+        self.assertEqual(mail.outbox[0].reply_to, ["contact@example.com"])
+        self.assertIn("I need help", mail.outbox[0].body)
+
+    def test_contact_endpoint_requires_authentication(self):
+        response = self.client.post(
+            reverse("contact-message"),
+            {"message": "I need help."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 401)

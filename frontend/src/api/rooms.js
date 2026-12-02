@@ -40,7 +40,9 @@ export async function createReservation(reservation) {
 }
 
 export async function getReservations(params = {}) {
-    const { data } = await api.get("/reservations/", { params });
+    const { data } = await api.get("/reservations/", {
+        params: { mine: "1", ...params },
+    });
     return data;
 }
 

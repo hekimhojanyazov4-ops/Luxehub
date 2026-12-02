@@ -250,7 +250,11 @@ class ReservationViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         qs = Reservation.objects.select_related("room", "user")
-        if user.is_staff_role:
+        mine_only = self.request.query_params.get("mine", "").lower() in {
+            "1",
+            "true",
+        }
+        if user.is_staff_role and not mine_only:
             return qs
         return qs.filter(user=user)
 
