@@ -11,23 +11,29 @@ import RoomDetail from './pages/RoomDetail'
 import Admin from './pages/Admin'
 
 
+import { AnimatePresence } from "motion/react";
+import { lazy, Suspense } from "react";
+
+
 
 const App = () => {
   return (
     <div className='app'>
       <Header />
       <main className="main">
-         <Routes>
-          <Route path='/' element={<Home />}></Route>
-          <Route path='/home' element={<Navigate to="/" replace />} />
-          <Route path='*' element={<div style={{ padding: '4rem', textAlign: 'center', fontSize: '70px', fontFamily: 'Arial', fontWeight: 'bolder', color: 'goldenrod' }}>Page not found</div>} />
-          <Route path='/about' element={<About />}></Route>
-          <Route path='/rooms' element={<Rooms />}></Route>
-          <Route path='/rooms/:id' element={<RoomDetail />}></Route>
-          <Route path='/admin' element={<Admin />}></Route>
-          <Route path='/contact' element={<Contact/>}></Route>
-          <Route path='/account' element={<Account/>}></Route>
-        </Routes>
+        <AnimatePresence mode='wait'>
+           <Routes>
+            <Route path='/' element={<Home />}></Route>
+            <Route path='/home' element={<Navigate to="/" replace />} />
+            <Route path='*' element={<div style={{ padding: '4rem', textAlign: 'center', fontSize: '70px', fontFamily: 'Arial', fontWeight: 'bolder', color: 'goldenrod' }}>Page not found</div>} />
+            <Route path='/about' element={<About />}></Route>
+            <Route path='/rooms' element={<Rooms />}></Route>
+            <Route path='/rooms/:id' element={<RoomDetail />}></Route>
+            <Route path='/admin' element={<Admin />}></Route>
+            <Route path='/contact' element={<Contact/>}></Route>
+            <Route path='/account' element={<Account/>}></Route>
+          </Routes>
+        </AnimatePresence>
        </main>
       <Footer/>
     </div>
