@@ -34,30 +34,6 @@
     backdrop-filter: blur(8px);
 }
 
-.contact-auth-panel {
-    display: grid;
-    gap: 14px;
-    margin-top: 32px;
-    padding: 24px;
-    border: 1px solid var(--contact-border);
-    background: rgba(255, 255, 255, .78);
-}
-
-.contact-auth-panel > p {
-    color: var(--contact-muted);
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-.contact-auth-panel .contact-submit {
-    text-decoration: none;
-}
-
-.contact-input-wrap input[readonly] {
-    color: var(--contact-muted);
-    cursor: default;
-}
-
 .contact-form-title {
     text-align: center;
     font-size: 40px;
@@ -342,6 +318,30 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+}
+
+.contact-auth-panel {
+    display: grid;
+    gap: 14px;
+    margin-top: 32px;
+    padding: 24px;
+    border: 1px solid var(--contact-border);
+    background: rgba(255, 255, 255, .78);
+}
+
+.contact-auth-panel > p {
+    color: var(--contact-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.contact-auth-panel .contact-submit {
+    text-decoration: none;
+}
+
+.contact-input-wrap input[readonly] {
+    color: var(--contact-muted);
+    cursor: default;
 }
 
 .contact-field {
