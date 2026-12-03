@@ -1,5 +1,5 @@
 .site-footer {
-    background-color: black;
+    background: linear-gradient(135deg, rgba(42, 39, 32, 0.96), rgba(18, 18, 16, 0.98));
     color: var(--text-light);
     padding: 64px 9% 0;
 }

@@ -12,6 +12,12 @@
     font-family: 'DM Sans', sans-serif;
 }
 
+.room-detail-page { color: #25241f; }
+.detail-heading p,
+.detail-description p,
+.detail-breadcrumb,
+.amenity-grid > div { color: #625e55; font-size: 13px; }
+
 .room-detail-page *,
 .room-detail-page *::before,
 .room-detail-page *::after {

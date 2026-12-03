@@ -27,6 +27,23 @@ html {
     font-family: var(--home-sans);
 }
 
+.hero-copy,
+.hero-copy > p,
+.hero-location,
+.hero-bottom,
+.hero-secondary-btn {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.hero-copy > p { font-size: 15px; }
+.hero-location,
+.hero-bottom { font-size: 11px; }
+.booking-heading p,
+.booking-field label,
+.booking-note { color: #625e55; }
+.booking-input input,
+.booking-input select { font-size: 13px; color: #25241f; }
+
 .home-page *,
 .home-page *::before,
 .home-page *::after {
@@ -262,9 +279,12 @@ html {
     width: 100%;
     max-width: 420px;
     padding: 38px;
-    background: var(--home-white);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: rgba(255, 253, 249, 0.88);
+    backdrop-filter: blur(20px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
     color: var(--home-dark);
-    box-shadow: 0 30px 90px rgba(0,0,0,.24);
+    box-shadow: 0 30px 90px rgba(0,0,0,.26);
     transform-style: preserve-3d;
     animation: bookingFloat 7s ease-in-out infinite;
 }

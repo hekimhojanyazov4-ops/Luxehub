@@ -83,6 +83,19 @@ export async function deleteRoom(id) {
     await api.delete(`/rooms/${id}/`);
 }
 
+export async function uploadRoomImage(roomId, file, isPrimary = false) {
+    const formData = new FormData();
+    formData.append("room", roomId);
+    formData.append("image", file);
+    formData.append("is_primary", isPrimary ? "true" : "false");
+    const { data } = await api.post("/room-images/", formData);
+    return data;
+}
+
+export async function deleteRoomImage(id) {
+    await api.delete(`/room-images/${id}/`);
+}
+
 export async function checkRoomAvailability(id, dates) {
     const { data } = await publicApi.post(`/rooms/${id}/check_availability/`, dates);
     return data;

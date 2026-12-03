@@ -14,6 +14,84 @@
     transition: grid-template-columns 180ms ease;
 }
 
+.admin-page {
+    font-size: 14px;
+    background: #f5f2ec;
+    color: #25241f;
+}
+
+.admin-content,
+.admin-table-card,
+.admin-editor,
+.admin-stat-card,
+.admin-chart-card {
+    color: #25241f;
+}
+
+.admin-navigation button,
+.admin-heading-actions button,
+.admin-inline-button,
+.admin-bulk-actions button,
+.admin-table td,
+.admin-room-form label,
+.admin-table-toolbar input {
+    font-size: 12px;
+}
+
+.admin-table th {
+    font-size: 10px;
+}
+
+.admin-table td strong,
+.admin-table td small {
+    font-size: 12px;
+}
+
+.admin-heading-actions button,
+.admin-form-actions button,
+.admin-inline-button,
+.admin-bulk-actions button,
+.admin-row-actions button,
+.admin-navigation button,
+.admin-collapse,
+.admin-header-icon,
+.admin-mobile-menu {
+    transition:
+        transform 180ms cubic-bezier(.22, 1, .36, 1),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+}
+
+.admin-heading-actions button:active,
+.admin-form-actions button:active,
+.admin-inline-button:active,
+.admin-bulk-actions button:active,
+.admin-row-actions button:active,
+.admin-navigation button:active,
+.admin-collapse:active {
+    transform: scale(.96);
+}
+
+.admin-navigation button,
+.admin-heading-actions button,
+.admin-form-actions button,
+.admin-inline-button,
+.admin-bulk-actions button,
+.admin-row-actions button {
+    cursor: pointer;
+}
+
+.admin-bulk-actions button.danger,
+.admin-inline-button.danger,
+.admin-row-actions button.danger {
+    color: #9d4e45;
+}
+
+.admin-table tbody tr {
+    transition: background-color 150ms ease;
+}
+
 .admin-page.sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
 .admin-page * { box-sizing: border-box; }
 
@@ -364,6 +442,56 @@
 .admin-status-failed,
 .admin-status-inactive,
 .admin-status-hidden { background: #f5eae8; color: #9d5b53; }
+.admin-room-thumb {
+    width: 72px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+    border: 1px solid var(--admin-border);
+    background: #eee8dc;
+    color: var(--admin-gold);
+}
+.admin-room-thumb.empty { object-fit: initial; }
+.admin-image-upload {
+    grid-column: 1 / -1;
+}
+.admin-image-upload input {
+    min-height: 48px;
+    padding: 9px;
+}
+.admin-existing-images {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.admin-image-preview {
+    width: 112px;
+    height: 76px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--admin-border);
+}
+.admin-image-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+.admin-image-preview button {
+    width: 28px;
+    height: 28px;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: rgba(37,36,31,.86);
+    color: white;
+    cursor: pointer;
+}
 .admin-table-loading,
 .admin-empty-state {
     min-height: 230px;

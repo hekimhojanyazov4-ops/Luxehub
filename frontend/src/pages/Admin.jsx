@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     Activity,
     BedDouble,
@@ -40,10 +41,12 @@ import {
 } from "recharts";
 
 import { me } from "../api/auth";
+import { BASE_URL } from "../api/client";
 import {
     bulkUpdateAdminUsers,
     createRoom,
     deleteRoom,
+    deleteRoomImage,
     deleteReview,
     getAdminDashboard,
     getAdminNewsletter,
@@ -56,6 +59,7 @@ import {
     updateAdminUser,
     updateNewsletterSubscriber,
     updateRoom,
+    uploadRoomImage,
 } from "../api/rooms";
 import "../css/Admin.css";
 
@@ -111,6 +115,12 @@ function formatDate(value) {
     }).format(new Date(value));
 }
 
+function getMediaUrl(path) {
+    if (!path) return "";
+    if (/^https?:/i.test(path)) return path;
+    return new URL(path, `${BASE_URL.replace(/\/api\/?$/, "")}/`).href;
+}
+
 function resultsFrom(response) {
     return Array.isArray(response) ? response : response.results || [];
 }
@@ -162,6 +172,8 @@ export default function Admin() {
     const [editingId, setEditingId] = useState(null);
     const [roomForm, setRoomForm] = useState(EMPTY_ROOM);
     const [saving, setSaving] = useState(false);
+    const [roomImages, setRoomImages] = useState([]);
+    const reduceMotion = useReducedMotion();
 
     useEffect(() => {
         if (!localStorage.getItem("access")) {
@@ -246,11 +258,13 @@ export default function Admin() {
     const beginCreateRoom = () => {
         setEditingId(null);
         setRoomForm(EMPTY_ROOM);
+        setRoomImages([]);
         setEditorOpen(true);
     };
 
     const beginEditRoom = (room) => {
         setEditingId(room.id);
+        setRoomImages(room.images || []);
         setRoomForm({
             room_type: room.room_type,
             number: String(room.number),
@@ -264,7 +278,6 @@ export default function Admin() {
     };
 
     const saveRoom = async (event) => {
-        event.preventEvent?.();
         event.preventDefault();
         setSaving(true);
         try {
@@ -276,8 +289,13 @@ export default function Admin() {
                 discount_price_per_night: roomForm.discount_price_per_night === ""
                     ? null : Number(roomForm.discount_price_per_night),
             };
-            if (editingId) await updateRoom(editingId, payload);
-            else await createRoom(payload);
+            const savedRoom = editingId
+                ? await updateRoom(editingId, payload)
+                : await createRoom(payload);
+            const pendingImages = Array.from(event.currentTarget.querySelectorAll('input[type="file"]')[0]?.files || []);
+            for (let index = 0; index < pendingImages.length; index += 1) {
+                await uploadRoomImage(savedRoom.id, pendingImages[index], index === 0);
+            }
             setEditorOpen(false);
             setNotice(editingId ? "Room changes saved." : "Room added to inventory.");
             await loadSection("rooms");
@@ -312,6 +330,55 @@ export default function Admin() {
             await bulkUpdateAdminUsers({ ids: selected, operation });
             setNotice("User accounts updated.");
             await loadSection("users");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const bulkRooms = async (operation) => {
+        if (!selected.length) return;
+        if (operation === "delete" && !window.confirm("Delete the selected rooms?")) return;
+        try {
+            for (const id of selected) {
+                if (operation === "delete") await deleteRoom(id);
+                else await updateRoom(id, { is_active: operation === "activate" });
+            }
+            setNotice("Selected rooms updated.");
+            await loadSection("rooms");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const bulkReservations = async (status) => {
+        if (!selected.length) return;
+        try {
+            for (const id of selected) await setReservationStatus(id, status);
+            setNotice("Selected reservations updated.");
+            await loadSection("reservations");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const bulkReviews = async () => {
+        if (!selected.length) return;
+        if (!window.confirm("Delete the selected reviews?")) return;
+        try {
+            for (const id of selected) await deleteReview(id);
+            setNotice("Selected reviews deleted.");
+            await loadSection("reviews");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const bulkNewsletter = async (isActive) => {
+        if (!selected.length) return;
+        try {
+            for (const id of selected) await updateNewsletterSubscriber(id, { is_active: isActive });
+            setNotice("Newsletter subscriptions updated.");
+            await loadSection("newsletter");
         } catch (error) {
             setPageError(getErrorMessage(error));
         }
@@ -498,8 +565,15 @@ export default function Admin() {
                         </>
                     )}
 
+                    <AnimatePresence mode="wait">
                     {activeSection !== "dashboard" && (
-                        <>
+                        <motion.div
+                            key={activeSection}
+                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduceMotion ? undefined : { opacity: 0, y: -5 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        >
                             <div className="admin-page-heading">
                                 <div><span>MANAGEMENT</span><h1>{activeSection[0].toUpperCase() + activeSection.slice(1)}</h1></div>
                                 <div className="admin-heading-actions">
@@ -518,6 +592,32 @@ export default function Admin() {
                                         <label>Offer rate<input type="number" min=".01" step=".01" value={roomForm.discount_price_per_night} onChange={(e) => setRoomForm({ ...roomForm, discount_price_per_night: e.target.value })} /></label>
                                         <label className="admin-description">Description<textarea value={roomForm.description} onChange={(e) => setRoomForm({ ...roomForm, description: e.target.value })} required /></label>
                                         <label className="admin-check"><input type="checkbox" checked={roomForm.is_active} onChange={(e) => setRoomForm({ ...roomForm, is_active: e.target.checked })} /> Available to guests</label>
+                                        <label className="admin-image-upload">
+                                            Room images
+                                            <input type="file" accept="image/*" multiple />
+                                        </label>
+                                        {roomImages.length > 0 && (
+                                            <div className="admin-existing-images">
+                                                {roomImages.map((image) => (
+                                                    <div className="admin-image-preview" key={image.id}>
+                                                        <img src={getMediaUrl(image.image)} alt="Room preview" />
+                                                        <button
+                                                            type="button"
+                                                            aria-label="Delete room image"
+                                                            onClick={async () => {
+                                                                try {
+                                                                    await deleteRoomImage(image.id);
+                                                                    setRoomImages((current) => current.filter((item) => item.id !== image.id));
+                                                                    await loadSection("rooms");
+                                                                } catch (error) {
+                                                                    setPageError(getErrorMessage(error));
+                                                                }
+                                                            }}
+                                                        ><X size={14} /></button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                     <div className="admin-form-actions"><button type="button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save room"}</button></div>
                                 </form>
@@ -533,23 +633,47 @@ export default function Admin() {
                                             <button type="button" onClick={() => bulkUsers("verify")}>Verify email</button>
                                         </div>
                                     )}
+                                    {activeSection === "rooms" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" onClick={() => bulkRooms("activate")}>Activate</button>
+                                            <button type="button" onClick={() => bulkRooms("deactivate")}>Hide</button>
+                                            <button type="button" className="danger" onClick={() => bulkRooms("delete")}>Delete</button>
+                                        </div>
+                                    )}
+                                    {activeSection === "reservations" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" onClick={() => bulkReservations("CONFIRMED")}>Confirm</button>
+                                            <button type="button" onClick={() => bulkReservations("CANCELLED")}>Cancel</button>
+                                            <button type="button" onClick={() => bulkReservations("COMPLETED")}>Complete</button>
+                                        </div>
+                                    )}
+                                    {activeSection === "reviews" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions"><button type="button" className="danger" onClick={bulkReviews}>Delete selected</button></div>
+                                    )}
+                                    {activeSection === "newsletter" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" onClick={() => bulkNewsletter(true)}>Activate</button>
+                                            <button type="button" onClick={() => bulkNewsletter(false)}>Deactivate</button>
+                                        </div>
+                                    )}
                                 </div>
                                 {listLoading ? <div className="admin-table-loading">Loading...</div> : (
                                     <>
-                                        {activeSection === "rooms" && <AdminRooms rows={visibleRows || rooms} onEdit={beginEditRoom} onDelete={removeRoom} onToggle={async (room) => { await updateRoom(room.id, { is_active: !room.is_active }); await loadSection("rooms"); }} />}
+                                        {activeSection === "rooms" && <AdminRooms rows={visibleRows || rooms} selected={selected} onToggleSelect={toggleSelected} onEdit={beginEditRoom} onDelete={removeRoom} onToggle={async (room) => { await updateRoom(room.id, { is_active: !room.is_active }); await loadSection("rooms"); }} />}
                                         {activeSection === "users" && <AdminUsers rows={visibleRows || users} selected={selected} onToggle={toggleSelected} onUpdate={async (id, payload) => { await updateAdminUser(id, payload); setNotice("User updated."); await loadSection("users"); }} />}
-                                        {activeSection === "reservations" && <AdminReservations rows={visibleRows || reservations} onStatus={changeReservationStatus} />}
+                                        {activeSection === "reservations" && <AdminReservations rows={visibleRows || reservations} selected={selected} onToggleSelect={toggleSelected} onStatus={changeReservationStatus} />}
                                         {activeSection === "payments" && <AdminPayments rows={visibleRows || payments} />}
-                                        {activeSection === "reviews" && <AdminReviews rows={visibleRows || reviews} onDelete={removeReview} />}
-                                        {activeSection === "newsletter" && <AdminNewsletter rows={visibleRows || subscribers} onUpdate={async (id, payload) => { await updateNewsletterSubscriber(id, payload); await loadSection("newsletter"); }} />}
+                                        {activeSection === "reviews" && <AdminReviews rows={visibleRows || reviews} selected={selected} onToggleSelect={toggleSelected} onDelete={removeReview} />}
+                                        {activeSection === "newsletter" && <AdminNewsletter rows={visibleRows || subscribers} selected={selected} onToggleSelect={toggleSelected} onUpdate={async (id, payload) => { await updateNewsletterSubscriber(id, payload); await loadSection("newsletter"); }} />}
                                         {activeSection === "messages" && (
                                             <div className="admin-empty-state"><MessageSquareText size={28} /><h2>Support inbox</h2><p>Messages are delivered to configured support email. Add a message model to store and moderate conversations in the admin panel.</p></div>
                                         )}
                                     </>
                                 )}
                             </section>
-                        </>
+                        </motion.div>
                     )}
+                    </AnimatePresence>
                 </div>
             </section>
         </main>
@@ -560,26 +684,29 @@ function Table({ columns, children }) {
     return <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
 }
 
-function AdminRooms({ rows, onEdit, onDelete, onToggle }) {
-    return <Table columns={["Room", "Category", "Capacity", "Price", "Status", "Actions"]}>{rows.map((room) => <tr key={room.id}><td><strong>#{room.number}</strong></td><td>{room.room_type}</td><td>{room.capacity}</td><td>{formatCurrency(room.discount_price_per_night || room.price_per_night)}</td><td><StatusPill value={room.is_active ? "Available" : "Hidden"} /></td><td><div className="admin-row-actions"><button type="button" title="Toggle status" onClick={() => onToggle(room)}><Activity size={15} /></button><button type="button" title="Edit" onClick={() => onEdit(room)}><Pencil size={15} /></button><button type="button" title="Delete" className="danger" onClick={() => onDelete(room)}><Trash2 size={15} /></button></div></td></tr>)}</Table>;
+function AdminRooms({ rows, selected, onToggleSelect, onEdit, onDelete, onToggle }) {
+    return <Table columns={["Select", "Image", "Room", "Category", "Capacity", "Price", "Status", "Actions"]}>{rows.map((room) => {
+        const image = room.images?.find((item) => item.is_primary) || room.images?.[0];
+        return <tr key={room.id}><td><input type="checkbox" checked={selected.includes(room.id)} onChange={() => onToggleSelect(room.id)} /></td><td>{image?.image ? <img className="admin-room-thumb" src={getMediaUrl(image.image)} alt={`Room ${room.number}`} /> : <div className="admin-room-thumb empty"><BedDouble size={18} /></div>}</td><td><strong>#{room.number}</strong></td><td>{room.room_type}</td><td>{room.capacity}</td><td>{formatCurrency(room.discount_price_per_night || room.price_per_night)}</td><td><StatusPill value={room.is_active ? "Available" : "Hidden"} /></td><td><div className="admin-row-actions"><button type="button" title="Toggle status" onClick={() => onToggle(room)}><Activity size={15} /></button><button type="button" title="Edit" onClick={() => onEdit(room)}><Pencil size={15} /></button><button type="button" title="Delete" className="danger" onClick={() => onDelete(room)}><Trash2 size={15} /></button></div></td></tr>;
+    })}</Table>;
 }
 
 function AdminUsers({ rows, selected, onToggle, onUpdate }) {
     return <Table columns={["Select", "User", "Email", "Role", "Status", "Reservations", "Actions"]}>{rows.map((user) => <tr key={user.id}><td><input type="checkbox" checked={selected.includes(user.id)} onChange={() => onToggle(user.id)} /></td><td><strong>{user.first_name || user.username} {user.last_name || ""}</strong><small>@{user.username}</small></td><td>{user.email}</td><td><select defaultValue={user.role} onChange={(e) => onUpdate(user.id, { role: e.target.value })}><option>ADMIN</option><option>MANAGER</option><option>CUSTOMER</option></select></td><td><StatusPill value={user.is_active ? "Active" : "Inactive"} /></td><td>{user.reservation_count || 0}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(user.id, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
 }
 
-function AdminReservations({ rows, onStatus }) {
-    return <Table columns={["Reservation", "Guest", "Room", "Dates", "Nights", "Total", "Status", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><strong>#{row.id.slice(0, 8)}</strong></td><td>{row.user}</td><td>{row.room_detail?.number || row.room}</td><td>{formatDate(row.check_in)} - {formatDate(row.check_out)}</td><td>{row.nights}</td><td>{formatCurrency(row.total_price)}</td><td><StatusPill value={row.status} /></td><td><select defaultValue={row.status} onChange={(e) => onStatus(row, e.target.value)}><option>PENDING</option><option>CONFIRMED</option><option>CANCELLED</option><option>COMPLETED</option></select></td></tr>)}</Table>;
+function AdminReservations({ rows, selected, onToggleSelect, onStatus }) {
+    return <Table columns={["Select", "Reservation", "Guest", "Room", "Dates", "Nights", "Total", "Status", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>#{row.id.slice(0, 8)}</strong></td><td>{row.user}</td><td>{row.room_detail?.number || row.room}</td><td>{formatDate(row.check_in)} - {formatDate(row.check_out)}</td><td>{row.nights}</td><td>{formatCurrency(row.total_price)}</td><td><StatusPill value={row.status} /></td><td><select defaultValue={row.status} onChange={(e) => onStatus(row, e.target.value)}><option>PENDING</option><option>CONFIRMED</option><option>CANCELLED</option><option>COMPLETED</option></select></td></tr>)}</Table>;
 }
 
 function AdminPayments({ rows }) {
     return <Table columns={["Transaction", "Reservation", "Amount", "Method", "Status", "Paid at"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.transaction_id || "-"}</strong></td><td>#{String(row.reservation).slice(0, 8)}</td><td>{formatCurrency(row.amount)}</td><td>{row.method}</td><td><StatusPill value={row.status} /></td><td>{formatDate(row.paid_at)}</td></tr>)}</Table>;
 }
 
-function AdminReviews({ rows, onDelete }) {
-    return <Table columns={["Customer", "Room", "Rating", "Comment", "Date", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.user?.username}</strong></td><td>#{row.room}</td><td>{row.stars}/5</td><td className="admin-comment">{row.comment}</td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button danger" onClick={() => onDelete(row)}><Trash2 size={14} /> Delete</button></td></tr>)}</Table>;
+function AdminReviews({ rows, selected, onToggleSelect, onDelete }) {
+    return <Table columns={["Select", "Customer", "Room", "Rating", "Comment", "Date", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.user?.username}</strong></td><td>#{row.room}</td><td>{row.stars}/5</td><td className="admin-comment">{row.comment}</td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button danger" onClick={() => onDelete(row)}><Trash2 size={14} /> Delete</button></td></tr>)}</Table>;
 }
 
-function AdminNewsletter({ rows, onUpdate }) {
-    return <Table columns={["Email", "Status", "Subscribed", "Action"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.email}</strong></td><td><StatusPill value={row.is_active ? "Active" : "Inactive"} /></td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(row.id, { is_active: !row.is_active })}>{row.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
+function AdminNewsletter({ rows, selected, onToggleSelect, onUpdate }) {
+    return <Table columns={["Select", "Email", "Status", "Subscribed", "Action"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.email}</strong></td><td><StatusPill value={row.is_active ? "Active" : "Inactive"} /></td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(row.id, { is_active: !row.is_active })}>{row.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
 }

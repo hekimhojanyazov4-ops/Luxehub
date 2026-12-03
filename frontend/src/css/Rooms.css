@@ -20,6 +20,14 @@
     font-family: var(--rooms-sans);
 }
 
+.rooms-page { color: #25241f; }
+.rooms-hero-content > p { color: rgba(255,255,255,.92); font-size: 14px; }
+.filter-field > span,
+.results-summary,
+.filter-footer > p { color: #625e55; }
+.filter-input input,
+.filter-input select { color: #25241f; font-size: 13px; }
+
 .rooms-page *,
 .rooms-page *::before,
 .rooms-page *::after {
@@ -38,7 +46,7 @@
     padding: 70px 25px;
     text-align: center;
     background:
-        linear-gradient(rgba(30,29,25,.73), rgba(30,29,25,.73)),
+        linear-gradient(rgba(30,29,25,.68), rgba(30,29,25,.78)),
         url('../assets/hotel/heroBg.jpg') center 55% / cover no-repeat;
     color: white;
 }
@@ -115,9 +123,11 @@
 
 .rooms-filter-form {
     padding: 35px;
-    border: 1px solid var(--rooms-border);
-    background: var(--rooms-white);
-    box-shadow: 0 18px 55px rgba(37,36,31,.055);
+    border: 1px solid rgba(168,135,84,.22);
+    background: rgba(255,253,249,.82);
+    box-shadow: 0 18px 55px rgba(37,36,31,.09);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
 .filter-heading {

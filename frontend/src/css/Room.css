@@ -20,6 +20,14 @@
         border-color .35s ease;
 }
 
+.room-card { color: #25241f; }
+.room-description,
+.room-features span,
+.room-price span,
+.room-booking-fields label { color: #625e55; font-size: 11px; }
+.room-card-category,
+.room-details-link { font-size: 10px; }
+
 .room-card:hover {
     border-color: rgba(168,135,84,.45);
     box-shadow: 0 25px 60px rgba(37,36,31,.13);

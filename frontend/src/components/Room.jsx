@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 
 import {
     FiUsers,
@@ -76,6 +77,7 @@ export default function Room({
 }) {
     const navigate = useNavigate();
     const cardRef = useRef(null);
+    const reduceMotion = useReducedMotion();
 
     const [dates, setDates] = useState({
         check_in: checkIn,
@@ -240,11 +242,16 @@ export default function Room({
     };
 
     return (
-        <article
+        <motion.article
             className="room-card"
             ref={cardRef}
             onPointerMove={handlePointerMove}
             onPointerLeave={resetPointer}
+            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            whileHover={reduceMotion ? undefined : { y: -5 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
             {/* IMAGE */}
             <div className="room-image-wrapper">
@@ -467,6 +474,6 @@ export default function Room({
                     </p>
                 )}
             </div>
-        </article>
+        </motion.article>
     );
 }

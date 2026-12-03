@@ -1,6 +1,7 @@
 import { useState } from "react";
-import "../css/Navbar.css";
+import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
   FiUser, FiHome, FiBox, FiBook, FiCalendar
 } from 'react-icons/fi';
@@ -23,16 +24,17 @@ const NavBar = () => {
       </div>
 
       {/* Hamburger Toggle Button (Visible only on mobile) */}
-      <button
+      <motion.button
         className={`menu-toggle ${isOpen ? "open" : ""}`}
         onClick={toggleMenu}
         aria-label="Toggle navigation"
         aria-expanded={isOpen}
+        whileTap={{ scale: 0.92 }}
       >
         <span></span>
         <span></span>
         <span></span>
-      </button>
+      </motion.button>
 
       {/* Navigation Links & CTA */}
       <ul className={`nav-links ${isOpen ? "active" : ""}`}>
@@ -72,9 +74,11 @@ const NavBar = () => {
           </NavLink>
         </li>
         <li className="nav-item">
-          <NavLink className="reservation-btn" to="/rooms" onClick={closeMenu}>
-            RESERVE NOW
-          </NavLink>
+          <motion.div whileTap={{ scale: 0.96 }}>
+            <NavLink className="reservation-btn" to="/rooms" onClick={closeMenu}>
+              RESERVE NOW
+            </NavLink>
+          </motion.div>
         </li>
       </ul>
     </nav>

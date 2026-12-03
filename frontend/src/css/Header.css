@@ -6,6 +6,5 @@
     position: sticky;
     top: 0;
     background: transparent;
-    backdrop-filter: blur(16px);
     z-index: 999;
 }

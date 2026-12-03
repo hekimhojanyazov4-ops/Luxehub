@@ -12,18 +12,27 @@ import Admin from './pages/Admin'
 import Reservations from './pages/Reservations'
 import VerifyEmail from './pages/VerifyEmail'
 
-import { AnimatePresence } from "motion/react";
-import { lazy, Suspense } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocation } from "react-router-dom";
 
 
 
 const App = () => {
+  const location = useLocation();
+
   return (
     <div className='app'>
       <Header />
       <main className="main">
         <AnimatePresence mode='wait'>
-           <Routes>
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Routes location={location}>
             <Route path='/' element={<Home />}></Route>
             <Route path='/home' element={<Navigate to="/" replace />} />
             <Route path='*' element={<div style={{ padding: '4rem', textAlign: 'center', fontSize: '70px', fontFamily: 'Arial', fontWeight: 'bolder', color: 'goldenrod' }}>Page not found</div>} />
@@ -35,7 +44,8 @@ const App = () => {
             <Route path='/verify-email' element={<VerifyEmail />}></Route>
             <Route path='/contact' element={<Contact/>}></Route>
             <Route path='/account' element={<Account/>}></Route>
-          </Routes>
+            </Routes>
+          </motion.div>
         </AnimatePresence>
        </main>
       <Footer/>

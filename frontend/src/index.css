@@ -15,6 +15,19 @@
     --transition-default: all 0.3s ease;
 }
 
+body {
+    color: #25241f;
+    background: #f5f2ec;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.app {
+    min-height: 100vh;
+    background: #f5f2ec;
+}
+
 li { list-style: none; }
 a { text-decoration: none; color: white; }
 input:focus, select:focus { outline: none; }
@@ -22,6 +35,49 @@ input:focus, select:focus { outline: none; }
 .body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
         Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+button,
+.hero-primary-btn,
+.hero-secondary-btn,
+.booking-submit,
+.rooms-filter-button,
+.room-card,
+.footer-socials a,
+.nav-link,
+.reservation-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+.hero-primary-btn,
+.hero-secondary-btn,
+.booking-submit,
+.rooms-filter-button,
+.reservation-btn {
+    transition:
+        transform 180ms cubic-bezier(.22, 1, .36, 1),
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+button:active,
+.hero-primary-btn:active,
+.hero-secondary-btn:active,
+.booking-submit:active,
+.rooms-filter-button:active,
+.reservation-btn:active {
+    transform: scale(.975);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #b99a66;
+    outline-offset: 3px;
 }
 
 
