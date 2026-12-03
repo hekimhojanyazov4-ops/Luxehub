@@ -15,6 +15,60 @@ export async function getManagedRooms(params = {}) {
     return data;
 }
 
+export async function getAdminDashboard(params = {}) {
+    const { data } = await api.get("/admin/dashboard/", { params });
+    return data;
+}
+
+export async function getAdminUsers(params = {}) {
+    const { data } = await api.get("/users/", { params });
+    return data;
+}
+
+export async function updateAdminUser(id, payload) {
+    const { data } = await api.patch(`/users/${id}/`, payload);
+    return data;
+}
+
+export async function bulkUpdateAdminUsers(payload) {
+    const { data } = await api.post("/users/bulk/", payload);
+    return data;
+}
+
+export async function getAdminReservations(params = {}) {
+    const { data } = await api.get("/reservations/", { params });
+    return data;
+}
+
+export async function setReservationStatus(id, status) {
+    const { data } = await api.patch(`/reservations/${id}/set_status/`, { status });
+    return data;
+}
+
+export async function getAdminPayments(params = {}) {
+    const { data } = await api.get("/payments/", { params });
+    return data;
+}
+
+export async function getAdminReviews(params = {}) {
+    const { data } = await api.get("/reviews/", { params });
+    return data;
+}
+
+export async function deleteReview(id) {
+    await api.delete(`/reviews/${id}/`);
+}
+
+export async function getAdminNewsletter(params = {}) {
+    const { data } = await api.get("/newsletter/", { params });
+    return data;
+}
+
+export async function updateNewsletterSubscriber(id, payload) {
+    const { data } = await api.patch(`/newsletter/${id}/`, payload);
+    return data;
+}
+
 export async function createRoom(room) {
     const { data } = await api.post("/rooms/", room);
     return data;

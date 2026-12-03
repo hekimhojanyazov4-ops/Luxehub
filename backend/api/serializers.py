@@ -28,6 +28,22 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "role", "is_email_verified", "date_joined"]
 
 
+class AdminUserSerializer(serializers.ModelSerializer):
+    reservation_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            "id", "username", "email", "first_name", "last_name",
+            "phone", "role", "is_active", "is_email_verified",
+            "date_joined", "reservation_count",
+        ]
+        read_only_fields = ["id", "date_joined", "reservation_count"]
+
+    def get_reservation_count(self, obj):
+        return obj.reservations.count()
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
 
@@ -215,4 +231,4 @@ class NewsLetterSubscriberSerializer(serializers.ModelSerializer):
     class Meta:
         model = NewsLetterSubscriber
         fields = ["id", "email", "is_active", "created_at"]
-        read_only_fields = ["id", "is_active", "created_at"]
+        read_only_fields = ["id", "created_at"]

@@ -5,10 +5,16 @@ from rest_framework.views import APIView
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import signing
+from django.db import models, transaction
+from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate, TruncMonth
+from django.utils import timezone
+from datetime import timedelta
 
 from .models import Favourite, NewsLetterSubscriber, Payment, Reservation, Review, Room, RoomImage
 from .permissions import IsAdminOrManager, IsAdminOrManagerOrReadOnly, IsOwnerOrAdminOrManager
 from .serializers import (
+    AdminUserSerializer,
     FavouriteSerializer,
     ContactMessageSerializer,
     NewsLetterSubscriberSerializer,
@@ -164,6 +170,167 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class AdminUserViewSet(viewsets.ModelViewSet):
+    """Staff-only user administration using the existing User model."""
+
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsAdminOrManager]
+    queryset = User.objects.all().order_by("-date_joined")
+
+    def get_queryset(self):
+        queryset = super().get_queryset().prefetch_related("reservations")
+        search = self.request.query_params.get("search", "").strip()
+        role = self.request.query_params.get("role")
+        status = self.request.query_params.get("status")
+        if search:
+            queryset = queryset.filter(
+                models.Q(username__icontains=search)
+                | models.Q(email__icontains=search)
+                | models.Q(first_name__icontains=search)
+                | models.Q(last_name__icontains=search)
+            )
+        if role:
+            queryset = queryset.filter(role=role)
+        if status == "active":
+            queryset = queryset.filter(is_active=True)
+        elif status == "inactive":
+            queryset = queryset.filter(is_active=False)
+        elif status == "unverified":
+            queryset = queryset.filter(is_email_verified=False)
+        return queryset
+
+    @action(detail=False, methods=["post"])
+    def bulk(self, request):
+        ids = request.data.get("ids", [])
+        operation = request.data.get("operation")
+        if not isinstance(ids, list) or not ids:
+            return Response(
+                {"detail": "Select at least one user."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if operation not in {"activate", "deactivate", "verify"}:
+            return Response(
+                {"detail": "Invalid bulk operation."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        selected = User.objects.filter(pk__in=ids)
+        if request.user.role != User.Role.ADMIN:
+            selected = selected.exclude(role=User.Role.ADMIN)
+        with transaction.atomic():
+            if operation == "activate":
+                updated = selected.update(is_active=True)
+            elif operation == "deactivate":
+                updated = selected.exclude(pk=request.user.pk).update(is_active=False)
+            else:
+                updated = selected.update(is_email_verified=True)
+        return Response({"detail": f"{updated} user(s) updated.", "updated": updated})
+
+
+class AdminDashboardView(APIView):
+    permission_classes = [IsAdminOrManager]
+
+    def get(self, request):
+        today = timezone.localdate()
+        active_reservations = Reservation.objects.filter(
+            status__in=[Reservation.Status.PENDING, Reservation.Status.CONFIRMED],
+            check_in__lte=today,
+            check_out__gt=today,
+        )
+        paid = Payment.objects.filter(status=Payment.Status.PAID)
+        revenue = paid.aggregate(total=Sum("amount"))["total"] or 0
+        start = today - timedelta(days=29)
+
+        daily_revenue = (
+            paid.filter(created_at__date__gte=start)
+            .annotate(day=TruncDate("created_at"))
+            .values("day")
+            .annotate(total=Sum("amount"))
+            .order_by("day")
+        )
+        daily_bookings = (
+            Reservation.objects.filter(created_at__date__gte=start)
+            .annotate(day=TruncDate("created_at"))
+            .values("day")
+            .annotate(total=Count("id"))
+            .order_by("day")
+        )
+        customer_growth = (
+            User.objects.filter(
+                role=User.Role.CUSTOMER,
+                date_joined__date__gte=start,
+            )
+            .annotate(day=TruncDate("date_joined"))
+            .values("day")
+            .annotate(total=Count("id"))
+            .order_by("day")
+        )
+        monthly_revenue = (
+            paid.annotate(month=TruncMonth("created_at"))
+            .values("month")
+            .annotate(total=Sum("amount"))
+            .order_by("month")
+        )
+        last_month_start = today.replace(day=1) - timedelta(days=1)
+        last_month_start = last_month_start.replace(day=1)
+        current_month_revenue = paid.filter(
+            created_at__date__gte=today.replace(day=1)
+        ).aggregate(total=Sum("amount"))["total"] or 0
+        previous_month_revenue = paid.filter(
+            created_at__date__gte=last_month_start,
+            created_at__date__lt=today.replace(day=1),
+        ).aggregate(total=Sum("amount"))["total"] or 0
+        growth = (
+            ((float(current_month_revenue) - float(previous_month_revenue))
+             / float(previous_month_revenue) * 100)
+            if previous_month_revenue
+            else (100.0 if current_month_revenue else 0.0)
+        )
+
+        def serialise_rows(rows):
+            return [
+                {
+                    "date": str(row["day"]),
+                    "value": float(row["total"]),
+                    "total": float(row["total"]),
+                }
+                for row in rows
+            ]
+
+        return Response({
+            "statistics": {
+                "total_revenue": float(revenue),
+                "total_users": User.objects.count(),
+                "total_reservations": Reservation.objects.count(),
+                "total_rooms": Room.objects.count(),
+                "available_rooms": Room.objects.filter(is_active=True).count(),
+                "occupied_rooms": active_reservations.values("room").distinct().count(),
+                "pending_reservations": Reservation.objects.filter(status=Reservation.Status.PENDING).count(),
+                "cancelled_reservations": Reservation.objects.filter(status=Reservation.Status.CANCELLED).count(),
+                "revenue_growth": round(growth, 1),
+            },
+            "daily_revenue": serialise_rows(daily_revenue),
+            "daily_bookings": serialise_rows(daily_bookings),
+            "customer_growth": serialise_rows(customer_growth),
+            "monthly_revenue": [
+                {"date": str(row["month"].date()), "value": float(row["total"])}
+                for row in monthly_revenue
+            ],
+            "reservations_by_status": [
+                {"status": key, "count": count}
+                for key, count in Reservation.objects.values_list("status", flat=True).annotate(
+                    count=Count("id")
+                ).values_list("status", "count").order_by("status")
+            ],
+            "payments_by_status": [
+                {"status": key, "count": count}
+                for key, count in Payment.objects.values_list("status", flat=True).annotate(
+                    count=Count("id")
+                ).values_list("status", "count").order_by("status")
+            ],
+        })
 
 
 # ---------------------------------------------------------------------

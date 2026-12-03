@@ -1,31 +1,65 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-    ArrowLeft,
-    ArrowRight,
+    Activity,
     BedDouble,
-    Check,
+    Bell,
+    CalendarDays,
     ChevronLeft,
     ChevronRight,
-    CircleAlert,
-    DoorOpen,
-    Edit3,
+    CircleDollarSign,
+    Download,
+    LayoutDashboard,
+    Menu,
+    MessageSquareText,
+    Newspaper,
+    Pencil,
     Plus,
     Search,
+    Settings,
+    ShieldCheck,
+    Star,
     Trash2,
+    UserRound,
+    Users,
     X,
 } from "lucide-react";
+import {
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from "recharts";
 
 import { me } from "../api/auth";
 import {
+    bulkUpdateAdminUsers,
     createRoom,
     deleteRoom,
+    deleteReview,
+    getAdminDashboard,
+    getAdminNewsletter,
+    getAdminPayments,
+    getAdminReservations,
+    getAdminReviews,
+    getAdminUsers,
     getManagedRooms,
+    setReservationStatus,
+    updateAdminUser,
+    updateNewsletterSubscriber,
     updateRoom,
 } from "../api/rooms";
 import "../css/Admin.css";
 
-const EMPTY_FORM = {
+const EMPTY_ROOM = {
     room_type: "SINGLE",
     number: "",
     description: "",
@@ -35,20 +69,28 @@ const EMPTY_FORM = {
     is_active: true,
 };
 
+const NAVIGATION = [
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { id: "users", label: "Users", icon: Users },
+    { id: "rooms", label: "Rooms", icon: BedDouble },
+    { id: "reservations", label: "Reservations", icon: CalendarDays },
+    { id: "payments", label: "Payments", icon: CircleDollarSign },
+    { id: "reviews", label: "Reviews", icon: Star },
+    { id: "messages", label: "Messages", icon: MessageSquareText },
+    { id: "newsletter", label: "Newsletter", icon: Newspaper },
+];
+
+const STATUS_COLORS = ["#a88754", "#25241f", "#7d8d70", "#b45b55", "#8b8790"];
+
 function getErrorMessage(error) {
     const data = error.response?.data;
     if (typeof data === "string") return data;
     if (data?.detail) return data.detail;
-
     if (data && typeof data === "object") {
-        return Object.entries(data)
-            .map(([field, messages]) => {
-                const text = Array.isArray(messages) ? messages.join(" ") : String(messages);
-                return `${field.replaceAll("_", " ")}: ${text}`;
-            })
-            .join(" ");
+        return Object.entries(data).map(([key, value]) =>
+            `${key.replaceAll("_", " ")}: ${Array.isArray(value) ? value.join(" ") : value}`
+        ).join(" ");
     }
-
     return error.message || "Unable to complete this request.";
 }
 
@@ -60,411 +102,484 @@ function formatCurrency(value) {
     }).format(Number(value) || 0);
 }
 
-function roomToForm(room) {
-    return {
-        room_type: room.room_type,
-        number: String(room.number),
-        description: room.description || "",
-        price_per_night: String(room.price_per_night),
-        discount_price_per_night: room.discount_price_per_night ?? "",
-        capacity: String(room.capacity),
-        is_active: room.is_active,
-    };
+function formatDate(value) {
+    if (!value) return "-";
+    return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    }).format(new Date(value));
+}
+
+function resultsFrom(response) {
+    return Array.isArray(response) ? response : response.results || [];
+}
+
+function exportCsv(filename, rows) {
+    if (!rows.length) return;
+    const headers = Object.keys(rows[0]);
+    const csv = [
+        headers.join(","),
+        ...rows.map((row) => headers.map((header) =>
+            `"${String(row[header] ?? "").replaceAll('"', '""')}"`
+        ).join(",")),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function StatusPill({ value }) {
+    const normalized = String(value).toLowerCase();
+    return <span className={`admin-status admin-status-${normalized}`}>{value}</span>;
 }
 
 export default function Admin() {
     const navigate = useNavigate();
     const [access, setAccess] = useState("checking");
     const [staffName, setStaffName] = useState("");
-    const [rooms, setRooms] = useState([]);
-    const [count, setCount] = useState(0);
-    const [hasNext, setHasNext] = useState(false);
-    const [hasPrevious, setHasPrevious] = useState(false);
-    const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(true);
-    const [pageError, setPageError] = useState("");
-    const [formError, setFormError] = useState("");
+    const [activeSection, setActiveSection] = useState("dashboard");
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [notice, setNotice] = useState("");
-    const [form, setForm] = useState(EMPTY_FORM);
-    const [editingId, setEditingId] = useState(null);
+    const [pageError, setPageError] = useState("");
+    const [dashboard, setDashboard] = useState(null);
+    const [loadingDashboard, setLoadingDashboard] = useState(true);
+    const [rooms, setRooms] = useState([]);
+    const [users, setUsers] = useState([]);
+    const [reservations, setReservations] = useState([]);
+    const [payments, setPayments] = useState([]);
+    const [reviews, setReviews] = useState([]);
+    const [subscribers, setSubscribers] = useState([]);
+    const [listLoading, setListLoading] = useState(false);
+    const [search, setSearch] = useState("");
+    const [roomFilter, setRoomFilter] = useState("all");
+    const [selected, setSelected] = useState([]);
     const [editorOpen, setEditorOpen] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [roomForm, setRoomForm] = useState(EMPTY_ROOM);
     const [saving, setSaving] = useState(false);
-    const [query, setQuery] = useState("");
 
     useEffect(() => {
         if (!localStorage.getItem("access")) {
             navigate(`/account?next=${encodeURIComponent("/admin")}`, { replace: true });
             return;
         }
-
-        let active = true;
-        me()
-            .then((user) => {
-                if (!active) return;
-                if (user.role !== "ADMIN" && user.role !== "MANAGER") {
-                    setAccess("denied");
-                    return;
-                }
-                setStaffName(`${user.first_name || user.username}`);
-                setAccess("allowed");
-            })
-            .catch((error) => {
-                if (!active) return;
-                if (error.response?.status === 401) {
-                    navigate(`/account?next=${encodeURIComponent("/admin")}`, { replace: true });
-                    return;
-                }
+        me().then((user) => {
+            if (!["ADMIN", "MANAGER"].includes(user.role)) {
+                setAccess("denied");
+                return;
+            }
+            setStaffName(user.first_name || user.username);
+            setAccess("allowed");
+        }).catch((error) => {
+            if (error.response?.status === 401) {
+                navigate(`/account?next=${encodeURIComponent("/admin")}`, { replace: true });
+            } else {
                 setPageError(getErrorMessage(error));
                 setAccess("error");
-            });
-
-        return () => {
-            active = false;
-        };
+            }
+        });
     }, [navigate]);
 
-    const loadRooms = useCallback(async () => {
+    const loadDashboard = useCallback(async () => {
+        setLoadingDashboard(true);
         try {
-            const response = await getManagedRooms({ page });
-            const results = Array.isArray(response) ? response : response.results || [];
-            setRooms(results);
-            setCount(Array.isArray(response) ? response.length : response.count || 0);
-            setHasNext(Boolean(response.next));
-            setHasPrevious(Boolean(response.previous));
+            setDashboard(await getAdminDashboard());
             setPageError("");
         } catch (error) {
             setPageError(getErrorMessage(error));
         } finally {
-            setLoading(false);
+            setLoadingDashboard(false);
         }
-    }, [page]);
+    }, []);
+
+    const loadSection = useCallback(async (section) => {
+        setListLoading(true);
+        setSelected([]);
+        try {
+            if (section === "rooms") setRooms(resultsFrom(await getManagedRooms()));
+            if (section === "users") setUsers(resultsFrom(await getAdminUsers()));
+            if (section === "reservations") setReservations(resultsFrom(await getAdminReservations()));
+            if (section === "payments") setPayments(resultsFrom(await getAdminPayments()));
+            if (section === "reviews") setReviews(resultsFrom(await getAdminReviews()));
+            if (section === "newsletter") setSubscribers(resultsFrom(await getAdminNewsletter()));
+            setPageError("");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        } finally {
+            setListLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        if (access !== "allowed") return undefined;
+        if (access !== "allowed") return;
+        if (activeSection === "dashboard") loadDashboard();
+        else loadSection(activeSection);
+    }, [access, activeSection, loadDashboard, loadSection]);
 
-        let active = true;
-        getManagedRooms({ page })
-            .then((response) => {
-                if (!active) return;
-                const results = Array.isArray(response) ? response : response.results || [];
-                setRooms(results);
-                setCount(Array.isArray(response) ? response.length : response.count || 0);
-                setHasNext(Boolean(response.next));
-                setHasPrevious(Boolean(response.previous));
-                setPageError("");
-                setLoading(false);
-            })
-            .catch((error) => {
-                if (!active) return;
-                setPageError(getErrorMessage(error));
-                setLoading(false);
-            });
+    const visibleRows = useMemo(() => {
+        const term = search.trim().toLowerCase();
+        if (!term) return null;
+        const filter = (rows) => rows.filter((row) =>
+            JSON.stringify(row).toLowerCase().includes(term)
+        );
+        if (activeSection === "rooms") return filter(rooms);
+        if (activeSection === "users") return filter(users);
+        if (activeSection === "reservations") return filter(reservations);
+        if (activeSection === "payments") return filter(payments);
+        if (activeSection === "reviews") return filter(reviews);
+        if (activeSection === "newsletter") return filter(subscribers);
+        return null;
+    }, [search, activeSection, rooms, users, reservations, payments, reviews, subscribers]);
 
-        return () => {
-            active = false;
-        };
-    }, [access, page]);
-
-    const visibleRooms = rooms.filter((room) => {
-        const term = query.trim().toLowerCase();
-        return !term
-            || String(room.number).includes(term)
-            || room.room_type.toLowerCase().includes(term)
-            || String(room.description || "").toLowerCase().includes(term);
-    });
-
-    const beginCreate = () => {
-        setEditingId(null);
-        setEditorOpen(true);
-        setForm({ ...EMPTY_FORM });
-        setFormError("");
+    const chooseSection = (section) => {
+        setActiveSection(section);
+        setSearch("");
+        setMobileMenuOpen(false);
         setNotice("");
     };
 
-    const beginEdit = (room) => {
+    const beginCreateRoom = () => {
+        setEditingId(null);
+        setRoomForm(EMPTY_ROOM);
+        setEditorOpen(true);
+    };
+
+    const beginEditRoom = (room) => {
         setEditingId(room.id);
-        setEditorOpen(true);
-        setForm(roomToForm(room));
-        setFormError("");
-        setNotice("");
-        document.querySelector(".admin-editor")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
+        setRoomForm({
+            room_type: room.room_type,
+            number: String(room.number),
+            description: room.description || "",
+            price_per_night: String(room.price_per_night),
+            discount_price_per_night: room.discount_price_per_night ?? "",
+            capacity: String(room.capacity),
+            is_active: room.is_active,
         });
+        setEditorOpen(true);
     };
 
-    const closeEditor = () => {
-        setEditingId(null);
-        setEditorOpen(false);
-        setForm({ ...EMPTY_FORM });
-        setFormError("");
-    };
-
-    const updateForm = (event) => {
-        const { name, value, checked, type } = event.target;
-        setForm((current) => ({
-            ...current,
-            [name]: type === "checkbox" ? checked : value,
-        }));
-        setFormError("");
-    };
-
-    const submitForm = async (event) => {
+    const saveRoom = async (event) => {
+        event.preventEvent?.();
         event.preventDefault();
         setSaving(true);
-        setFormError("");
-        setNotice("");
-
-        const payload = {
-            ...form,
-            number: Number(form.number),
-            price_per_night: Number(form.price_per_night),
-            discount_price_per_night: form.discount_price_per_night === ""
-                ? null
-                : Number(form.discount_price_per_night),
-            capacity: Number(form.capacity),
-        };
-
         try {
-            if (editingId) {
-                await updateRoom(editingId, payload);
-                setNotice("Room changes saved.");
-            } else {
-                await createRoom(payload);
-                setNotice("Room added to your inventory.");
-            }
-            closeEditor();
-            setLoading(true);
-            await loadRooms();
+            const payload = {
+                ...roomForm,
+                number: Number(roomForm.number),
+                capacity: Number(roomForm.capacity),
+                price_per_night: Number(roomForm.price_per_night),
+                discount_price_per_night: roomForm.discount_price_per_night === ""
+                    ? null : Number(roomForm.discount_price_per_night),
+            };
+            if (editingId) await updateRoom(editingId, payload);
+            else await createRoom(payload);
+            setEditorOpen(false);
+            setNotice(editingId ? "Room changes saved." : "Room added to inventory.");
+            await loadSection("rooms");
         } catch (error) {
-            setFormError(getErrorMessage(error));
+            setPageError(getErrorMessage(error));
         } finally {
             setSaving(false);
         }
     };
 
-    const toggleRoom = async (room) => {
-        setNotice("");
-        setPageError("");
-        try {
-            await updateRoom(room.id, { is_active: !room.is_active });
-            setNotice(`Room ${room.number} ${room.is_active ? "taken offline" : "made available"}.`);
-            setLoading(true);
-            await loadRooms();
-        } catch (error) {
-            setPageError(getErrorMessage(error));
-        }
-    };
-
     const removeRoom = async (room) => {
-        if (!window.confirm(`Permanently delete room ${room.number}? This cannot be undone.`)) {
-            return;
-        }
-
-        setNotice("");
-        setPageError("");
+        if (!window.confirm(`Permanently delete room ${room.number}?`)) return;
         try {
             await deleteRoom(room.id);
             setNotice(`Room ${room.number} was deleted.`);
-            if (rooms.length === 1 && page > 1) {
-                setLoading(true);
-                setPage((current) => current - 1);
-            } else {
-                setLoading(true);
-                await loadRooms();
-            }
+            await loadSection("rooms");
         } catch (error) {
             setPageError(getErrorMessage(error));
         }
     };
 
-    if (access === "checking") {
-        return <main className="admin-state"><span className="admin-spinner" /><p>Verifying staff access...</p></main>;
-    }
+    const toggleSelected = (id) => {
+        setSelected((current) => current.includes(id)
+            ? current.filter((item) => item !== id)
+            : [...current, id]);
+    };
 
+    const bulkUsers = async (operation) => {
+        if (!selected.length) return;
+        if (operation === "deactivate" && !window.confirm("Deactivate the selected user accounts?")) return;
+        try {
+            await bulkUpdateAdminUsers({ ids: selected, operation });
+            setNotice("User accounts updated.");
+            await loadSection("users");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const changeReservationStatus = async (reservation, status) => {
+        try {
+            await setReservationStatus(reservation.id, status);
+            setNotice(`Reservation ${reservation.id.slice(0, 8)} updated.`);
+            await loadSection("reservations");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const removeReview = async (review) => {
+        if (!window.confirm("Delete this customer review?")) return;
+        try {
+            await deleteReview(review.id);
+            setNotice("Review deleted.");
+            await loadSection("reviews");
+        } catch (error) {
+            setPageError(getErrorMessage(error));
+        }
+    };
+
+    const exportCurrent = () => {
+        const sections = {
+            rooms,
+            users,
+            reservations,
+            payments,
+            reviews,
+            newsletter: subscribers,
+        };
+        exportCsv(`luxehub-${activeSection}.csv`, visibleRows || sections[activeSection] || []);
+    };
+
+    if (access === "checking") {
+        return <main className="admin-loading-state"><span className="admin-spinner" /><p>Verifying staff access...</p></main>;
+    }
     if (access === "denied") {
         return (
-            <main className="admin-state">
-                <div className="admin-state-icon"><CircleAlert /></div>
-                <span className="admin-eyebrow">STAFF ACCESS ONLY</span>
-                <h1>This area is for LuxeHub staff.</h1>
-                <p>Your account does not have permission to manage room inventory.</p>
-                <Link to="/rooms" className="admin-secondary-button"><ArrowLeft size={16} /> Return to rooms</Link>
+            <main className="admin-loading-state">
+                <ShieldCheck size={30} />
+                <h1>Staff access required</h1>
+                <Link className="admin-secondary-button" to="/rooms"><ChevronLeft size={16} /> Return to guest site</Link>
             </main>
         );
+    }
+    if (access === "error") {
+        return <main className="admin-loading-state"><h1>Could not verify access</h1><p>{pageError}</p></main>;
     }
 
-    if (access === "error") {
-        return (
-            <main className="admin-state">
-                <div className="admin-state-icon"><CircleAlert /></div>
-                <span className="admin-eyebrow">ADMIN CONSOLE</span>
-                <h1>Could not verify access.</h1>
-                <p>{pageError}</p>
-                <Link to="/account" className="admin-secondary-button"><ArrowLeft size={16} /> Sign in again</Link>
-            </main>
-        );
-    }
+    const statistics = dashboard?.statistics || {};
+    const statCards = [
+        ["Total revenue", formatCurrency(statistics.total_revenue), CircleDollarSign],
+        ["Total users", statistics.total_users || 0, Users],
+        ["Reservations", statistics.total_reservations || 0, CalendarDays],
+        ["Rooms", statistics.total_rooms || 0, BedDouble],
+        ["Available rooms", statistics.available_rooms || 0, Activity],
+        ["Occupied rooms", statistics.occupied_rooms || 0, BedDouble],
+        ["Pending", statistics.pending_reservations || 0, Bell],
+        ["Cancelled", statistics.cancelled_reservations || 0, X],
+    ];
 
     return (
-        <main className="admin-page">
-            <div className="admin-shell">
-                <div className="admin-topline">
-                    <Link to="/" className="admin-brand"><span>L</span> LUXEHUB <small>STAFF</small></Link>
-                    <Link to="/rooms" className="admin-exit-link"><ArrowLeft size={15} /> View guest site</Link>
+        <main className={`admin-page ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+            {mobileMenuOpen && <button className="admin-mobile-backdrop" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} />}
+            <aside className={`admin-sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
+                <div className="admin-sidebar-brand">
+                    <div className="admin-brand-mark">L</div>
+                    <div><strong>LUXEHUB</strong><span>PROPERTY</span></div>
+                    <button type="button" onClick={() => setMobileMenuOpen(false)} className="admin-mobile-close"><X size={18} /></button>
                 </div>
-
-                <header className="admin-heading">
-                    <div>
-                        <span className="admin-eyebrow">PROPERTY MANAGEMENT</span>
-                        <h1>Room <em>inventory</em></h1>
-                        <p>Welcome back, {staffName}. Manage every room in your collection.</p>
-                    </div>
-                    <button className="admin-primary-button" type="button" onClick={beginCreate}>
-                        <Plus size={17} /> Add a room
+                <nav className="admin-navigation" aria-label="Admin navigation">
+                    {NAVIGATION.map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            className={activeSection === id ? "active" : ""}
+                            onClick={() => chooseSection(id)}
+                            title={label}
+                        >
+                            <Icon size={18} />
+                            <span>{label}</span>
+                        </button>
+                    ))}
+                </nav>
+                <div className="admin-sidebar-footer">
+                    <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} className="admin-collapse" title="Collapse sidebar">
+                        <ChevronLeft size={17} />
                     </button>
+                    <Link to="/rooms"><BedDouble size={17} /><span>Guest site</span></Link>
+                </div>
+            </aside>
+
+            <section className="admin-workspace">
+                <header className="admin-header">
+                    <button type="button" className="admin-mobile-menu" onClick={() => setMobileMenuOpen(true)}><Menu size={20} /></button>
+                    <div>
+                        <span>PROPERTY MANAGEMENT</span>
+                        <strong>{staffName || "Staff"}</strong>
+                    </div>
+                    <button type="button" className="admin-header-icon" title="Notifications"><Bell size={18} /><span /></button>
                 </header>
 
-                <section className="admin-overview" aria-label="Inventory overview">
-                    <div className="admin-stat-icon"><BedDouble size={20} /></div>
-                    <div><span>ROOMS IN COLLECTION</span><strong>{count}</strong></div>
-                    <div className="admin-stat-divider" />
-                    <div><span>ACTIVE ON THIS PAGE</span><strong>{rooms.filter((room) => room.is_active).length}</strong></div>
-                    <div className="admin-stat-note"><Check size={15} /> Inventory syncs with the guest site</div>
-                </section>
+                <div className="admin-content">
+                    {notice && <div className="admin-toast" role="status">{notice}<button type="button" onClick={() => setNotice("")}><X size={15} /></button></div>}
+                    {pageError && <div className="admin-alert" role="alert">{pageError}</div>}
 
-                {notice && <div className="admin-notice" role="status"><Check size={16} /> {notice}</div>}
-                {pageError && <div className="admin-alert" role="alert"><CircleAlert size={17} /> <span>{pageError}</span></div>}
-
-                {editorOpen && (
-                    <section className="admin-editor" aria-labelledby="editor-heading">
-                        <div className="admin-editor-heading">
-                            <div>
-                                <span className="admin-eyebrow">{editingId ? "UPDATE YOUR COLLECTION" : "GROW YOUR COLLECTION"}</span>
-                                <h2 id="editor-heading">{editingId ? "Edit room details" : "Add a new room"}</h2>
+                    {activeSection === "dashboard" && (
+                        <>
+                            <div className="admin-page-heading">
+                                <div><span>OVERVIEW</span><h1>Good evening, {staffName}.</h1></div>
+                                <div className="admin-heading-actions">
+                                    <button type="button" onClick={loadDashboard}>Refresh</button>
+                                    <button type="button" onClick={() => exportCurrent()}><Download size={15} /> Export</button>
+                                </div>
                             </div>
-                            <button className="admin-close-button" type="button" onClick={closeEditor} aria-label="Close room editor"><X size={19} /></button>
-                        </div>
-
-                        <form className="admin-room-form" onSubmit={submitForm}>
-                            <label>
-                                Room category
-                                <select name="room_type" value={form.room_type} onChange={updateForm} required>
-                                    <option value="SINGLE">Single</option>
-                                    <option value="DOUBLE">Double</option>
-                                    <option value="DELUXE">Deluxe</option>
-                                    <option value="SUITE">Suite</option>
-                                </select>
-                            </label>
-                            <label>
-                                Room number
-                                <input name="number" type="number" min="1" value={form.number} onChange={updateForm} required />
-                            </label>
-                            <label>
-                                Guests
-                                <input name="capacity" type="number" min="1" max="10" value={form.capacity} onChange={updateForm} required />
-                            </label>
-                            <label>
-                                Nightly rate ($)
-                                <input name="price_per_night" type="number" min="0.01" step="0.01" value={form.price_per_night} onChange={updateForm} required />
-                            </label>
-                            <label>
-                                Offer rate ($) <small>Optional</small>
-                                <input name="discount_price_per_night" type="number" min="0.01" step="0.01" value={form.discount_price_per_night} onChange={updateForm} />
-                            </label>
-                            <label className="admin-description-field">
-                                Description
-                                <textarea name="description" rows="4" value={form.description} onChange={updateForm} required />
-                            </label>
-                            <label className="admin-active-toggle">
-                                <input name="is_active" type="checkbox" checked={form.is_active} onChange={updateForm} />
-                                <span><strong>Available to guests</strong><small>Active rooms appear in the public room collection.</small></span>
-                            </label>
-
-                            {formError && <div className="admin-alert admin-form-alert" role="alert"><CircleAlert size={17} /><span>{formError}</span></div>}
-
-                            <div className="admin-form-actions">
-                                <button className="admin-secondary-button" type="button" onClick={closeEditor}>Cancel</button>
-                                <button className="admin-primary-button" type="submit" disabled={saving}>
-                                    {saving ? "Saving..." : editingId ? "Save changes" : "Add room"}
-                                    {!saving && <ArrowRight size={16} />}
-                                </button>
-                            </div>
-                        </form>
-                    </section>
-                )}
-
-                <section className="admin-inventory">
-                    <div className="admin-list-heading">
-                        <div>
-                            <span className="admin-eyebrow">YOUR PROPERTY</span>
-                            <h2>All rooms <span>{count}</span></h2>
-                        </div>
-                        <label className="admin-search">
-                            <Search size={16} />
-                            <input
-                                type="search"
-                                value={query}
-                                onChange={(event) => setQuery(event.target.value)}
-                                placeholder="Search this page"
-                                aria-label="Search current room page"
-                            />
-                        </label>
-                    </div>
-
-                    {loading && <div className="admin-loading"><span className="admin-spinner" /> Loading room inventory...</div>}
-
-                    {!loading && visibleRooms.length === 0 && (
-                        <div className="admin-empty">
-                            <DoorOpen size={25} />
-                            <h3>{rooms.length ? "No rooms match your search." : "Your inventory is waiting."}</h3>
-                            <p>{rooms.length ? "Try another room number or category." : "Add your first room to begin building your collection."}</p>
-                            {!rooms.length && <button className="admin-primary-button" type="button" onClick={beginCreate}><Plus size={16} /> Add a room</button>}
-                        </div>
-                    )}
-
-                    {!loading && visibleRooms.length > 0 && (
-                        <div className="admin-room-list">
-                            {visibleRooms.map((room) => (
-                                <article className={`admin-room-row ${room.is_active ? "" : "inactive"}`} key={room.id}>
-                                    <div className="admin-room-symbol"><BedDouble size={19} /></div>
-                                    <div className="admin-room-identity">
-                                        <div className="admin-room-title">
-                                            <h3>{room.room_type} <span>·</span> Room {room.number}</h3>
-                                            <span className={`admin-status-pill ${room.is_active ? "active" : "inactive"}`}>
-                                                {room.is_active ? "Available" : "Hidden"}
-                                            </span>
-                                        </div>
-                                        <p>{room.description || "No room description added."}</p>
-                                        <div className="admin-room-meta">
-                                            <span>{room.capacity} {room.capacity === 1 ? "guest" : "guests"}</span>
-                                            <span>{formatCurrency(room.discount_price_per_night || room.price_per_night)} / night</span>
-                                            {room.images?.length > 0 && <span>{room.images.length} {room.images.length === 1 ? "photo" : "photos"}</span>}
-                                        </div>
+                            {loadingDashboard ? (
+                                <div className="admin-skeleton-grid">{[1, 2, 3, 4].map((item) => <div key={item} />)}</div>
+                            ) : (
+                                <>
+                                    <div className="admin-stat-grid">
+                                        {statCards.map(([label, value, Icon]) => (
+                                            <article className="admin-stat-card" key={label}>
+                                                <div className="admin-stat-top"><span>{label}</span><Icon size={17} /></div>
+                                                <strong>{value}</strong>
+                                                {label === "Total revenue" && (
+                                                    <small className={statistics.revenue_growth >= 0 ? "positive" : "negative"}>
+                                                        {statistics.revenue_growth >= 0 ? "+" : ""}{statistics.revenue_growth}% this month
+                                                    </small>
+                                                )}
+                                            </article>
+                                        ))}
                                     </div>
-                                    <div className="admin-row-actions">
-                                        <button type="button" onClick={() => toggleRoom(room)} aria-label={`${room.is_active ? "Hide" : "Publish"} room ${room.number}`} title={room.is_active ? "Hide room" : "Make available"}>
-                                            {room.is_active ? <DoorOpen size={17} /> : <Check size={17} />}
-                                        </button>
-                                        <button type="button" onClick={() => beginEdit(room)} aria-label={`Edit room ${room.number}`} title="Edit room"><Edit3 size={17} /></button>
-                                        <button className="danger" type="button" onClick={() => removeRoom(room)} aria-label={`Delete room ${room.number}`} title="Delete room"><Trash2 size={17} /></button>
+                                    <div className="admin-chart-grid">
+                                        <article className="admin-chart-card wide">
+                                            <div className="admin-card-heading"><div><span>PERFORMANCE</span><h2>Revenue analytics</h2></div></div>
+                                            <div className="admin-chart">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <AreaChart data={dashboard?.daily_revenue || []}>
+                                                        <defs><linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a88754" stopOpacity=".28" /><stop offset="100%" stopColor="#a88754" stopOpacity="0" /></linearGradient></defs>
+                                                        <CartesianGrid stroke="#ebe6dc" vertical={false} />
+                                                        <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(value) => String(value).slice(5)} />
+                                                        <YAxis tick={{ fontSize: 10 }} />
+                                                        <Tooltip />
+                                                        <Area type="monotone" dataKey="value" stroke="#a88754" fill="url(#revenueFill)" strokeWidth={2} />
+                                                    </AreaChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </article>
+                                        <article className="admin-chart-card">
+                                            <div className="admin-card-heading"><div><span>GUESTS</span><h2>Customer growth</h2></div></div>
+                                            <div className="admin-chart">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <BarChart data={dashboard?.customer_growth || []}>
+                                                        <CartesianGrid stroke="#ebe6dc" vertical={false} />
+                                                        <XAxis dataKey="date" tick={{ fontSize: 9 }} tickFormatter={(value) => String(value).slice(5)} />
+                                                        <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+                                                        <Tooltip />
+                                                        <Bar dataKey="value" fill="#25241f" radius={[3, 3, 0, 0]} />
+                                                    </BarChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </article>
+                                        <article className="admin-chart-card">
+                                            <div className="admin-card-heading"><div><span>RESERVATIONS</span><h2>Status distribution</h2></div></div>
+                                            <div className="admin-chart">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie data={dashboard?.reservations_by_status || []} dataKey="count" nameKey="status" innerRadius={58} outerRadius={82}>
+                                                            {(dashboard?.reservations_by_status || []).map((entry, index) => <Cell key={entry.status} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />)}
+                                                        </Pie>
+                                                        <Tooltip />
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </article>
                                     </div>
-                                </article>
-                            ))}
-                        </div>
+                                </>
+                            )}
+                        </>
                     )}
 
-                    {!loading && count > 0 && (
-                        <div className="admin-pagination">
-                            <span>Page {page} · {count} rooms in total</span>
-                            <div>
-                                <button type="button" disabled={!hasPrevious} onClick={() => { setLoading(true); setPage((current) => Math.max(1, current - 1)); }} aria-label="Previous page"><ChevronLeft size={17} /></button>
-                                <button type="button" disabled={!hasNext} onClick={() => { setLoading(true); setPage((current) => current + 1); }} aria-label="Next page"><ChevronRight size={17} /></button>
+                    {activeSection !== "dashboard" && (
+                        <>
+                            <div className="admin-page-heading">
+                                <div><span>MANAGEMENT</span><h1>{activeSection[0].toUpperCase() + activeSection.slice(1)}</h1></div>
+                                <div className="admin-heading-actions">
+                                    {activeSection === "rooms" && <button type="button" onClick={beginCreateRoom}><Plus size={15} /> Add room</button>}
+                                    <button type="button" onClick={exportCurrent}><Download size={15} /> Export CSV</button>
+                                </div>
                             </div>
-                        </div>
+                            {activeSection === "rooms" && editorOpen && (
+                                <form className="admin-editor" onSubmit={saveRoom}>
+                                    <div className="admin-editor-heading"><h2>{editingId ? "Edit room" : "Add room"}</h2><button type="button" onClick={() => setEditorOpen(false)}><X size={18} /></button></div>
+                                    <div className="admin-room-form">
+                                        <label>Category<select value={roomForm.room_type} onChange={(e) => setRoomForm({ ...roomForm, room_type: e.target.value })}><option>SINGLE</option><option>DOUBLE</option><option>DELUXE</option><option>SUITE</option></select></label>
+                                        <label>Room number<input type="number" min="1" value={roomForm.number} onChange={(e) => setRoomForm({ ...roomForm, number: e.target.value })} required /></label>
+                                        <label>Capacity<input type="number" min="1" max="10" value={roomForm.capacity} onChange={(e) => setRoomForm({ ...roomForm, capacity: e.target.value })} required /></label>
+                                        <label>Nightly rate<input type="number" min=".01" step=".01" value={roomForm.price_per_night} onChange={(e) => setRoomForm({ ...roomForm, price_per_night: e.target.value })} required /></label>
+                                        <label>Offer rate<input type="number" min=".01" step=".01" value={roomForm.discount_price_per_night} onChange={(e) => setRoomForm({ ...roomForm, discount_price_per_night: e.target.value })} /></label>
+                                        <label className="admin-description">Description<textarea value={roomForm.description} onChange={(e) => setRoomForm({ ...roomForm, description: e.target.value })} required /></label>
+                                        <label className="admin-check"><input type="checkbox" checked={roomForm.is_active} onChange={(e) => setRoomForm({ ...roomForm, is_active: e.target.checked })} /> Available to guests</label>
+                                    </div>
+                                    <div className="admin-form-actions"><button type="button" onClick={() => setEditorOpen(false)}>Cancel</button><button type="submit" disabled={saving}>{saving ? "Saving..." : "Save room"}</button></div>
+                                </form>
+                            )}
+
+                            <section className="admin-table-card">
+                                <div className="admin-table-toolbar">
+                                    <label><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`Search ${activeSection}`} /></label>
+                                    {activeSection === "users" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" onClick={() => bulkUsers("activate")}>Activate</button>
+                                            <button type="button" onClick={() => bulkUsers("deactivate")}>Deactivate</button>
+                                            <button type="button" onClick={() => bulkUsers("verify")}>Verify email</button>
+                                        </div>
+                                    )}
+                                </div>
+                                {listLoading ? <div className="admin-table-loading">Loading...</div> : (
+                                    <>
+                                        {activeSection === "rooms" && <AdminRooms rows={visibleRows || rooms} onEdit={beginEditRoom} onDelete={removeRoom} onToggle={async (room) => { await updateRoom(room.id, { is_active: !room.is_active }); await loadSection("rooms"); }} />}
+                                        {activeSection === "users" && <AdminUsers rows={visibleRows || users} selected={selected} onToggle={toggleSelected} onUpdate={async (id, payload) => { await updateAdminUser(id, payload); setNotice("User updated."); await loadSection("users"); }} />}
+                                        {activeSection === "reservations" && <AdminReservations rows={visibleRows || reservations} onStatus={changeReservationStatus} />}
+                                        {activeSection === "payments" && <AdminPayments rows={visibleRows || payments} />}
+                                        {activeSection === "reviews" && <AdminReviews rows={visibleRows || reviews} onDelete={removeReview} />}
+                                        {activeSection === "newsletter" && <AdminNewsletter rows={visibleRows || subscribers} onUpdate={async (id, payload) => { await updateNewsletterSubscriber(id, payload); await loadSection("newsletter"); }} />}
+                                        {activeSection === "messages" && (
+                                            <div className="admin-empty-state"><MessageSquareText size={28} /><h2>Support inbox</h2><p>Messages are delivered to configured support email. Add a message model to store and moderate conversations in the admin panel.</p></div>
+                                        )}
+                                    </>
+                                )}
+                            </section>
+                        </>
                     )}
-                </section>
-            </div>
+                </div>
+            </section>
         </main>
     );
+}
+
+function Table({ columns, children }) {
+    return <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
+}
+
+function AdminRooms({ rows, onEdit, onDelete, onToggle }) {
+    return <Table columns={["Room", "Category", "Capacity", "Price", "Status", "Actions"]}>{rows.map((room) => <tr key={room.id}><td><strong>#{room.number}</strong></td><td>{room.room_type}</td><td>{room.capacity}</td><td>{formatCurrency(room.discount_price_per_night || room.price_per_night)}</td><td><StatusPill value={room.is_active ? "Available" : "Hidden"} /></td><td><div className="admin-row-actions"><button type="button" title="Toggle status" onClick={() => onToggle(room)}><Activity size={15} /></button><button type="button" title="Edit" onClick={() => onEdit(room)}><Pencil size={15} /></button><button type="button" title="Delete" className="danger" onClick={() => onDelete(room)}><Trash2 size={15} /></button></div></td></tr>)}</Table>;
+}
+
+function AdminUsers({ rows, selected, onToggle, onUpdate }) {
+    return <Table columns={["Select", "User", "Email", "Role", "Status", "Reservations", "Actions"]}>{rows.map((user) => <tr key={user.id}><td><input type="checkbox" checked={selected.includes(user.id)} onChange={() => onToggle(user.id)} /></td><td><strong>{user.first_name || user.username} {user.last_name || ""}</strong><small>@{user.username}</small></td><td>{user.email}</td><td><select defaultValue={user.role} onChange={(e) => onUpdate(user.id, { role: e.target.value })}><option>ADMIN</option><option>MANAGER</option><option>CUSTOMER</option></select></td><td><StatusPill value={user.is_active ? "Active" : "Inactive"} /></td><td>{user.reservation_count || 0}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(user.id, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
+}
+
+function AdminReservations({ rows, onStatus }) {
+    return <Table columns={["Reservation", "Guest", "Room", "Dates", "Nights", "Total", "Status", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><strong>#{row.id.slice(0, 8)}</strong></td><td>{row.user}</td><td>{row.room_detail?.number || row.room}</td><td>{formatDate(row.check_in)} - {formatDate(row.check_out)}</td><td>{row.nights}</td><td>{formatCurrency(row.total_price)}</td><td><StatusPill value={row.status} /></td><td><select defaultValue={row.status} onChange={(e) => onStatus(row, e.target.value)}><option>PENDING</option><option>CONFIRMED</option><option>CANCELLED</option><option>COMPLETED</option></select></td></tr>)}</Table>;
+}
+
+function AdminPayments({ rows }) {
+    return <Table columns={["Transaction", "Reservation", "Amount", "Method", "Status", "Paid at"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.transaction_id || "-"}</strong></td><td>#{String(row.reservation).slice(0, 8)}</td><td>{formatCurrency(row.amount)}</td><td>{row.method}</td><td><StatusPill value={row.status} /></td><td>{formatDate(row.paid_at)}</td></tr>)}</Table>;
+}
+
+function AdminReviews({ rows, onDelete }) {
+    return <Table columns={["Customer", "Room", "Rating", "Comment", "Date", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.user?.username}</strong></td><td>#{row.room}</td><td>{row.stars}/5</td><td className="admin-comment">{row.comment}</td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button danger" onClick={() => onDelete(row)}><Trash2 size={14} /> Delete</button></td></tr>)}</Table>;
+}
+
+function AdminNewsletter({ rows, onUpdate }) {
+    return <Table columns={["Email", "Status", "Subscribed", "Action"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.email}</strong></td><td><StatusPill value={row.is_active ? "Active" : "Inactive"} /></td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(row.id, { is_active: !row.is_active })}>{row.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
 }

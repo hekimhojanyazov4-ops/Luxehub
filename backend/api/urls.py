@@ -2,6 +2,8 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    AdminDashboardView,
+    AdminUserViewSet,
     FavouriteViewSet,
     MeView,
     NewsLetterSubscriberViewSet,
@@ -18,6 +20,7 @@ from .views import (
 
 router = DefaultRouter()
 router.register("rooms", RoomViewSet, basename="room")
+router.register("users", AdminUserViewSet, basename="admin-user")
 router.register("room-images", RoomImageViewSet, basename="room-image")
 router.register("reservations", ReservationViewSet, basename="reservation")
 router.register("payments", PaymentViewSet, basename="payment")
@@ -26,6 +29,7 @@ router.register("reviews", ReviewViewSet, basename="review")
 router.register("newsletter", NewsLetterSubscriberViewSet, basename="newsletter")
 
 urlpatterns = [
+    path("admin/dashboard/", AdminDashboardView.as_view(), name="admin-dashboard"),
     path("auth/register/", RegisterView.as_view(), name="register"),
     path("auth/resend-verification/", ResendVerificationView.as_view(), name="resend-verification"),
     path("auth/verify-email/", VerifyEmailView.as_view(), name="verify-email"),
