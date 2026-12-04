@@ -516,6 +516,7 @@ export default function Admin() {
             payments,
             reviews,
             newsletter: subscribers,
+            messages,
         };
         exportCsv(`luxehub-${activeSection}.csv`, visibleRows || sections[activeSection] || []);
     };

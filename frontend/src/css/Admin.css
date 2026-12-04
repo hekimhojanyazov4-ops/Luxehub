@@ -423,7 +423,7 @@
 .admin-chart-card {
     min-height: 320px;
     padding: 23px;
-    border: 1px solid var(--admin-border);
+    border: 0;
     background: white;
 }
 
@@ -604,7 +604,6 @@
     right: 5px;
     display: grid;
     place-items: center;
-    border: 0;
     background: rgba(37, 36, 31, .85);
     color: white;
 }
@@ -657,7 +656,7 @@
     min-height: 36px;
     padding: 0 12px;
     border: 1px solid var(--admin-border);
-    background: white;
+    background: var(--admin-border);
     color: var(--admin-dark);
     font-size: 10px;
     transition: .2s ease;
