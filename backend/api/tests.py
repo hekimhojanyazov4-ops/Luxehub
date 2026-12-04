@@ -7,7 +7,15 @@ from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from .models import Reservation, Room, User
+from .models import (
+    ContactMessage,
+    NewsLetterSubscriber,
+    Payment,
+    Reservation,
+    Review,
+    Room,
+    User,
+)
 from .services import EMAIL_VERIFICATION_SALT
 
 
@@ -294,6 +302,10 @@ class ContactMessageTests(APITestCase):
         self.assertEqual(mail.outbox[0].to, ["support@example.com"])
         self.assertEqual(mail.outbox[0].reply_to, ["contact@example.com"])
         self.assertIn("I need help", mail.outbox[0].body)
+        saved_message = ContactMessage.objects.get()
+        self.assertEqual(saved_message.name, "Contact Guest")
+        self.assertEqual(saved_message.email, self.user.email)
+        self.assertEqual(saved_message.message, "I need help with my upcoming stay.")
 
     def test_contact_endpoint_requires_authentication(self):
         response = self.client.post(
@@ -303,3 +315,140 @@ class ContactMessageTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 401)
+
+
+class AdminBulkDeleteTests(APITestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="bulk-admin",
+            email="bulk-admin@example.com",
+            password="SecurePass123!",
+            first_name="Bulk",
+            last_name="Admin",
+            phone="+99361111111",
+            role=User.Role.ADMIN,
+        )
+        self.customer = User.objects.create_user(
+            username="bulk-customer",
+            email="bulk-customer@example.com",
+            password="SecurePass123!",
+            first_name="Bulk",
+            last_name="Customer",
+            phone="+99362111111",
+        )
+        self.deletable_user = User.objects.create_user(
+            username="bulk-removable",
+            email="bulk-removable@example.com",
+            password="SecurePass123!",
+            first_name="Removable",
+            last_name="Customer",
+            phone="+99364111111",
+        )
+        self.second_customer = User.objects.create_user(
+            username="bulk-second-customer",
+            email="bulk-second@example.com",
+            password="SecurePass123!",
+            first_name="Second",
+            last_name="Customer",
+            phone="+99365111111",
+        )
+        self.room = Room.objects.create(
+            room_type=Room.RoomType.DOUBLE,
+            number=801,
+            description="Bulk deletion test room.",
+            price_per_night="100.00",
+            capacity=2,
+        )
+        self.empty_room = Room.objects.create(
+            room_type=Room.RoomType.SINGLE,
+            number=802,
+            description="An unused room.",
+            price_per_night="80.00",
+            capacity=1,
+        )
+        check_in = timezone.localdate() + timedelta(days=30)
+        self.reservation = Reservation.objects.create(
+            user=self.customer,
+            room=self.room,
+            check_in=check_in,
+            check_out=check_in + timedelta(days=1),
+            guests_count=1,
+        )
+        self.reservation_to_delete = Reservation.objects.create(
+            user=self.second_customer,
+            room=self.room,
+            check_in=check_in + timedelta(days=2),
+            check_out=check_in + timedelta(days=3),
+            guests_count=1,
+        )
+        self.payment = Payment.objects.create(
+            reservation=self.reservation,
+            amount="100.00",
+        )
+        self.review = Review.objects.create(
+            user=self.customer,
+            room=self.room,
+            comment="A pleasant stay.",
+            stars=5,
+        )
+        self.subscriber = NewsLetterSubscriber.objects.create(email="bulk@example.com")
+        self.message = ContactMessage.objects.create(
+            name="Bulk Guest",
+            email="bulk-guest@example.com",
+            message="Please help with a booking.",
+        )
+        self.client.force_authenticate(user=self.admin)
+
+    def test_staff_can_bulk_delete_all_admin_resources(self):
+        endpoints = [
+            ("/api/users/bulk/", self.deletable_user.pk, {"operation": "delete"}),
+            ("/api/rooms/bulk-delete/", self.empty_room.pk, {}),
+            ("/api/reservations/bulk-delete/", self.reservation_to_delete.pk, {}),
+            ("/api/reviews/bulk-delete/", self.review.pk, {}),
+            ("/api/messages/bulk-delete/", self.message.pk, {}),
+            ("/api/newsletter/bulk-delete/", self.subscriber.pk, {}),
+            ("/api/payments/bulk-delete/", self.payment.pk, {}),
+        ]
+
+        for endpoint, object_id, extra_data in endpoints:
+            with self.subTest(endpoint=endpoint):
+                response = self.client.post(
+                    endpoint,
+                    {"ids": [str(object_id)], **extra_data},
+                    format="json",
+                )
+                self.assertEqual(response.status_code, 200, response.data)
+                self.assertEqual(response.data["deleted"], 1)
+
+    def test_customer_cannot_bulk_delete_admin_records(self):
+        self.client.force_authenticate(user=self.customer)
+
+        response = self.client.post(
+            "/api/rooms/bulk-delete/",
+            {"ids": [str(self.room.pk)]},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Room.objects.filter(pk=self.room.pk).exists())
+
+    def test_manager_cannot_bulk_delete_admin_user(self):
+        manager = User.objects.create_user(
+            username="bulk-manager",
+            email="bulk-manager@example.com",
+            password="SecurePass123!",
+            first_name="Bulk",
+            last_name="Manager",
+            phone="+99363111111",
+            role=User.Role.MANAGER,
+        )
+        self.client.force_authenticate(user=manager)
+
+        response = self.client.post(
+            "/api/users/bulk/",
+            {"ids": [str(self.admin.pk)], "operation": "delete"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())

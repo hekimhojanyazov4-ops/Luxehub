@@ -2,11 +2,12 @@ import { useState } from "react";
 import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
 import {
   FiUser, FiHome, FiBox, FiBook, FiCalendar
 } from 'react-icons/fi';
 
-const NavBar = () => {
+const NavBar = ({ theme, onThemeChange }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleMenu = () => setIsOpen(!isOpen);
@@ -72,6 +73,19 @@ const NavBar = () => {
             <FiUser/>
             Account
           </NavLink>
+        </li>
+        <li className="nav-item theme-toggle-item">
+          <motion.button
+            type="button"
+            className="theme-toggle"
+            onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
+            whileTap={{ scale: 0.9 }}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          </motion.button>
         </li>
         <li className="nav-item">
           <motion.div whileTap={{ scale: 0.96 }}>

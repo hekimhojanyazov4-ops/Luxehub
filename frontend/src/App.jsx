@@ -1,5 +1,6 @@
 import Footer from './components/Footer'
 import './index.css'
+import './css/Theme.css'
 import Header from './components/Header'
 import Home  from './pages/Home'
 import { Routes, Route, Navigate } from 'react-router-dom'
@@ -14,15 +15,26 @@ import VerifyEmail from './pages/VerifyEmail'
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 
 
 const App = () => {
   const location = useLocation();
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem("luxehub-theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("luxehub-theme", theme);
+  }, [theme]);
 
   return (
-    <div className='app'>
-      <Header />
+    <div className='app' data-theme={theme}>
+      <Header theme={theme} onThemeChange={setTheme} />
       <main className="main">
         <AnimatePresence mode='wait'>
           <motion.div

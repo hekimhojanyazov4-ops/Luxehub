@@ -1,10 +1,10 @@
 import NavBar from './NavBar'
 import '../css/Header.css'
 
-const Header = () => {
+const Header = ({ theme, onThemeChange }) => {
   return (
     <header className='header'>
-          <NavBar/>
+          <NavBar theme={theme} onThemeChange={onThemeChange} />
     </header>
   )
 }

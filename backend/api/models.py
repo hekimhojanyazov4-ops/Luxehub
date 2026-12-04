@@ -327,3 +327,15 @@ class NewsLetterSubscriber(Base):
 
     def __str__(self):
         return self.email
+
+
+class ContactMessage(Base):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    message = models.TextField(max_length=2000)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Message from {self.name}"

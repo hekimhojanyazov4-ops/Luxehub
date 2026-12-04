@@ -35,8 +35,23 @@ export async function bulkUpdateAdminUsers(payload) {
     return data;
 }
 
+export async function bulkDeleteAdminUsers(ids) {
+    const { data } = await api.post("/users/bulk/", { ids, operation: "delete" });
+    return data;
+}
+
+export async function bulkDeleteRooms(ids) {
+    const { data } = await api.post("/rooms/bulk-delete/", { ids });
+    return data;
+}
+
 export async function getAdminReservations(params = {}) {
     const { data } = await api.get("/reservations/", { params });
+    return data;
+}
+
+export async function bulkDeleteReservations(ids) {
+    const { data } = await api.post("/reservations/bulk-delete/", { ids });
     return data;
 }
 
@@ -50,6 +65,11 @@ export async function getAdminPayments(params = {}) {
     return data;
 }
 
+export async function bulkDeletePayments(ids) {
+    const { data } = await api.post("/payments/bulk-delete/", { ids });
+    return data;
+}
+
 export async function getAdminReviews(params = {}) {
     const { data } = await api.get("/reviews/", { params });
     return data;
@@ -59,13 +79,33 @@ export async function deleteReview(id) {
     await api.delete(`/reviews/${id}/`);
 }
 
+export async function bulkDeleteReviews(ids) {
+    const { data } = await api.post("/reviews/bulk-delete/", { ids });
+    return data;
+}
+
 export async function getAdminNewsletter(params = {}) {
     const { data } = await api.get("/newsletter/", { params });
     return data;
 }
 
+export async function bulkDeleteNewsletter(ids) {
+    const { data } = await api.post("/newsletter/bulk-delete/", { ids });
+    return data;
+}
+
 export async function updateNewsletterSubscriber(id, payload) {
     const { data } = await api.patch(`/newsletter/${id}/`, payload);
+    return data;
+}
+
+export async function getAdminMessages(params = {}) {
+    const { data } = await api.get("/messages/", { params });
+    return data;
+}
+
+export async function bulkDeleteMessages(ids) {
+    const { data } = await api.post("/messages/bulk-delete/", { ids });
     return data;
 }
 

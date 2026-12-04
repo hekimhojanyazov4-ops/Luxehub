@@ -7,7 +7,6 @@ import {
     Bell,
     CalendarDays,
     ChevronLeft,
-    ChevronRight,
     CircleDollarSign,
     Download,
     LayoutDashboard,
@@ -17,11 +16,9 @@ import {
     Pencil,
     Plus,
     Search,
-    Settings,
     ShieldCheck,
     Star,
     Trash2,
-    UserRound,
     Users,
     X,
 } from "lucide-react";
@@ -44,12 +41,20 @@ import { me } from "../api/auth";
 import { BASE_URL } from "../api/client";
 import {
     bulkUpdateAdminUsers,
+    bulkDeleteAdminUsers,
+    bulkDeleteMessages,
+    bulkDeleteNewsletter,
+    bulkDeletePayments,
+    bulkDeleteReservations,
+    bulkDeleteReviews,
+    bulkDeleteRooms,
     createRoom,
     deleteRoom,
     deleteRoomImage,
     deleteReview,
     getAdminDashboard,
     getAdminNewsletter,
+    getAdminMessages,
     getAdminPayments,
     getAdminReservations,
     getAdminReviews,
@@ -125,6 +130,33 @@ function resultsFrom(response) {
     return Array.isArray(response) ? response : response.results || [];
 }
 
+async function fetchSectionRows(section) {
+    const loaders = {
+        rooms: getManagedRooms,
+        users: getAdminUsers,
+        reservations: getAdminReservations,
+        payments: getAdminPayments,
+        reviews: getAdminReviews,
+        newsletter: getAdminNewsletter,
+        messages: getAdminMessages,
+    };
+    const load = loaders[section];
+    return load ? resultsFrom(await load()) : [];
+}
+
+function updateSectionRows(section, rows, setters) {
+    const stateSetters = {
+        rooms: setters.setRooms,
+        users: setters.setUsers,
+        reservations: setters.setReservations,
+        payments: setters.setPayments,
+        reviews: setters.setReviews,
+        newsletter: setters.setSubscribers,
+        messages: setters.setMessages,
+    };
+    stateSetters[section]?.(rows);
+}
+
 function exportCsv(filename, rows) {
     if (!rows.length) return;
     const headers = Object.keys(rows[0]);
@@ -164,9 +196,9 @@ export default function Admin() {
     const [payments, setPayments] = useState([]);
     const [reviews, setReviews] = useState([]);
     const [subscribers, setSubscribers] = useState([]);
+    const [messages, setMessages] = useState([]);
     const [listLoading, setListLoading] = useState(false);
     const [search, setSearch] = useState("");
-    const [roomFilter, setRoomFilter] = useState("all");
     const [selected, setSelected] = useState([]);
     const [editorOpen, setEditorOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
@@ -198,7 +230,6 @@ export default function Admin() {
     }, [navigate]);
 
     const loadDashboard = useCallback(async () => {
-        setLoadingDashboard(true);
         try {
             setDashboard(await getAdminDashboard());
             setPageError("");
@@ -211,14 +242,17 @@ export default function Admin() {
 
     const loadSection = useCallback(async (section) => {
         setListLoading(true);
-        setSelected([]);
         try {
-            if (section === "rooms") setRooms(resultsFrom(await getManagedRooms()));
-            if (section === "users") setUsers(resultsFrom(await getAdminUsers()));
-            if (section === "reservations") setReservations(resultsFrom(await getAdminReservations()));
-            if (section === "payments") setPayments(resultsFrom(await getAdminPayments()));
-            if (section === "reviews") setReviews(resultsFrom(await getAdminReviews()));
-            if (section === "newsletter") setSubscribers(resultsFrom(await getAdminNewsletter()));
+            const rows = await fetchSectionRows(section);
+            updateSectionRows(section, rows, {
+                setRooms,
+                setUsers,
+                setReservations,
+                setPayments,
+                setReviews,
+                setSubscribers,
+                setMessages,
+            });
             setPageError("");
         } catch (error) {
             setPageError(getErrorMessage(error));
@@ -228,10 +262,53 @@ export default function Admin() {
     }, []);
 
     useEffect(() => {
-        if (access !== "allowed") return;
-        if (activeSection === "dashboard") loadDashboard();
-        else loadSection(activeSection);
-    }, [access, activeSection, loadDashboard, loadSection]);
+        if (access !== "allowed" || activeSection !== "dashboard") return undefined;
+        let active = true;
+        getAdminDashboard()
+            .then((data) => {
+                if (!active) return;
+                setDashboard(data);
+                setPageError("");
+            })
+            .catch((error) => {
+                if (active) setPageError(getErrorMessage(error));
+            })
+            .finally(() => {
+                if (active) setLoadingDashboard(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, [access, activeSection]);
+
+    useEffect(() => {
+        if (access !== "allowed" || activeSection === "dashboard") return;
+        let active = true;
+        const fetchActiveSection = async () => {
+            try {
+                const rows = await fetchSectionRows(activeSection);
+                if (!active) return;
+                updateSectionRows(activeSection, rows, {
+                    setRooms,
+                    setUsers,
+                    setReservations,
+                    setPayments,
+                    setReviews,
+                    setSubscribers,
+                    setMessages,
+                });
+                setPageError("");
+            } catch (error) {
+                if (active) setPageError(getErrorMessage(error));
+            } finally {
+                if (active) setListLoading(false);
+            }
+        };
+        void fetchActiveSection();
+        return () => {
+            active = false;
+        };
+    }, [access, activeSection]);
 
     const visibleRows = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -245,14 +322,18 @@ export default function Admin() {
         if (activeSection === "payments") return filter(payments);
         if (activeSection === "reviews") return filter(reviews);
         if (activeSection === "newsletter") return filter(subscribers);
+        if (activeSection === "messages") return filter(messages);
         return null;
-    }, [search, activeSection, rooms, users, reservations, payments, reviews, subscribers]);
+    }, [search, activeSection, rooms, users, reservations, payments, reviews, subscribers, messages]);
 
     const chooseSection = (section) => {
         setActiveSection(section);
         setSearch("");
+        setSelected([]);
+        setListLoading(section !== "dashboard");
         setMobileMenuOpen(false);
         setNotice("");
+        setPageError("");
     };
 
     const beginCreateRoom = () => {
@@ -323,12 +404,25 @@ export default function Admin() {
             : [...current, id]);
     };
 
+    const toggleVisibleRows = (rows) => {
+        const rowIds = rows.map((row) => row.id);
+        setSelected((current) => {
+            if (rowIds.length > 0 && rowIds.every((id) => current.includes(id))) {
+                return current.filter((id) => !rowIds.includes(id));
+            }
+            return Array.from(new Set([...current, ...rowIds]));
+        });
+    };
+
     const bulkUsers = async (operation) => {
         if (!selected.length) return;
         if (operation === "deactivate" && !window.confirm("Deactivate the selected user accounts?")) return;
+        if (operation === "delete" && !window.confirm(`Permanently delete ${selected.length} selected users? Users with reservation history cannot be deleted.`)) return;
         try {
-            await bulkUpdateAdminUsers({ ids: selected, operation });
-            setNotice("User accounts updated.");
+            const result = operation === "delete"
+                ? await bulkDeleteAdminUsers(selected)
+                : await bulkUpdateAdminUsers({ ids: selected, operation });
+            setNotice(result.detail || "User accounts updated.");
             await loadSection("users");
         } catch (error) {
             setPageError(getErrorMessage(error));
@@ -337,13 +431,17 @@ export default function Admin() {
 
     const bulkRooms = async (operation) => {
         if (!selected.length) return;
-        if (operation === "delete" && !window.confirm("Delete the selected rooms?")) return;
+        if (operation === "delete" && !window.confirm(`Permanently delete ${selected.length} rooms and their related reservations, payments, reviews, favourites, and images?`)) return;
         try {
-            for (const id of selected) {
-                if (operation === "delete") await deleteRoom(id);
-                else await updateRoom(id, { is_active: operation === "activate" });
+            if (operation === "delete") {
+                const result = await bulkDeleteRooms(selected);
+                setNotice(result.detail);
+            } else {
+                for (const id of selected) {
+                    await updateRoom(id, { is_active: operation === "activate" });
+                }
+                setNotice("Selected rooms updated.");
             }
-            setNotice("Selected rooms updated.");
             await loadSection("rooms");
         } catch (error) {
             setPageError(getErrorMessage(error));
@@ -361,16 +459,21 @@ export default function Admin() {
         }
     };
 
-    const bulkReviews = async () => {
+    const removeSelected = async (deleteRecords, label, warning = "") => {
         if (!selected.length) return;
-        if (!window.confirm("Delete the selected reviews?")) return;
+        const detail = warning || `Permanently delete ${selected.length} selected ${label}?`;
+        if (!window.confirm(detail)) return;
         try {
-            for (const id of selected) await deleteReview(id);
-            setNotice("Selected reviews deleted.");
-            await loadSection("reviews");
+            const result = await deleteRecords(selected);
+            setNotice(result.detail || `${selected.length} ${label}(s) deleted.`);
+            await loadSection(activeSection);
         } catch (error) {
             setPageError(getErrorMessage(error));
         }
+    };
+
+    const bulkReviews = async () => {
+        await removeSelected(bulkDeleteReviews, "review");
     };
 
     const bulkNewsletter = async (isActive) => {
@@ -495,7 +598,7 @@ export default function Admin() {
                             <div className="admin-page-heading">
                                 <div><span>OVERVIEW</span><h1>Good evening, {staffName}.</h1></div>
                                 <div className="admin-heading-actions">
-                                    <button type="button" onClick={loadDashboard}>Refresh</button>
+                                    <button type="button" onClick={() => { setLoadingDashboard(true); loadDashboard(); }}>Refresh</button>
                                     <button type="button" onClick={() => exportCurrent()}><Download size={15} /> Export</button>
                                 </div>
                             </div>
@@ -631,6 +734,7 @@ export default function Admin() {
                                             <button type="button" onClick={() => bulkUsers("activate")}>Activate</button>
                                             <button type="button" onClick={() => bulkUsers("deactivate")}>Deactivate</button>
                                             <button type="button" onClick={() => bulkUsers("verify")}>Verify email</button>
+                                            <button type="button" className="danger" onClick={() => bulkUsers("delete")}>Delete selected</button>
                                         </div>
                                     )}
                                     {activeSection === "rooms" && selected.length > 0 && (
@@ -645,6 +749,7 @@ export default function Admin() {
                                             <button type="button" onClick={() => bulkReservations("CONFIRMED")}>Confirm</button>
                                             <button type="button" onClick={() => bulkReservations("CANCELLED")}>Cancel</button>
                                             <button type="button" onClick={() => bulkReservations("COMPLETED")}>Complete</button>
+                                            <button type="button" className="danger" onClick={() => removeSelected(bulkDeleteReservations, "reservation", `Permanently delete ${selected.length} reservations and their associated payment records?`)}>Delete selected</button>
                                         </div>
                                     )}
                                     {activeSection === "reviews" && selected.length > 0 && (
@@ -654,19 +759,30 @@ export default function Admin() {
                                         <div className="admin-bulk-actions">
                                             <button type="button" onClick={() => bulkNewsletter(true)}>Activate</button>
                                             <button type="button" onClick={() => bulkNewsletter(false)}>Deactivate</button>
+                                            <button type="button" className="danger" onClick={() => removeSelected(bulkDeleteNewsletter, "newsletter subscription")}>Delete selected</button>
+                                        </div>
+                                    )}
+                                    {activeSection === "payments" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" className="danger" onClick={() => removeSelected(bulkDeletePayments, "payment")}>Delete selected</button>
+                                        </div>
+                                    )}
+                                    {activeSection === "messages" && selected.length > 0 && (
+                                        <div className="admin-bulk-actions">
+                                            <button type="button" className="danger" onClick={() => removeSelected(bulkDeleteMessages, "message")}>Delete selected</button>
                                         </div>
                                     )}
                                 </div>
                                 {listLoading ? <div className="admin-table-loading">Loading...</div> : (
                                     <>
-                                        {activeSection === "rooms" && <AdminRooms rows={visibleRows || rooms} selected={selected} onToggleSelect={toggleSelected} onEdit={beginEditRoom} onDelete={removeRoom} onToggle={async (room) => { await updateRoom(room.id, { is_active: !room.is_active }); await loadSection("rooms"); }} />}
-                                        {activeSection === "users" && <AdminUsers rows={visibleRows || users} selected={selected} onToggle={toggleSelected} onUpdate={async (id, payload) => { await updateAdminUser(id, payload); setNotice("User updated."); await loadSection("users"); }} />}
-                                        {activeSection === "reservations" && <AdminReservations rows={visibleRows || reservations} selected={selected} onToggleSelect={toggleSelected} onStatus={changeReservationStatus} />}
-                                        {activeSection === "payments" && <AdminPayments rows={visibleRows || payments} />}
-                                        {activeSection === "reviews" && <AdminReviews rows={visibleRows || reviews} selected={selected} onToggleSelect={toggleSelected} onDelete={removeReview} />}
-                                        {activeSection === "newsletter" && <AdminNewsletter rows={visibleRows || subscribers} selected={selected} onToggleSelect={toggleSelected} onUpdate={async (id, payload) => { await updateNewsletterSubscriber(id, payload); await loadSection("newsletter"); }} />}
+                                        {activeSection === "rooms" && <AdminRooms rows={visibleRows || rooms} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} onEdit={beginEditRoom} onDelete={removeRoom} onToggle={async (room) => { await updateRoom(room.id, { is_active: !room.is_active }); await loadSection("rooms"); }} />}
+                                        {activeSection === "users" && <AdminUsers rows={visibleRows || users} selected={selected} onToggle={toggleSelected} onToggleAll={toggleVisibleRows} onUpdate={async (id, payload) => { await updateAdminUser(id, payload); setNotice("User updated."); await loadSection("users"); }} />}
+                                        {activeSection === "reservations" && <AdminReservations rows={visibleRows || reservations} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} onStatus={changeReservationStatus} />}
+                                        {activeSection === "payments" && <AdminPayments rows={visibleRows || payments} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} />}
+                                        {activeSection === "reviews" && <AdminReviews rows={visibleRows || reviews} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} onDelete={removeReview} />}
+                                        {activeSection === "newsletter" && <AdminNewsletter rows={visibleRows || subscribers} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} onUpdate={async (id, payload) => { await updateNewsletterSubscriber(id, payload); await loadSection("newsletter"); }} />}
                                         {activeSection === "messages" && (
-                                            <div className="admin-empty-state"><MessageSquareText size={28} /><h2>Support inbox</h2><p>Messages are delivered to configured support email. Add a message model to store and moderate conversations in the admin panel.</p></div>
+                                            <AdminMessages rows={visibleRows || messages} selected={selected} onToggleSelect={toggleSelected} onToggleAll={toggleVisibleRows} />
                                         )}
                                     </>
                                 )}
@@ -680,33 +796,66 @@ export default function Admin() {
     );
 }
 
-function Table({ columns, children }) {
-    return <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
+function Table({ columns, children, rows = [], selected = [], onToggleAll }) {
+    const allSelected = rows.length > 0 && rows.every((row) => selected.includes(row.id));
+    const partiallySelected = selected.some((id) => rows.some((row) => row.id === id)) && !allSelected;
+    return <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{columns.map((column) => (
+        <th key={column}>
+            {column === "Select" ? (
+                <input
+                    type="checkbox"
+                    aria-label="Select all visible rows"
+                    checked={allSelected}
+                    ref={(element) => {
+                        if (element) element.indeterminate = partiallySelected;
+                    }}
+                    onChange={() => onToggleAll?.(rows)}
+                    disabled={!rows.length}
+                />
+            ) : column}
+        </th>
+    ))}</tr></thead><tbody>{children}</tbody></table></div>;
 }
 
-function AdminRooms({ rows, selected, onToggleSelect, onEdit, onDelete, onToggle }) {
-    return <Table columns={["Select", "Image", "Room", "Category", "Capacity", "Price", "Status", "Actions"]}>{rows.map((room) => {
+function AdminRooms({ rows, selected, onToggleSelect, onToggleAll, onEdit, onDelete, onToggle }) {
+    return <Table columns={["Select", "Image", "Room", "Category", "Capacity", "Price", "Status", "Actions"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((room) => {
         const image = room.images?.find((item) => item.is_primary) || room.images?.[0];
         return <tr key={room.id}><td><input type="checkbox" checked={selected.includes(room.id)} onChange={() => onToggleSelect(room.id)} /></td><td>{image?.image ? <img className="admin-room-thumb" src={getMediaUrl(image.image)} alt={`Room ${room.number}`} /> : <div className="admin-room-thumb empty"><BedDouble size={18} /></div>}</td><td><strong>#{room.number}</strong></td><td>{room.room_type}</td><td>{room.capacity}</td><td>{formatCurrency(room.discount_price_per_night || room.price_per_night)}</td><td><StatusPill value={room.is_active ? "Available" : "Hidden"} /></td><td><div className="admin-row-actions"><button type="button" title="Toggle status" onClick={() => onToggle(room)}><Activity size={15} /></button><button type="button" title="Edit" onClick={() => onEdit(room)}><Pencil size={15} /></button><button type="button" title="Delete" className="danger" onClick={() => onDelete(room)}><Trash2 size={15} /></button></div></td></tr>;
     })}</Table>;
 }
 
-function AdminUsers({ rows, selected, onToggle, onUpdate }) {
-    return <Table columns={["Select", "User", "Email", "Role", "Status", "Reservations", "Actions"]}>{rows.map((user) => <tr key={user.id}><td><input type="checkbox" checked={selected.includes(user.id)} onChange={() => onToggle(user.id)} /></td><td><strong>{user.first_name || user.username} {user.last_name || ""}</strong><small>@{user.username}</small></td><td>{user.email}</td><td><select defaultValue={user.role} onChange={(e) => onUpdate(user.id, { role: e.target.value })}><option>ADMIN</option><option>MANAGER</option><option>CUSTOMER</option></select></td><td><StatusPill value={user.is_active ? "Active" : "Inactive"} /></td><td>{user.reservation_count || 0}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(user.id, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
+function AdminUsers({ rows, selected, onToggle, onToggleAll, onUpdate }) {
+    return <Table columns={["Select", "User", "Email", "Role", "Status", "Reservations", "Actions"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((user) => <tr key={user.id}><td><input type="checkbox" checked={selected.includes(user.id)} onChange={() => onToggle(user.id)} /></td><td><strong>{user.first_name || user.username} {user.last_name || ""}</strong><small>@{user.username}</small></td><td>{user.email}</td><td><select defaultValue={user.role} onChange={(e) => onUpdate(user.id, { role: e.target.value })}><option>ADMIN</option><option>MANAGER</option><option>CUSTOMER</option></select></td><td><StatusPill value={user.is_active ? "Active" : "Inactive"} /></td><td>{user.reservation_count || 0}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(user.id, { is_active: !user.is_active })}>{user.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
 }
 
-function AdminReservations({ rows, selected, onToggleSelect, onStatus }) {
-    return <Table columns={["Select", "Reservation", "Guest", "Room", "Dates", "Nights", "Total", "Status", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>#{row.id.slice(0, 8)}</strong></td><td>{row.user}</td><td>{row.room_detail?.number || row.room}</td><td>{formatDate(row.check_in)} - {formatDate(row.check_out)}</td><td>{row.nights}</td><td>{formatCurrency(row.total_price)}</td><td><StatusPill value={row.status} /></td><td><select defaultValue={row.status} onChange={(e) => onStatus(row, e.target.value)}><option>PENDING</option><option>CONFIRMED</option><option>CANCELLED</option><option>COMPLETED</option></select></td></tr>)}</Table>;
+function AdminReservations({ rows, selected, onToggleSelect, onToggleAll, onStatus }) {
+    return <Table columns={["Select", "Reservation", "Guest", "Room", "Dates", "Nights", "Total", "Status", "Actions"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>#{row.id.slice(0, 8)}</strong></td><td>{row.user}</td><td>{row.room_detail?.number || row.room}</td><td>{formatDate(row.check_in)} - {formatDate(row.check_out)}</td><td>{row.nights}</td><td>{formatCurrency(row.total_price)}</td><td><StatusPill value={row.status} /></td><td><select defaultValue={row.status} onChange={(e) => onStatus(row, e.target.value)}><option>PENDING</option><option>CONFIRMED</option><option>CANCELLED</option><option>COMPLETED</option></select></td></tr>)}</Table>;
 }
 
-function AdminPayments({ rows }) {
-    return <Table columns={["Transaction", "Reservation", "Amount", "Method", "Status", "Paid at"]}>{rows.map((row) => <tr key={row.id}><td><strong>{row.transaction_id || "-"}</strong></td><td>#{String(row.reservation).slice(0, 8)}</td><td>{formatCurrency(row.amount)}</td><td>{row.method}</td><td><StatusPill value={row.status} /></td><td>{formatDate(row.paid_at)}</td></tr>)}</Table>;
+function AdminPayments({ rows, selected, onToggleSelect, onToggleAll }) {
+    return <Table columns={["Select", "Transaction", "Reservation", "Amount", "Method", "Status", "Paid at"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.transaction_id || "-"}</strong></td><td>#{String(row.reservation).slice(0, 8)}</td><td>{formatCurrency(row.amount)}</td><td>{row.method}</td><td><StatusPill value={row.status} /></td><td>{formatDate(row.paid_at)}</td></tr>)}</Table>;
 }
 
-function AdminReviews({ rows, selected, onToggleSelect, onDelete }) {
-    return <Table columns={["Select", "Customer", "Room", "Rating", "Comment", "Date", "Actions"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.user?.username}</strong></td><td>#{row.room}</td><td>{row.stars}/5</td><td className="admin-comment">{row.comment}</td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button danger" onClick={() => onDelete(row)}><Trash2 size={14} /> Delete</button></td></tr>)}</Table>;
+function AdminReviews({ rows, selected, onToggleSelect, onToggleAll, onDelete }) {
+    return <Table columns={["Select", "Customer", "Room", "Rating", "Comment", "Date", "Actions"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.user?.username}</strong></td><td>#{row.room}</td><td>{row.stars}/5</td><td className="admin-comment">{row.comment}</td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button danger" onClick={() => onDelete(row)}><Trash2 size={14} /> Delete</button></td></tr>)}</Table>;
 }
 
-function AdminNewsletter({ rows, selected, onToggleSelect, onUpdate }) {
-    return <Table columns={["Select", "Email", "Status", "Subscribed", "Action"]}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.email}</strong></td><td><StatusPill value={row.is_active ? "Active" : "Inactive"} /></td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(row.id, { is_active: !row.is_active })}>{row.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
+function AdminNewsletter({ rows, selected, onToggleSelect, onToggleAll, onUpdate }) {
+    return <Table columns={["Select", "Email", "Status", "Subscribed", "Action"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>{rows.map((row) => <tr key={row.id}><td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td><td><strong>{row.email}</strong></td><td><StatusPill value={row.is_active ? "Active" : "Inactive"} /></td><td>{formatDate(row.created_at)}</td><td><button type="button" className="admin-inline-button" onClick={() => onUpdate(row.id, { is_active: !row.is_active })}>{row.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}</Table>;
+}
+
+function AdminMessages({ rows, selected, onToggleSelect, onToggleAll }) {
+    return (
+        <Table columns={["Select", "From", "Email", "Message", "Received"]} rows={rows} selected={selected} onToggleAll={onToggleAll}>
+            {rows.map((row) => (
+                <tr key={row.id}>
+                    <td><input type="checkbox" checked={selected.includes(row.id)} onChange={() => onToggleSelect(row.id)} /></td>
+                    <td><strong>{row.name}</strong></td>
+                    <td>{row.email}</td>
+                    <td className="admin-comment">{row.message}</td>
+                    <td>{formatDate(row.created_at)}</td>
+                </tr>
+            ))}
+        </Table>
+    );
 }

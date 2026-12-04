@@ -698,6 +698,13 @@
     letter-spacing: .9px;
 }
 
+.admin-table th input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--admin-gold);
+    cursor: pointer;
+}
+
 .admin-table td {
     min-height: 65px;
     padding: 12px 15px;

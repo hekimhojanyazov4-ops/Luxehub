@@ -1,0 +1,396 @@
+html,
+body,
+.app {
+    min-height: 100%;
+}
+
+body,
+.app {
+    background: #f5f2ec;
+    color: #25241f;
+    transition: background-color 220ms ease, color 220ms ease;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --theme-page: #141815;
+    --theme-surface: #1d231f;
+    --theme-raised: #252c27;
+    --theme-text: #f0eee8;
+    --theme-muted: #bbb9af;
+    --theme-border: #39413b;
+    --theme-accent: #d3b77f;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .app {
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .home-page {
+    --home-dark: #f0eee8;
+    --home-dark-soft: #d5d1c7;
+    --home-cream: var(--theme-page);
+    --home-white: var(--theme-surface);
+    --home-muted: var(--theme-muted);
+    --home-border: var(--theme-border);
+    --home-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .booking-card,
+[data-theme="dark"] .booking-input,
+[data-theme="dark"] .experience-content,
+[data-theme="dark"] .intro-card,
+[data-theme="dark"] .service-card,
+[data-theme="dark"] .testimonial-section {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .booking-heading p,
+[data-theme="dark"] .booking-field label,
+[data-theme="dark"] .booking-note,
+[data-theme="dark"] .booking-input input,
+[data-theme="dark"] .booking-input select,
+[data-theme="dark"] .intro-section p,
+[data-theme="dark"] .experience-content p,
+[data-theme="dark"] .testimonial-content p {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .booking-input input,
+[data-theme="dark"] .booking-input select {
+    color-scheme: dark;
+}
+
+[data-theme="dark"] .rooms-page {
+    --rooms-dark: var(--theme-text);
+    --rooms-cream: var(--theme-page);
+    --rooms-white: var(--theme-surface);
+    --rooms-muted: var(--theme-muted);
+    --rooms-border: var(--theme-border);
+    --rooms-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .rooms-filter-form,
+[data-theme="dark"] .filter-input,
+[data-theme="dark"] .results-count,
+[data-theme="dark"] .rooms-state,
+[data-theme="dark"] .room-skeleton {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .filter-field > span,
+[data-theme="dark"] .results-summary,
+[data-theme="dark"] .filter-footer > p,
+[data-theme="dark"] .filter-input input,
+[data-theme="dark"] .filter-input select {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .room-card {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: 0 14px 36px rgba(0,0,0,.2);
+}
+
+[data-theme="dark"] .room-card-heading h2,
+[data-theme="dark"] .room-booking-title,
+[data-theme="dark"] .room-card-heading h2 a,
+[data-theme="dark"] .room-booking-fields input,
+[data-theme="dark"] .room-booking-fields select {
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .room-description,
+[data-theme="dark"] .room-features span,
+[data-theme="dark"] .room-price span,
+[data-theme="dark"] .room-booking-fields label {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .room-booking-fields input,
+[data-theme="dark"] .room-booking-fields select {
+    color-scheme: dark;
+    border-color: var(--theme-border);
+    background: var(--theme-raised);
+}
+
+[data-theme="dark"] .room-detail-page {
+    --detail-dark: var(--theme-text);
+    --detail-cream: var(--theme-page);
+    --detail-white: var(--theme-surface);
+    --detail-muted: var(--theme-muted);
+    --detail-border: var(--theme-border);
+    --detail-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .detail-gallery,
+[data-theme="dark"] .detail-rating,
+[data-theme="dark"] .amenity-grid > div,
+[data-theme="dark"] .detail-booking-card {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .detail-heading p,
+[data-theme="dark"] .detail-description p,
+[data-theme="dark"] .detail-breadcrumb,
+[data-theme="dark"] .amenity-grid > div,
+[data-theme="dark"] .detail-booking-card p,
+[data-theme="dark"] .detail-booking-card label {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .detail-booking-card input,
+[data-theme="dark"] .detail-booking-card select {
+    color-scheme: dark;
+    border-color: var(--theme-border);
+    background: var(--theme-raised);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .reservations-page {
+    --reservation-dark: var(--theme-text);
+    --reservation-cream: var(--theme-page);
+    --reservation-white: var(--theme-surface);
+    --reservation-muted: var(--theme-muted);
+    --reservation-border: var(--theme-border);
+    --reservation-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .reservation-card,
+[data-theme="dark"] .reservations-empty,
+[data-theme="dark"] .reservations-state {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .reservation-status {
+    background: #343a35;
+    color: #e0ddd4;
+}
+
+[data-theme="dark"] .reservation-status.pending {
+    background: #473c27;
+    color: #f0d7a1;
+}
+
+[data-theme="dark"] .reservation-status.confirmed,
+[data-theme="dark"] .reservation-status.completed {
+    background: #293d2d;
+    color: #b7d7b3;
+}
+
+[data-theme="dark"] .reservation-status.cancelled {
+    background: #482d2b;
+    color: #edb8b2;
+}
+
+[data-theme="dark"] .account-page {
+    --account-bg: var(--theme-page);
+    --account-white: var(--theme-surface);
+    --account-text: var(--theme-text);
+    --account-muted: var(--theme-muted);
+    --account-border: var(--theme-border);
+    --account-accent: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .account-shell,
+[data-theme="dark"] .account-content {
+    background: var(--theme-surface);
+}
+
+[data-theme="dark"] .account-input-wrap,
+[data-theme="dark"] .account-input-wrap input,
+[data-theme="dark"] .account-input-wrap select {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .account-input-wrap input {
+    color-scheme: dark;
+}
+
+[data-theme="dark"] .account-heading p,
+[data-theme="dark"] .account-label,
+[data-theme="dark"] .account-form-options,
+[data-theme="dark"] .account-switch,
+[data-theme="dark"] .secure-label {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .about-page {
+    --about-bg: var(--theme-page);
+    --about-surface: var(--theme-surface);
+    --about-text: var(--theme-text);
+    --about-muted: var(--theme-muted);
+    --about-gold: var(--theme-accent);
+    --about-line: var(--theme-border);
+    --about-white: var(--theme-raised);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .about-statistics,
+[data-theme="dark"] .about-value-card,
+[data-theme="dark"] .about-floating-card {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .about-intro-lead,
+[data-theme="dark"] .about-description,
+[data-theme="dark"] .philosophy-intro,
+[data-theme="dark"] .value-card-content p {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .contact-form-panel,
+[data-theme="dark"] .contact-auth-panel {
+    --contact-white: var(--theme-surface);
+    --contact-dark: var(--theme-text);
+    --contact-muted: var(--theme-muted);
+    --contact-border: var(--theme-border);
+    --contact-gold: var(--theme-accent);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .contact-form-panel input,
+[data-theme="dark"] .contact-form-panel textarea {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .contact-form-panel input::placeholder,
+[data-theme="dark"] .contact-form-panel textarea::placeholder {
+    color: #aaa99f;
+}
+
+[data-theme="dark"] .verify-email-page {
+    --verify-dark: var(--theme-text);
+    --verify-cream: var(--theme-page);
+    --verify-white: var(--theme-surface);
+    --verify-muted: var(--theme-muted);
+    --verify-border: var(--theme-border);
+    --verify-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .verify-email-card {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .verify-email-resend input {
+    color-scheme: dark;
+    border-color: var(--theme-border);
+    background: var(--theme-raised);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .admin-page {
+    --admin-dark: var(--theme-text);
+    --admin-cream: var(--theme-page);
+    --admin-white: var(--theme-surface);
+    --admin-muted: var(--theme-muted);
+    --admin-border: var(--theme-border);
+    --admin-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .admin-sidebar,
+[data-theme="dark"] .admin-header,
+[data-theme="dark"] .admin-stat-card,
+[data-theme="dark"] .admin-chart-card,
+[data-theme="dark"] .admin-table-card,
+[data-theme="dark"] .admin-editor,
+[data-theme="dark"] .admin-table-toolbar,
+[data-theme="dark"] .admin-table td select {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .admin-navigation button:hover,
+[data-theme="dark"] .admin-navigation button.active,
+[data-theme="dark"] .admin-table th,
+[data-theme="dark"] .admin-table tbody tr:hover,
+[data-theme="dark"] .admin-room-form input,
+[data-theme="dark"] .admin-room-form select,
+[data-theme="dark"] .admin-room-form textarea,
+[data-theme="dark"] .admin-table-toolbar label,
+[data-theme="dark"] .admin-row-actions button,
+[data-theme="dark"] .admin-heading-actions button,
+[data-theme="dark"] .admin-inline-button {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .admin-table td,
+[data-theme="dark"] .admin-table th,
+[data-theme="dark"] .admin-page-heading h1,
+[data-theme="dark"] .admin-table td strong,
+[data-theme="dark"] .admin-editor-heading h2,
+[data-theme="dark"] .admin-card-heading h2 {
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .admin-table td small,
+[data-theme="dark"] .admin-table-toolbar input,
+[data-theme="dark"] .admin-room-form label {
+    color: var(--theme-muted);
+}
+
+[data-theme="dark"] .admin-heading-actions button:last-child,
+[data-theme="dark"] .admin-form-actions button[type="submit"] {
+    background: #a88754;
+    color: #15140f;
+}
+
+[data-theme="dark"] .site-footer {
+    background: linear-gradient(135deg, #1d211e, #111411);
+}
+
+[data-theme="dark"] .newsletter-message {
+    color: #e8e4d8;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    accent-color: var(--theme-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    .app {
+        transition: none;
+    }
+}

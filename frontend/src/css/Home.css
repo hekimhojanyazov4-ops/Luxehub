@@ -387,7 +387,7 @@ html {
     padding: 0 18px;
     border: none;
     background: var(--home-dark);
-    color: white;
+    color: var(--home-gold);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: .7px;
@@ -397,6 +397,7 @@ html {
 
 .booking-submit:hover {
     background: var(--home-gold);
+    color: white;
 }
 
 .booking-submit svg {

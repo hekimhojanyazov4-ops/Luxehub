@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import (
     Favourite,
+    ContactMessage,
     NewsLetterSubscriber,
     Payment,
     Reservation,
@@ -62,6 +63,26 @@ class ResendVerificationSerializer(serializers.Serializer):
 
 class ContactMessageSerializer(serializers.Serializer):
     message = serializers.CharField(max_length=2000, trim_whitespace=True)
+
+
+class AdminContactMessageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ContactMessage
+        fields = ["id", "name", "email", "message", "created_at"]
+        read_only_fields = fields
+
+
+class BulkDeleteSerializer(serializers.Serializer):
+    ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        allow_empty=False,
+        max_length=500,
+    )
+
+    def validate_ids(self, ids):
+        if len(set(ids)) != len(ids):
+            raise serializers.ValidationError("Duplicate IDs are not allowed.")
+        return ids
 
 
 # ---------------------------------------------------------------------

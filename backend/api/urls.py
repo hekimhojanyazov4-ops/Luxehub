@@ -2,6 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
+    AdminContactMessageViewSet,
     AdminDashboardView,
     AdminUserViewSet,
     FavouriteViewSet,
@@ -21,6 +22,7 @@ from .views import (
 router = DefaultRouter()
 router.register("rooms", RoomViewSet, basename="room")
 router.register("users", AdminUserViewSet, basename="admin-user")
+router.register("messages", AdminContactMessageViewSet, basename="admin-message")
 router.register("room-images", RoomImageViewSet, basename="room-image")
 router.register("reservations", ReservationViewSet, basename="reservation")
 router.register("payments", PaymentViewSet, basename="payment")

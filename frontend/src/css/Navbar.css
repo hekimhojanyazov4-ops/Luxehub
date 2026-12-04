@@ -109,6 +109,27 @@
     transform: scale(1.03);
 }
 
+.theme-toggle {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 11px;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 4px;
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    font: 500 11px 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.theme-toggle:hover {
+    border-color: rgba(255,255,255,.55);
+    background: rgba(255,255,255,.16);
+}
+
 /* ========================================
    HAMBURGER ICON (HIDDEN ON DESKTOP)
 ======================================== */
@@ -197,4 +218,27 @@
         max-width: 260px;
         margin-top: 6px;
     }
+
+    .theme-toggle-item {
+        display: flex;
+        justify-content: center;
+    }
+
+    .theme-toggle {
+        width: min(100%, 260px);
+        justify-content: center;
+    }
+}
+
+[data-theme="light"] .theme-toggle {
+    border-color: rgba(255,255,255,.3);
+}
+
+[data-theme="dark"] .navbar {
+    background: rgba(16, 19, 17, .88);
+    border-bottom-color: rgba(255,255,255,.12);
+}
+
+[data-theme="dark"] .nav-links {
+    background: rgba(16, 19, 17, .96);
 }

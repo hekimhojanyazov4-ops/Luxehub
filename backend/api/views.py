@@ -6,15 +6,18 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import signing
 from django.db import models, transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Count, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.utils import timezone
 from datetime import timedelta
 
-from .models import Favourite, NewsLetterSubscriber, Payment, Reservation, Review, Room, RoomImage
+from .models import ContactMessage, Favourite, NewsLetterSubscriber, Payment, Reservation, Review, Room, RoomImage
 from .permissions import IsAdminOrManager, IsAdminOrManagerOrReadOnly, IsOwnerOrAdminOrManager
 from .serializers import (
+    AdminContactMessageSerializer,
     AdminUserSerializer,
+    BulkDeleteSerializer,
     FavouriteSerializer,
     ContactMessageSerializer,
     NewsLetterSubscriberSerializer,
@@ -37,6 +40,49 @@ from .services import (
 )
 
 User = get_user_model()
+
+
+def _bulk_delete(request, queryset, label):
+    serializer = BulkDeleteSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    ids = serializer.validated_data["ids"]
+    selected = queryset.filter(pk__in=ids)
+
+    if selected.count() != len(ids):
+        return Response(
+            {"detail": f"One or more selected {label}s no longer exist."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    try:
+        with transaction.atomic():
+            total_deleted, _ = selected.delete()
+    except ProtectedError:
+        return Response(
+            {
+                "detail": (
+                    f"Some selected {label}s are still referenced by protected records "
+                    "and cannot be deleted."
+                )
+            },
+            status=status.HTTP_409_CONFLICT,
+        )
+
+    return Response(
+        {
+            "deleted": len(ids),
+            "total_deleted": total_deleted,
+            "detail": f"{len(ids)} {label}(s) deleted.",
+        }
+    )
+
+
+class BulkDeleteViewSetMixin:
+    bulk_delete_label = "record"
+
+    @action(detail=False, methods=["post"], url_path="bulk-delete")
+    def bulk_delete(self, request):
+        return _bulk_delete(request, self.get_queryset(), self.bulk_delete_label)
 
 
 # ---------------------------------------------------------------------
@@ -148,6 +194,14 @@ class ContactMessageView(APIView):
     def post(self, request):
         serializer = ContactMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        sender_name = " ".join(
+            part for part in (request.user.first_name, request.user.last_name) if part
+        ).strip() or request.user.username
+        ContactMessage.objects.create(
+            name=sender_name,
+            email=request.user.email,
+            message=serializer.validated_data["message"],
+        )
 
         try:
             send_contact_email(request.user, serializer.validated_data["message"])
@@ -203,20 +257,57 @@ class AdminUserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["post"])
     def bulk(self, request):
-        ids = request.data.get("ids", [])
+        id_serializer = BulkDeleteSerializer(data={"ids": request.data.get("ids", [])})
+        id_serializer.is_valid(raise_exception=True)
+        ids = id_serializer.validated_data["ids"]
         operation = request.data.get("operation")
-        if not isinstance(ids, list) or not ids:
-            return Response(
-                {"detail": "Select at least one user."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if operation not in {"activate", "deactivate", "verify"}:
+        if operation not in {"activate", "deactivate", "verify", "delete"}:
             return Response(
                 {"detail": "Invalid bulk operation."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         selected = User.objects.filter(pk__in=ids)
+        if selected.count() != len(ids):
+            return Response(
+                {"detail": "One or more selected users no longer exist."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if operation == "delete":
+            if request.user.pk in ids:
+                return Response(
+                    {"detail": "You cannot delete your own account."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if (
+                request.user.role != User.Role.ADMIN
+                and selected.filter(role=User.Role.ADMIN).exists()
+            ):
+                return Response(
+                    {"detail": "Managers cannot delete administrator accounts."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            try:
+                with transaction.atomic():
+                    total_deleted, _ = selected.delete()
+            except ProtectedError:
+                return Response(
+                    {
+                        "detail": (
+                            "Some selected users have reservations and cannot be deleted. "
+                            "Deactivate those accounts instead."
+                        )
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            return Response(
+                {
+                    "deleted": len(ids),
+                    "total_deleted": total_deleted,
+                    "detail": f"{len(ids)} user(s) deleted.",
+                }
+            )
+
         if request.user.role != User.Role.ADMIN:
             selected = selected.exclude(role=User.Role.ADMIN)
         with transaction.atomic():
@@ -337,7 +428,7 @@ class AdminDashboardView(APIView):
 # Rooms
 # ---------------------------------------------------------------------
 
-class RoomViewSet(viewsets.ModelViewSet):
+class RoomViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     """
     Public read access; only ADMIN/MANAGER can create, update or delete.
     Supports ?room_type=, ?min_price=, ?max_price=, ?guests= filters.
@@ -345,6 +436,7 @@ class RoomViewSet(viewsets.ModelViewSet):
 
     serializer_class = RoomSerializer
     permission_classes = [IsAdminOrManagerOrReadOnly]
+    bulk_delete_label = "room"
 
     def get_queryset(self):
         qs = Room.objects.all().prefetch_related("images", "reviews")
@@ -405,7 +497,7 @@ class RoomImageViewSet(viewsets.ModelViewSet):
 # Reservations
 # ---------------------------------------------------------------------
 
-class ReservationViewSet(viewsets.ModelViewSet):
+class ReservationViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     """
     Customers see and manage only their own reservations.
     ADMIN/MANAGER see and manage all of them.
@@ -413,6 +505,12 @@ class ReservationViewSet(viewsets.ModelViewSet):
 
     serializer_class = ReservationSerializer
     permission_classes = [permissions.IsAuthenticated, IsOwnerOrAdminOrManager]
+    bulk_delete_label = "reservation"
+
+    def get_permissions(self):
+        if self.action == "bulk_delete":
+            return [permissions.IsAuthenticated(), IsAdminOrManager()]
+        return super().get_permissions()
 
     def get_queryset(self):
         user = self.request.user
@@ -456,7 +554,7 @@ class ReservationViewSet(viewsets.ModelViewSet):
 # Payments
 # ---------------------------------------------------------------------
 
-class PaymentViewSet(viewsets.ModelViewSet):
+class PaymentViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     """
     Customers can view (read-only) payments tied to their own reservations.
     Only ADMIN/MANAGER can create/update/delete payment records.
@@ -464,6 +562,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
 
     serializer_class = PaymentSerializer
     permission_classes = [permissions.IsAuthenticated]
+    bulk_delete_label = "payment"
 
     def get_queryset(self):
         user = self.request.user
@@ -473,7 +572,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
         return qs.filter(reservation__user=user)
 
     def get_permissions(self):
-        if self.action in ("create", "update", "partial_update", "destroy"):
+        if self.action in ("create", "update", "partial_update", "destroy", "bulk_delete"):
             return [permissions.IsAuthenticated(), IsAdminOrManager()]
         return super().get_permissions()
 
@@ -496,7 +595,7 @@ class FavouriteViewSet(viewsets.ModelViewSet):
 # Reviews
 # ---------------------------------------------------------------------
 
-class ReviewViewSet(viewsets.ModelViewSet):
+class ReviewViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     """
     Public read access. Any authenticated customer can create a review;
     only the review's author or staff can edit/delete it.
@@ -505,6 +604,7 @@ class ReviewViewSet(viewsets.ModelViewSet):
 
     serializer_class = ReviewSerializer
     permission_classes = [IsAdminOrManagerOrReadOnly]
+    bulk_delete_label = "review"
 
     def get_queryset(self):
         qs = Review.objects.select_related("user", "room")
@@ -525,13 +625,21 @@ class ReviewViewSet(viewsets.ModelViewSet):
 # Newsletter
 # ---------------------------------------------------------------------
 
-class NewsLetterSubscriberViewSet(viewsets.ModelViewSet):
+class NewsLetterSubscriberViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     """Anyone can subscribe (create); only staff can list/manage."""
 
     queryset = NewsLetterSubscriber.objects.all()
     serializer_class = NewsLetterSubscriberSerializer
+    bulk_delete_label = "newsletter subscription"
 
     def get_permissions(self):
         if self.action == "create":
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated(), IsAdminOrManager()]
+
+
+class AdminContactMessageViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
+    queryset = ContactMessage.objects.all()
+    serializer_class = AdminContactMessageSerializer
+    permission_classes = [IsAdminOrManager]
+    bulk_delete_label = "message"
