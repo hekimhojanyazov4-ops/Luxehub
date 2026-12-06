@@ -1,102 +1,184 @@
 import { useState } from "react";
-import "../css/NavBar.css";
+import "../css/Navbar.css";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import {
-  FiUser, FiHome, FiBox, FiBook, FiCalendar, FiSettings
-} from 'react-icons/fi';
+    FiBook,
+    FiCalendar,
+    FiChevronDown,
+    FiHeart,
+    FiHome,
+    FiUser,
+    FiBox,
+} from "react-icons/fi";
+
+const navigationGroups = [
+    {
+        label: "Discover",
+        links: [
+            { label: "Home", to: "/", Icon: FiHome, end: true },
+            { label: "About", to: "/about", Icon: FiBook },
+        ],
+    },
+    {
+        label: "Stay",
+        links: [
+            { label: "Suites", to: "/rooms", Icon: FiBox },
+            { label: "Reservations", to: "/reservations", Icon: FiCalendar },
+            { label: "Favorites", to: "/favorites", Icon: FiHeart },
+        ],
+    },
+    {
+        label: "More",
+        links: [
+            { label: "Contact", to: "/contact", Icon: FiUser },
+            { label: "Account", to: "/account", Icon: FiUser },
+        ],
+    },
+];
 
 const NavBar = ({ theme, onThemeChange }) => {
-  const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const [openDropdown, setOpenDropdown] = useState("");
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const closeMenu = () => setIsOpen(false);
+    const closeMenu = () => {
+        setIsOpen(false);
+        setOpenDropdown("");
+    };
 
-  const navLinkClass = ({ isActive }) =>
-    isActive ? "nav-link active" : "nav-link";
+    const handleEscape = (event) => {
+        if (event.key !== "Escape") return;
 
-  return (
-    <nav className="navbar">
-      <div className="navbar-brand">
-        <NavLink className='navbar-brand-link' to="/" onClick={closeMenu}>
-          Luxe<span>Hub</span>
-        </NavLink>
-      </div>
+        const dropdownToggle = event.target
+            .closest(".nav-dropdown")
+            ?.querySelector(".nav-dropdown-toggle");
+        const menuToggle = event.currentTarget.querySelector(".menu-toggle");
 
-      {/* Hamburger Toggle Button (Visible only on mobile) */}
-      <motion.button
-        className={`menu-toggle ${isOpen ? "open" : ""}`}
-        onClick={toggleMenu}
-        aria-label="Toggle navigation"
-        aria-expanded={isOpen}
-        whileTap={{ scale: 0.92 }}
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </motion.button>
+        closeMenu();
+        (dropdownToggle || menuToggle)?.focus();
+    };
 
-      {/* Navigation Links & CTA */}
-      <ul className={`nav-links ${isOpen ? "active" : ""}`}>
-        <li className="nav-item">
-          <NavLink to="/" end className={navLinkClass} onClick={closeMenu}>
-            <FiHome/>
-            Home
-          </NavLink>
-        </li>
-        <li className="nav-item">
-          <NavLink to="/rooms" className={navLinkClass} onClick={closeMenu}>
-            <FiBox/>
-            Suites
-          </NavLink>
-        </li>
-        <li className="nav-item">
-          <NavLink to="/reservations" className={navLinkClass} onClick={closeMenu}>
-            <FiCalendar />
-            Reservations
-          </NavLink>
-        </li>
-        <li className="nav-item">
-          <NavLink to="/contact" className={navLinkClass} onClick={closeMenu}>
-           <FiUser/> Contact
-          </NavLink>
-        </li>
-        <li className="nav-item">
-          <NavLink to="/about" className={navLinkClass} onClick={closeMenu}>
-            <FiBook/>
-            About
-          </NavLink>
-        </li>
-        <li className="nav-item">
-          <NavLink to="/account" className={navLinkClass} onClick={closeMenu}>
-            <FiUser/>
-            Account
-          </NavLink>
-        </li>
-        <li className="nav-item theme-toggle-item">
-          <motion.button
-            type="button"
-            className="theme-toggle"
-            onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
-            whileTap={{ scale: 0.9 }}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
-          </motion.button>
-        </li>
-        <li className="nav-item">
-          <motion.div whileTap={{ scale: 0.96 }}>
-            <NavLink className="reservation-btn" to="/rooms" onClick={closeMenu}>
-              RESERVE NOW
-            </NavLink>
-          </motion.div>
-        </li>
-      </ul>
-    </nav>
-  );
+    const navLinkClass = ({ isActive }) =>
+        isActive ? "nav-dropdown-link active" : "nav-dropdown-link";
+
+    return (
+        <nav
+            className="navbar"
+            aria-label="Main navigation"
+            onKeyDown={handleEscape}
+        >
+            <div className="navbar-brand">
+                <NavLink
+                    className="navbar-brand-link"
+                    to="/"
+                    onClick={closeMenu}
+                >
+                    Luxe<span>Hub</span>
+                </NavLink>
+            </div>
+
+            <motion.button
+                type="button"
+                className={`menu-toggle ${isOpen ? "open" : ""}`}
+                onClick={() => setIsOpen((current) => !current)}
+                aria-label={isOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={isOpen}
+                whileTap={{ scale: 0.92 }}
+            >
+                <span />
+                <span />
+                <span />
+            </motion.button>
+
+            <ul className={`nav-links ${isOpen ? "active" : ""}`}>
+                {navigationGroups.map((group) => {
+                    const isExpanded = openDropdown === group.label;
+                    const menuId = `nav-dropdown-${group.label.toLowerCase()}`;
+
+                    return (
+                        <li
+                            className={`nav-item nav-dropdown ${
+                                isExpanded ? "is-open" : ""
+                            }`}
+                            key={group.label}
+                        >
+                            <button
+                                type="button"
+                                className="nav-link nav-dropdown-toggle"
+                                aria-expanded={isExpanded}
+                                aria-controls={menuId}
+                                onClick={() =>
+                                    setOpenDropdown((current) =>
+                                        current === group.label
+                                            ? ""
+                                            : group.label,
+                                    )
+                                }
+                            >
+                                {group.label}
+                                <FiChevronDown aria-hidden="true" />
+                            </button>
+
+                            <ul className="nav-dropdown-menu" id={menuId}>
+                                {group.links.map(({ label, to, Icon, end }) => (
+                                    <li key={to}>
+                                        <NavLink
+                                            to={to}
+                                            end={end}
+                                            className={navLinkClass}
+                                            onClick={closeMenu}
+                                        >
+                                            <Icon aria-hidden="true" />
+                                            {label}
+                                        </NavLink>
+                                    </li>
+                                ))}
+                            </ul>
+                        </li>
+                    );
+                })}
+
+                <li className="nav-item theme-toggle-item">
+                    <motion.button
+                        type="button"
+                        className="theme-toggle"
+                        onClick={() =>
+                            onThemeChange(theme === "dark" ? "light" : "dark")
+                        }
+                        whileTap={{ scale: 0.9 }}
+                        aria-label={`Switch to ${
+                            theme === "dark" ? "light" : "dark"
+                        } mode`}
+                        title={`Switch to ${
+                            theme === "dark" ? "light" : "dark"
+                        } mode`}
+                    >
+                        {theme === "dark" ? (
+                            <Sun size={17} />
+                        ) : (
+                            <Moon size={17} />
+                        )}
+                        <span>
+                            {theme === "dark" ? "Light mode" : "Dark mode"}
+                        </span>
+                    </motion.button>
+                </li>
+
+                <li className="nav-item">
+                    <motion.div whileTap={{ scale: 0.96 }}>
+                        <NavLink
+                            className="reservation-btn"
+                            to="/rooms"
+                            onClick={closeMenu}
+                        >
+                            RESERVE NOW
+                        </NavLink>
+                    </motion.div>
+                </li>
+            </ul>
+        </nav>
+    );
 };
 
 export default NavBar;

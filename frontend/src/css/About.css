@@ -591,6 +591,14 @@
         border-color 0.3s ease;
 }
 
+.about-final-content > div {
+    margin-top: 35px;
+}
+
+.about-final-content > div .about-final-button {
+    margin-top: 0;
+}
+
 .about-final-button span:last-child {
     color: #d4b77e;
     font-size: 17px;

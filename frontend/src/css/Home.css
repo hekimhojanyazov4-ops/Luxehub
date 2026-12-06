@@ -2042,6 +2042,49 @@ html {
     transition-delay: 0.05s;
 }
 
+.reveal-stagger > * {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.7s var(--cinematic-ease),
+        transform 0.7s var(--cinematic-ease);
+}
+
+.reveal-stagger.is-visible > * {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-stagger.is-visible > *:nth-child(1) {
+    transition-delay: 0.06s;
+}
+
+.reveal-stagger.is-visible > *:nth-child(2) {
+    transition-delay: 0.15s;
+}
+
+.reveal-stagger.is-visible > *:nth-child(3) {
+    transition-delay: 0.24s;
+}
+
+.reveal-stagger.is-visible > *:nth-child(4) {
+    transition-delay: 0.33s;
+}
+
+.experience-reveal .carousel-controls {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+        opacity 0.65s var(--cinematic-ease),
+        transform 0.65s var(--cinematic-ease);
+}
+
+.experience-reveal.is-visible .carousel-controls {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.18s;
+}
+
 /* =========================================================
    BUTTON PRESS FEEDBACK
 ========================================================= */
@@ -2183,6 +2226,12 @@ html {
         opacity: 1 !important;
         transform: none !important;
         filter: none !important;
+    }
+
+    .reveal-stagger > *,
+    .experience-reveal .carousel-controls {
+        opacity: 1 !important;
+        transform: none !important;
     }
 
     .booking-card {

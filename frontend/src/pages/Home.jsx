@@ -738,7 +738,7 @@ export default function Home() {
             </section>
 
             {/* INTRODUCTION */}
-            <section className="intro-section reveal">
+            <section className="intro-section reveal reveal-stagger">
                 <span className="section-eyebrow">WELCOME TO LUXEHUB</span>
 
                 <h2>
@@ -760,7 +760,7 @@ export default function Home() {
 
             {/* EXPERIENCES */}
             <section className="experiences-section" id="experiences">
-                <div className="section-heading reveal">
+                <div className="section-heading reveal reveal-stagger">
                     <div>
                         <span className="section-eyebrow">EXPLORE LUXEHUB</span>
                         <h2>
@@ -774,7 +774,7 @@ export default function Home() {
                     </p>
                 </div>
 
-                <div className="reveal">
+                <div className="reveal experience-reveal">
                     <ExperienceCarousel />
                 </div>
             </section>

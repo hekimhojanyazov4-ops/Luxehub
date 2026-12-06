@@ -112,6 +112,10 @@
 ========================================= */
 
 .rooms-main {
+    display: grid;
+    grid-template-columns: minmax(330px, 0.9fr) minmax(0, 1.6fr);
+    align-items: start;
+    column-gap: clamp(24px, 3vw, 44px);
     max-width: 1450px;
     margin: auto;
     padding: 85px 7% 110px;
@@ -122,6 +126,11 @@
 ========================================= */
 
 .rooms-filter-form {
+    position: sticky;
+    top: 78px;
+    z-index: 40;
+    grid-column: 1;
+    grid-row: 1;
     padding: 35px;
     border: 1px solid rgba(168,135,84,.22);
     background: rgba(255,253,249,.82);
@@ -173,7 +182,7 @@
 
 .filter-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px 18px;
 }
 
@@ -292,7 +301,8 @@
 ========================================= */
 
 .rooms-results {
-    padding-top: 95px;
+    grid-column: 2;
+    grid-row: 1;
     scroll-margin-top: 35px;
 }
 
@@ -461,6 +471,7 @@
 ========================================= */
 
 .rooms-pagination {
+    grid-column: 2;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -528,11 +539,13 @@
     }
 
     .rooms-main {
+        display: block;
         padding-top: 60px;
         padding-bottom: 80px;
     }
 
     .rooms-filter-form {
+        position: static;
         padding: 25px;
     }
 
@@ -560,6 +573,7 @@
     }
 
     .rooms-filter-form {
+        position: static;
         padding: 21px 16px;
     }
 
@@ -635,3 +649,7 @@
         transform: none;
     }
 }
+
+
+
+

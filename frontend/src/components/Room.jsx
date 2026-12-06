@@ -13,9 +13,11 @@ import {
     FiWifi,
     FiMaximize2,
     FiShield,
+    FiHeart,
 } from "react-icons/fi";
 
 import { checkRoomAvailability, createReservation } from "../api/rooms";
+import useFavorites from "../hooks/useFavorites";
 
 import { BASE_URL } from "../api/client";
 import fallbackImage from "../assets/hotel/5.jpg";
@@ -93,6 +95,8 @@ export default function Room({
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [reservationSuccess, setReservationSuccess] = useState(false);
+    const [favoriteActionError, setFavoriteActionError] = useState("");
+    const { favorites, toggleFavorite } = useFavorites();
 
     const price = Number(room.discount_price_per_night || room.price_per_night);
 
@@ -101,6 +105,9 @@ export default function Room({
         Number(room.discount_price_per_night) < Number(room.price_per_night);
 
     const isAuthenticated = Boolean(localStorage.getItem("access"));
+    const isFavorite = favorites.some(
+        (favorite) => String(favorite.id) === String(room.id),
+    );
 
     useEffect(() => {
         setDates({
@@ -216,6 +223,18 @@ export default function Room({
         }
     };
 
+    const handleFavoriteToggle = () => {
+        try {
+            toggleFavorite(room);
+            setFavoriteActionError("");
+        } catch (error) {
+            console.error("Unable to save this room to favorites.", error);
+            setFavoriteActionError(
+                "This room could not be saved. Check your browser storage and try again.",
+            );
+        }
+    };
+
     const handlePointerMove = (event) => {
         if (
             window.matchMedia("(pointer: coarse)").matches ||
@@ -277,6 +296,27 @@ export default function Room({
                             SPECIAL OFFER
                         </span>
                     )}
+
+                    <button
+                        type="button"
+                        className={`room-favorite-button ${
+                            isFavorite ? "is-favorite" : ""
+                        }`}
+                        onClick={handleFavoriteToggle}
+                        aria-label={
+                            isFavorite
+                                ? "Remove from favorites"
+                                : "Add to favorites"
+                        }
+                        aria-pressed={isFavorite}
+                        title={
+                            isFavorite
+                                ? "Remove from favorites"
+                                : "Add to favorites"
+                        }
+                    >
+                        <FiHeart aria-hidden="true" />
+                    </button>
                 </div>
 
                 {room.average_rating != null && (
@@ -291,6 +331,12 @@ export default function Room({
 
             {/* CONTENT */}
             <div className="room-card-content">
+                {favoriteActionError && (
+                    <p className="room-favorite-error" role="alert">
+                        {favoriteActionError}
+                    </p>
+                )}
+
                 <div className="room-card-heading">
                     <div>
                         <span className="room-card-category">

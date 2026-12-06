@@ -12,6 +12,7 @@ import RoomDetail from './pages/RoomDetail'
 import Admin from './pages/Admin'
 import Reservations from './pages/Reservations'
 import VerifyEmail from './pages/VerifyEmail'
+import Favorites from './pages/Favorites'
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
@@ -21,6 +22,8 @@ import { useEffect, useState } from "react";
 
 const App = () => {
   const location = useLocation();
+  const isAdminRoute =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem("luxehub-theme");
     if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
@@ -34,7 +37,7 @@ const App = () => {
 
   return (
     <div className='app' data-theme={theme}>
-      <Header theme={theme} onThemeChange={setTheme} />
+      {!isAdminRoute && <Header theme={theme} onThemeChange={setTheme} />}
       <main className="main">
         <AnimatePresence mode='wait'>
           <motion.div
@@ -56,11 +59,12 @@ const App = () => {
             <Route path='/verify-email' element={<VerifyEmail />}></Route>
             <Route path='/contact' element={<Contact/>}></Route>
             <Route path='/account' element={<Account/>}></Route>
+            <Route path='/favorites' element={<Favorites/>}></Route>
             </Routes>
           </motion.div>
         </AnimatePresence>
        </main>
-      <Footer/>
+      {!isAdminRoute && <Footer/>}
     </div>
   )
 }

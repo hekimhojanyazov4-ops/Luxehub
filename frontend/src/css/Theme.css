@@ -103,6 +103,10 @@ body,
     box-shadow: 0 14px 36px rgba(0,0,0,.2);
 }
 
+[data-theme="dark"] .room-favorite-error {
+    color: #f0b8b2;
+}
+
 [data-theme="dark"] .room-card-heading h2,
 [data-theme="dark"] .room-booking-title,
 [data-theme="dark"] .room-card-heading h2 a,
@@ -265,6 +269,26 @@ body,
     color: var(--theme-muted);
 }
 
+[data-theme="dark"] .contact-page {
+    --contact-white: var(--theme-surface);
+    --contact-dark: var(--theme-text);
+    --contact-muted: var(--theme-muted);
+    --contact-border: var(--theme-border);
+    --contact-gold: var(--theme-accent);
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .contact-background {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(12, 15, 13, 0.9),
+            rgba(12, 15, 13, 0.66)
+        ),
+        url("../assets/hotel/3.jpg") center / cover no-repeat;
+}
+
 [data-theme="dark"] .contact-form-panel,
 [data-theme="dark"] .contact-auth-panel {
     --contact-white: var(--theme-surface);
@@ -277,16 +301,89 @@ body,
     border-color: var(--theme-border);
 }
 
-[data-theme="dark"] .contact-form-panel input,
-[data-theme="dark"] .contact-form-panel textarea {
-    background: var(--theme-raised);
+[data-theme="dark"] .contact-form-panel h1,
+[data-theme="dark"] .contact-auth-panel > p,
+[data-theme="dark"] .contact-field > label,
+[data-theme="dark"] .contact-label-row label {
     color: var(--theme-text);
+}
+
+[data-theme="dark"] .contact-input-wrap,
+[data-theme="dark"] .contact-textarea-wrap {
+    background: var(--theme-raised);
     border-color: var(--theme-border);
+}
+
+[data-theme="dark"] .contact-input-wrap input,
+[data-theme="dark"] .contact-textarea-wrap textarea {
+    color: var(--theme-text);
+}
+
+[data-theme="dark"] .contact-input-wrap:focus-within,
+[data-theme="dark"] .contact-textarea-wrap:focus-within {
+    background: #2a322c;
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 3px rgba(211, 183, 127, 0.12);
 }
 
 [data-theme="dark"] .contact-form-panel input::placeholder,
 [data-theme="dark"] .contact-form-panel textarea::placeholder {
-    color: #aaa99f;
+    color: #a7aaa2;
+}
+
+[data-theme="dark"] .contact-label-row > span,
+[data-theme="dark"] .contact-character-count,
+[data-theme="dark"] .contact-form-note {
+    color: #a7aaa2;
+}
+
+[data-theme="dark"] .contact-auth-panel {
+    background: var(--theme-raised);
+}
+
+[data-theme="dark"] .contact-submit {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent);
+    color: #171913;
+}
+
+[data-theme="dark"] .contact-submit:hover:not(:disabled) {
+    border-color: #e1ca9b;
+    background: #e1ca9b;
+}
+
+[data-theme="dark"] .contact-status.success {
+    border-left-color: #83b894;
+    background: #203328;
+    color: #b6dfc2;
+}
+
+[data-theme="dark"] .contact-status.error {
+    border-left-color: #df8c84;
+    background: #392522;
+    color: #f0b8b2;
+}
+
+[data-theme="dark"] .contact-footer {
+    border-top-color: rgba(211, 183, 127, 0.35);
+    background:
+        linear-gradient(
+            100deg,
+            rgba(12, 15, 13, 0.97),
+            rgba(17, 21, 18, 0.9)
+        ),
+        url("../assets/hotel/3.jpg") center 58% / cover no-repeat;
+}
+
+[data-theme="dark"] .site-footer {
+    background:
+        linear-gradient(
+            110deg,
+            rgba(13, 17, 15, 0.95),
+            rgba(17, 20, 18, 0.87),
+            rgba(12, 15, 13, 0.96)
+        ),
+        url("../assets/hotel/3.jpg") center 55% / cover no-repeat;
 }
 
 [data-theme="dark"] .verify-email-page {
@@ -372,10 +469,6 @@ body,
 [data-theme="dark"] .admin-form-actions button[type="submit"] {
     background: #a88754;
     color: #15140f;
-}
-
-[data-theme="dark"] .site-footer {
-    background: linear-gradient(135deg, #1d211e, #111411);
 }
 
 [data-theme="dark"] .newsletter-message {

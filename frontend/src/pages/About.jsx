@@ -5,6 +5,23 @@ import image1 from "../assets/hotel/5.jpg";
 import image2 from "../assets/hotel/2.jpg";
 
 import { NavLink } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+
+const scrollReveal = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+    },
+};
+
+const scrollStagger = {
+    hidden: {},
+    visible: {
+        transition: { staggerChildren: 0.12, delayChildren: 0.06 },
+    },
+};
 
 const highlights = [
     {
@@ -34,6 +51,8 @@ const statistics = [
 ];
 
 const About = () => {
+    const reduceMotion = useReducedMotion();
+
     return (
         <main className="about-page" id="about">
             {/* INTRODUCTION */}
@@ -149,59 +168,91 @@ const About = () => {
             {/* STATISTICS */}
             <section className="about-statistics">
                 <div className="about-container">
-                    <div className="about-statistics-inner">
-                        <div className="statistics-heading">
+                    <motion.div
+                        className="about-statistics-inner"
+                        variants={scrollStagger}
+                        initial={reduceMotion ? false : "hidden"}
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.3 }}
+                    >
+                        <motion.div
+                            className="statistics-heading"
+                            variants={scrollReveal}
+                        >
                             <span>THE EXPERIENCE</span>
                             <p>
                                 Defined by details.
                                 <br />
                                 Remembered for moments.
                             </p>
-                        </div>
+                        </motion.div>
 
                         {statistics.map((item) => (
-                            <div className="about-stat-item" key={item.label}>
+                            <motion.div
+                                className="about-stat-item"
+                                key={item.label}
+                                variants={scrollReveal}
+                            >
                                 <span className="about-stat-value">
                                     {item.value}
                                 </span>
                                 <span className="about-stat-label">
                                     {item.label}
                                 </span>
-                            </div>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
             {/* PHILOSOPHY */}
             <section className="about-philosophy">
                 <div className="about-container">
-                    <div className="philosophy-heading">
-                        <div>
-                            <div className="about-eyebrow">
+                    <motion.div
+                        className="philosophy-heading"
+                        variants={scrollStagger}
+                        initial={reduceMotion ? false : "hidden"}
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.25 }}
+                    >
+                        <motion.div variants={scrollStagger}>
+                            <motion.div
+                                className="about-eyebrow"
+                                variants={scrollReveal}
+                            >
                                 <span className="about-eyebrow-line" />
                                 <span>WHAT DEFINES US</span>
-                            </div>
+                            </motion.div>
 
-                            <h2>
+                            <motion.h2 variants={scrollReveal}>
                                 Luxury is not just
                                 <br />
                                 what you <em>see.</em>
-                            </h2>
-                        </div>
+                            </motion.h2>
+                        </motion.div>
 
-                        <p className="philosophy-intro">
+                        <motion.p
+                            className="philosophy-intro"
+                            variants={scrollReveal}
+                        >
                             It is what you feel. The atmosphere, the attention,
                             and the little things that make a stay truly
                             exceptional.
-                        </p>
-                    </div>
+                        </motion.p>
+                    </motion.div>
 
-                    <div className="about-values">
+                    <motion.div
+                        className="about-values"
+                        variants={scrollStagger}
+                        initial={reduceMotion ? false : "hidden"}
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.18 }}
+                    >
                         {highlights.map((item) => (
-                            <article
+                            <motion.article
                                 className="about-value-card"
                                 key={item.number}
+                                variants={scrollReveal}
                             >
                                 <span className="value-number">
                                     {item.number}
@@ -214,9 +265,9 @@ const About = () => {
                                 </div>
 
                                 <span className="value-bottom-line" />
-                            </article>
+                            </motion.article>
                         ))}
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -232,27 +283,38 @@ const About = () => {
 
                 <div className="about-final-overlay" />
 
-                <div className="about-final-content">
-                    <span className="about-final-eyebrow">
+                <motion.div
+                    className="about-final-content"
+                    variants={scrollStagger}
+                    initial={reduceMotion ? false : "hidden"}
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.35 }}
+                >
+                    <motion.span
+                        className="about-final-eyebrow"
+                        variants={scrollReveal}
+                    >
                         YOUR NEXT CHAPTER BEGINS HERE
-                    </span>
+                    </motion.span>
 
-                    <h2>
+                    <motion.h2 variants={scrollReveal}>
                         Make room for
                         <br />
                         <em>something exceptional.</em>
-                    </h2>
+                    </motion.h2>
 
-                    <p>
+                    <motion.p variants={scrollReveal}>
                         Discover a stay shaped around comfort, elegance and the
                         moments that matter.
-                    </p>
+                    </motion.p>
 
-                    <NavLink to="/rooms" className="about-final-button">
-                        <span>FIND YOUR ROOM</span>
-                        <span>↗</span>
-                    </NavLink>
-                </div>
+                    <motion.div variants={scrollReveal}>
+                        <NavLink to="/rooms" className="about-final-button">
+                            <span>FIND YOUR ROOM</span>
+                            <span>↗</span>
+                        </NavLink>
+                    </motion.div>
+                </motion.div>
 
                 <span className="about-final-number">L / H</span>
             </section>

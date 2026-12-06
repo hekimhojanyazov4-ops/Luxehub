@@ -1,0 +1,38 @@
+.favorites-page .rooms-main {
+    display: block;
+}
+
+.favorites-page .favorites-main {
+    min-height: 430px;
+}
+
+.favorites-main .results-heading {
+    margin-bottom: 30px;
+}
+
+.favorites-empty {
+    min-height: 360px;
+}
+
+.favorites-browse-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 0 20px;
+    background: var(--rooms-gold);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.favorites-browse-link:hover {
+    background: var(--rooms-dark);
+}
+
+.favorites-page a:focus-visible {
+    outline: 2px solid var(--rooms-gold);
+    outline-offset: 3px;
+}

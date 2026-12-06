@@ -14,7 +14,7 @@ import {
     CheckCircle2,
 } from "lucide-react";
 
-import { login, register, resendVerification } from "../api/auth";
+import { login, me, register, resendVerification } from "../api/auth";
 import "../css/Account.css";
 
 function getErrorMessage(error) {
@@ -89,9 +89,15 @@ export default function Account() {
                 password: form.password,
             });
 
-            navigate(searchParams.get("next") || "/rooms", {
-                replace: true,
-            });
+            const user = await me();
+            const isStaff = ["ADMIN", "MANAGER"].includes(user.role);
+
+            navigate(
+                isStaff ? "/admin" : searchParams.get("next") || "/rooms",
+                {
+                    replace: true,
+                },
+            );
         } catch (requestError) {
             if (isRegistering && requestError.response?.status === 503) {
                 setVerificationEmail(form.email);
