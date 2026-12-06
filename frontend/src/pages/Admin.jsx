@@ -8,6 +8,7 @@ import {
     Bell,
     CalendarDays,
     ChevronLeft,
+    ChevronRight,
     CircleDollarSign,
     Download,
     LayoutDashboard,
@@ -83,6 +84,8 @@ const EMPTY_ROOM = {
     capacity: "1",
     is_active: true,
 };
+
+const ADMIN_PAGE_SIZE = 12;
 
 const NAVIGATION = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -209,14 +212,24 @@ function resultsFrom(response) {
     return [];
 }
 
-async function fetchSectionRows(section) {
+async function fetchSectionRows(section, page = 1) {
     const loader = SECTION_LOADERS[section];
 
-    if (!loader) return [];
+    if (!loader) {
+        return { rows: [], count: 0, next: false, previous: false };
+    }
 
-    const response = await loader();
+    const response = await loader({ page });
+    const rows = resultsFrom(response);
 
-    return resultsFrom(response);
+    return {
+        rows,
+        count: Array.isArray(response)
+            ? rows.length
+            : Number(response?.count) || rows.length,
+        next: Boolean(response?.next),
+        previous: Boolean(response?.previous),
+    };
 }
 
 function updateSectionRows(section, rows, setters) {
@@ -309,6 +322,12 @@ export default function Admin() {
     const [activeSection, setActiveSection] = useState("dashboard");
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [listPage, setListPage] = useState(1);
+    const [listPageData, setListPageData] = useState({
+        count: 0,
+        next: false,
+        previous: false,
+    });
 
     /* ---------------- NOTIFICATIONS ---------------- */
 
@@ -479,19 +498,37 @@ export default function Admin() {
     ===================================================== */
 
     const loadSection = useCallback(
-        async (section) => {
+        async (section, requestedPage = listPage) => {
             if (!SECTION_LOADERS[section]) return [];
 
             setListLoading(true);
 
             try {
-                const rows = await fetchSectionRows(section);
+                let page = requestedPage;
+                let pageData;
 
-                updateSectionRows(section, rows, sectionSetters);
+                try {
+                    pageData = await fetchSectionRows(section, page);
+                } catch (error) {
+                    if (page === 1 || error.response?.status !== 404) {
+                        throw error;
+                    }
+
+                    page -= 1;
+                    pageData = await fetchSectionRows(section, page);
+                }
+
+                updateSectionRows(section, pageData.rows, sectionSetters);
+                setListPage(page);
+                setListPageData({
+                    count: pageData.count,
+                    next: pageData.next,
+                    previous: pageData.previous,
+                });
 
                 setPageError("");
 
-                return rows;
+                return pageData.rows;
             } catch (error) {
                 setPageError(getErrorMessage(error));
                 throw error;
@@ -499,7 +536,7 @@ export default function Admin() {
                 setListLoading(false);
             }
         },
-        [sectionSetters],
+        [listPage, sectionSetters],
     );
 
     useEffect(() => {
@@ -513,11 +550,23 @@ export default function Admin() {
             setListLoading(true);
 
             try {
-                const rows = await fetchSectionRows(activeSection);
+                const pageData = await fetchSectionRows(
+                    activeSection,
+                    listPage,
+                );
 
                 if (!active) return;
 
-                updateSectionRows(activeSection, rows, sectionSetters);
+                updateSectionRows(
+                    activeSection,
+                    pageData.rows,
+                    sectionSetters,
+                );
+                setListPageData({
+                    count: pageData.count,
+                    next: pageData.next,
+                    previous: pageData.previous,
+                });
 
                 setPageError("");
             } catch (error) {
@@ -536,7 +585,7 @@ export default function Admin() {
         return () => {
             active = false;
         };
-    }, [access, activeSection, sectionSetters]);
+    }, [access, activeSection, listPage, sectionSetters]);
 
     /* =====================================================
        GET CURRENT SECTION DATA
@@ -579,6 +628,11 @@ export default function Admin() {
         );
     }, [currentRows, search]);
 
+    const totalListPages = Math.max(
+        1,
+        Math.ceil(listPageData.count / ADMIN_PAGE_SIZE),
+    );
+
     /* =====================================================
        NAVIGATION
     ===================================================== */
@@ -587,12 +641,29 @@ export default function Admin() {
         if (busyAction) return;
 
         setActiveSection(section);
+        setListPage(1);
+        setListPageData({ count: 0, next: false, previous: false });
         setSearch("");
         setSelected([]);
         setMobileMenuOpen(false);
         setNotice("");
         setPageError("");
         setEditorOpen(false);
+    };
+
+    const changeListPage = (nextPage) => {
+        if (
+            busyAction ||
+            listLoading ||
+            nextPage < 1 ||
+            nextPage > totalListPages ||
+            nextPage === listPage
+        ) {
+            return;
+        }
+
+        setSelected([]);
+        setListPage(nextPage);
     };
 
     /* =====================================================
@@ -2368,6 +2439,54 @@ export default function Admin() {
                                             )}
                                         </>
                                     )}
+
+                                    {!listLoading &&
+                                        listPageData.count >
+                                            ADMIN_PAGE_SIZE && (
+                                            <nav
+                                                className="admin-pagination"
+                                                aria-label={`${activeSection} pages`}
+                                            >
+                                                <span>
+                                                    Page {listPage} of{" "}
+                                                    {totalListPages} ·{" "}
+                                                    {listPageData.count} records
+                                                </span>
+
+                                                <div>
+                                                    <button
+                                                        type="button"
+                                                        disabled={
+                                                            !listPageData.previous ||
+                                                            busyAction
+                                                        }
+                                                        onClick={() =>
+                                                            changeListPage(
+                                                                listPage - 1,
+                                                            )
+                                                        }
+                                                    >
+                                                        <ChevronLeft size={16} />
+                                                        Previous
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={
+                                                            !listPageData.next ||
+                                                            busyAction
+                                                        }
+                                                        onClick={() =>
+                                                            changeListPage(
+                                                                listPage + 1,
+                                                            )
+                                                        }
+                                                    >
+                                                        Next
+                                                        <ChevronRight size={16} />
+                                                    </button>
+                                                </div>
+                                            </nav>
+                                        )}
                                 </section>
                             </motion.div>
                         )}

@@ -32,7 +32,54 @@
     background: var(--rooms-dark);
 }
 
+.favorites-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 30px;
+    color: var(--rooms-muted);
+    font-size: 11px;
+}
+
+.favorites-pagination > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.favorites-pagination button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 13px;
+    border: 1px solid var(--rooms-border);
+    background: var(--rooms-white);
+    color: var(--rooms-dark);
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.favorites-pagination button:hover:not(:disabled) {
+    border-color: var(--rooms-gold);
+    color: var(--rooms-gold);
+}
+
+.favorites-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
 .favorites-page a:focus-visible {
     outline: 2px solid var(--rooms-gold);
     outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+    .favorites-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }

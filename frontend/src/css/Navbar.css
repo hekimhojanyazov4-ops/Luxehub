@@ -21,6 +21,15 @@
     font-weight: bolder;
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
 }
+
+.navbar-brand-logo {
+  display: block;
+  width: auto;
+  height: 36px; /* adjust to match your navbar height */
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .navbar-brand-link {
     color: silver;
     transition: all 0.5s ease;

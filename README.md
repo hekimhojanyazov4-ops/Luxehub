@@ -5,7 +5,10 @@ Django REST Framework API.
 
 ## Run locally
 
-1. Configure `backend/.env` with a Django `SECRET_KEY`. Do not commit secrets.
+1. Configure `backend/.env` with a Django `SECRET_KEY` and PostgreSQL connection
+   values: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and
+   `POSTGRES_HOST` (`POSTGRES_PORT` defaults to `5432`). The backend requires
+   PostgreSQL and does not fall back to SQLite. Do not commit secrets.
    For account verification and contact message delivery, also configure
    `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`,
    `CONTACT_RECEIVER_EMAIL`, and (when deployed) `FRONTEND_BASE_URL`.
@@ -16,8 +19,12 @@ Django REST Framework API.
    ```powershell
    .\venv\Scripts\Activate.ps1
    python manage.py migrate
+   python manage.py seed_test_data
    python manage.py runserver
    ```
+
+   The seed command is optional and repeatable: it only adds missing records
+   and prints generated test-account credentials when it creates those accounts.
 
 3. From `frontend`, install the dependencies and start Vite:
 

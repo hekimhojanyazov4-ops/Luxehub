@@ -3,6 +3,7 @@ import "../css/Navbar.css";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
+import logo from '../assets/logo.png'
 import {
     FiBook,
     FiCalendar,
@@ -74,6 +75,7 @@ const NavBar = ({ theme, onThemeChange }) => {
                     to="/"
                     onClick={closeMenu}
                 >
+                    {/* <img className="navbar-brand-logo" src={logo} /> */}
                     Luxe<span>Hub</span>
                 </NavLink>
             </div>

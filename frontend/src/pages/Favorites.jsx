@@ -1,13 +1,27 @@
 import { Link } from "react-router-dom";
-import { FiHeart } from "react-icons/fi";
+import { useState } from "react";
+import { FiChevronLeft, FiChevronRight, FiHeart } from "react-icons/fi";
 
 import Room from "../components/Room";
 import useFavorites from "../hooks/useFavorites";
 import "../css/Rooms.css";
 import "../css/Favorites.css";
 
+const FAVORITES_PAGE_SIZE = 12;
+
 export default function Favorites() {
     const { favorites, error } = useFavorites();
+    const [page, setPage] = useState(1);
+    const totalPages = Math.max(
+        1,
+        Math.ceil(favorites.length / FAVORITES_PAGE_SIZE),
+    );
+    const currentPage = Math.min(page, totalPages);
+    const startIndex = (currentPage - 1) * FAVORITES_PAGE_SIZE;
+    const visibleFavorites = favorites.slice(
+        startIndex,
+        startIndex + FAVORITES_PAGE_SIZE,
+    );
 
     return (
         <main className="rooms-page favorites-page">
@@ -44,11 +58,56 @@ export default function Favorites() {
                         <p>{error}</p>
                     </div>
                 ) : favorites.length ? (
-                    <div className="room-grid">
-                        {favorites.map((room) => (
-                            <Room key={room.id} room={room} />
-                        ))}
-                    </div>
+                    <>
+                        <div className="room-grid">
+                            {visibleFavorites.map((room) => (
+                                <Room key={room.id} room={room} />
+                            ))}
+                        </div>
+
+                        {favorites.length > FAVORITES_PAGE_SIZE && (
+                            <nav
+                                className="favorites-pagination"
+                                aria-label="Favorite suites pages"
+                            >
+                                <span>
+                                    Showing {startIndex + 1}–
+                                    {Math.min(
+                                        startIndex + FAVORITES_PAGE_SIZE,
+                                        favorites.length,
+                                    )}{" "}
+                                    of {favorites.length} suites
+                                </span>
+                                <div>
+                                    <button
+                                        type="button"
+                                        aria-label="Previous favorites page"
+                                        disabled={currentPage === 1}
+                                        onClick={() =>
+                                            setPage(currentPage - 1)
+                                        }
+                                    >
+                                        <FiChevronLeft />
+                                        Previous
+                                    </button>
+                                    <span>
+                                        {currentPage} / {totalPages}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        aria-label="Next favorites page"
+                                        disabled={currentPage === totalPages}
+                                        onClick={() =>
+                                            setPage(currentPage + 1)
+                                        }
+                                    >
+                                        Next
+                                        <FiChevronRight />
+                                    </button>
+                                </div>
+                            </nav>
+                        )}
+                    </>
                 ) : (
                     <div className="rooms-state favorites-empty">
                         <FiHeart />

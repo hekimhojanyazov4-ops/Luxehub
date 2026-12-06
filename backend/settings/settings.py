@@ -2,7 +2,6 @@ from datetime import timedelta
 import os
 from pathlib import Path
 
-from django.conf.global_settings import DATABASES
 from dotenv import load_dotenv
 
 
@@ -79,10 +78,30 @@ WSGI_APPLICATION = 'settings.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+_postgres_environment = {
+    'POSTGRES_DB': os.getenv('POSTGRES_DB'),
+    'POSTGRES_USER': os.getenv('POSTGRES_USER'),
+    'POSTGRES_PASSWORD': os.getenv('POSTGRES_PASSWORD'),
+    'POSTGRES_HOST': os.getenv('POSTGRES_HOST'),
+}
+_missing_postgres_settings = [
+    name for name, value in _postgres_environment.items() if not value
+]
+if _missing_postgres_settings:
+    raise RuntimeError(
+        'PostgreSQL configuration is required. Set '
+        + ', '.join(_missing_postgres_settings)
+        + ' in backend/.env.'
+    )
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': _postgres_environment['POSTGRES_DB'],
+        'USER': _postgres_environment['POSTGRES_USER'],
+        'PASSWORD': _postgres_environment['POSTGRES_PASSWORD'],
+        'HOST': _postgres_environment['POSTGRES_HOST'],
+        'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
 
