@@ -9,6 +9,9 @@ Django REST Framework API.
    values: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and
    `POSTGRES_HOST` (`POSTGRES_PORT` defaults to `5432`). The backend requires
    PostgreSQL and does not fall back to SQLite. Do not commit secrets.
+   Set `DEBUG=True` for local development. For deployment, set `DEBUG=False`,
+   `ALLOWED_HOSTS` to a comma-separated list of backend hostnames, and
+   `CORS_ALLOWED_ORIGINS` to a comma-separated list of frontend origins.
    For account verification and contact message delivery, also configure
    `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`,
    `CONTACT_RECEIVER_EMAIL`, and (when deployed) `FRONTEND_BASE_URL`.
@@ -25,6 +28,17 @@ Django REST Framework API.
 
    The seed command is optional and repeatable: it only adds missing records
    and prints generated test-account credentials when it creates those accounts.
+   To run the production WSGI server on Linux, install `backend/requirements.txt`,
+   then from `backend` run migrations and collect static files before starting:
+
+   ```sh
+   python manage.py migrate
+   python manage.py collectstatic --noinput
+   gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 3 settings.wsgi:application
+   ```
+
+   Gunicorn is intended for Linux deployments; use Django's `runserver` for
+   local development on Windows.
 
 3. From `frontend`, install the dependencies and start Vite:
 
