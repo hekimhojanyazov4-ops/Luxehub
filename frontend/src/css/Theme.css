@@ -508,6 +508,8 @@ body,
     .rooms-state,
     .room-skeleton,
     .room-card,
+    .room-image-wrapper,
+    .room-type-badge,
     .detail-gallery,
     .detail-rating,
     .amenity-grid > div,
@@ -595,11 +597,18 @@ body,
 }
 
 [data-theme="dark"] .about-final-button:hover,
+[data-theme="dark"] .reservation-btn,
+[data-theme="dark"] .email-form,
 [data-theme="dark"] .footer-socials a:hover,
 [data-theme="dark"] .contact-socials a:hover,
 [data-theme="dark"] .nav-dropdown-menu .nav-dropdown-link:hover,
 [data-theme="dark"] .nav-dropdown-menu .nav-dropdown-link.active {
     background: var(--theme-raised) !important;
+}
+
+[data-theme="dark"] .reservation-btn,
+[data-theme="dark"] .email-form {
+    border-color: var(--theme-border) !important;
 }
 
 [data-theme="dark"] .nav-link::after {
