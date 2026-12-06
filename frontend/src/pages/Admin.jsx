@@ -14,12 +14,14 @@ import {
     LayoutDashboard,
     Menu,
     MessageSquareText,
+    Moon,
     Newspaper,
     Pencil,
     Plus,
     Search,
     ShieldCheck,
     Star,
+    Sun,
     Trash2,
     Users,
     X,
@@ -306,7 +308,7 @@ function StatusPill({ value }) {
    MAIN ADMIN COMPONENT
 ========================================================= */
 
-export default function Admin() {
+export default function Admin({ theme, onThemeChange }) {
     const navigate = useNavigate();
     const reduceMotion = useReducedMotion();
 
@@ -1311,6 +1313,23 @@ export default function Admin() {
                         <span>PROPERTY MANAGEMENT</span>
                         <strong>{staffName || "Staff"}</strong>
                     </div>
+
+                    <button
+                        type="button"
+                        className="admin-header-icon admin-theme-toggle"
+                        onClick={() =>
+                            onThemeChange(theme === "dark" ? "light" : "dark")
+                        }
+                        aria-label={`Switch to ${
+                            theme === "dark" ? "light" : "dark"
+                        } mode`}
+                        aria-pressed={theme === "dark"}
+                        title={`Switch to ${
+                            theme === "dark" ? "light" : "dark"
+                        } mode`}
+                    >
+                        {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                    </button>
 
                     <button
                         type="button"

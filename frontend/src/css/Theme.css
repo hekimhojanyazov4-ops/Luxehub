@@ -4,6 +4,10 @@ body,
     min-height: 100%;
 }
 
+:root {
+    color-scheme: light;
+}
+
 body,
 .app {
     background: #f5f2ec;
@@ -423,6 +427,9 @@ body,
 
 [data-theme="dark"] .admin-sidebar,
 [data-theme="dark"] .admin-header,
+[data-theme="dark"] .admin-header-icon,
+[data-theme="dark"] .admin-mobile-menu,
+[data-theme="dark"] .admin-mobile-close,
 [data-theme="dark"] .admin-stat-card,
 [data-theme="dark"] .admin-chart-card,
 [data-theme="dark"] .admin-table-card,

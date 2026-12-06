@@ -310,6 +310,10 @@
         color .25s ease;
 }
 
+.admin-theme-toggle {
+    cursor: pointer;
+}
+
 .admin-header-icon:hover {
     transform: translateY(-2px);
     border-color: var(--admin-gold);

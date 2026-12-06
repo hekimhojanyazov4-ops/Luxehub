@@ -54,7 +54,10 @@ const App = () => {
             <Route path='/about' element={<About />}></Route>
             <Route path='/rooms' element={<Rooms />}></Route>
             <Route path='/rooms/:id' element={<RoomDetail />}></Route>
-            <Route path='/admin' element={<Admin />}></Route>
+            <Route
+              path='/admin'
+              element={<Admin theme={theme} onThemeChange={setTheme} />}
+            ></Route>
             <Route path='/reservations' element={<Reservations />}></Route>
             <Route path='/verify-email' element={<VerifyEmail />}></Route>
             <Route path='/contact' element={<Contact/>}></Route>
