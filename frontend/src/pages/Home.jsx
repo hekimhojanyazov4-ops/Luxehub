@@ -1,5 +1,4 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
@@ -83,18 +82,43 @@ const testimonials = [
     },
 ];
 
-const revealVariants = {
-    hidden: { opacity: 0, y: 45 },
+const easeOut = [0.22, 1, 0.36, 1];
+
+const fadeUp = {
+    hidden: {
+        opacity: 0,
+        y: 55,
+        filter: "blur(8px)",
+    },
     visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+        filter: "blur(0px)",
+        transition: {
+            duration: 0.9,
+            ease: easeOut,
+        },
+    },
+};
+
+const staggerContainer = {
+    hidden: {},
+    visible: {
+        transition: {
+            staggerChildren: 0.13,
+            delayChildren: 0.12,
+        },
     },
 };
 
 function useScrollReveal() {
     useEffect(() => {
         const elements = document.querySelectorAll(".reveal");
+
+        if (!("IntersectionObserver" in window)) {
+            elements.forEach((element) => element.classList.add("is-visible"));
+            return;
+        }
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -107,7 +131,7 @@ function useScrollReveal() {
             },
             {
                 threshold: 0.12,
-                rootMargin: "0px 0px -50px 0px",
+                rootMargin: "0px 0px -45px 0px",
             },
         );
 
@@ -116,6 +140,10 @@ function useScrollReveal() {
         return () => observer.disconnect();
     }, []);
 }
+
+/* =========================================
+   BOOKING FORM
+========================================= */
 
 function BookingForm() {
     const navigate = useNavigate();
@@ -150,7 +178,17 @@ function BookingForm() {
     };
 
     return (
-        <form className="booking-card" onSubmit={searchRooms}>
+        <motion.form
+            className="booking-card"
+            onSubmit={searchRooms}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            whileHover={{
+                y: -7,
+                transition: { duration: 0.35, ease: easeOut },
+            }}
+        >
             <div className="booking-heading">
                 <span className="section-eyebrow">PLAN YOUR STAY</span>
                 <h2>Find your escape.</h2>
@@ -172,6 +210,7 @@ function BookingForm() {
                             value={checkIn}
                             onChange={(event) => {
                                 const value = event.target.value;
+
                                 setCheckIn(value);
 
                                 if (checkOut && checkOut <= value) {
@@ -229,53 +268,98 @@ function BookingForm() {
                 </div>
             </div>
 
-            {error && (
-                <p className="booking-error" role="alert">
-                    {error}
-                </p>
-            )}
+            <AnimatePresence mode="wait">
+                {error && (
+                    <motion.p
+                        className="booking-error"
+                        role="alert"
+                        initial={{ opacity: 0, height: 0, y: -5 }}
+                        animate={{ opacity: 1, height: "auto", y: 0 }}
+                        exit={{ opacity: 0, height: 0, y: -5 }}
+                        transition={{ duration: 0.2 }}
+                    >
+                        {error}
+                    </motion.p>
+                )}
+            </AnimatePresence>
 
-            <button className="booking-submit" type="submit">
+            <motion.button
+                className="booking-submit"
+                type="submit"
+                whileHover={{ scale: 1.015 }}
+                whileTap={{ scale: 0.975 }}
+            >
                 <span>Explore available rooms</span>
                 <FiArrowRight />
-            </button>
+            </motion.button>
 
             <p className="booking-note">
                 <FiCheck /> Your stay starts with a simple search.
             </p>
-        </form>
+        </motion.form>
     );
 }
+
+/* =========================================
+   EXPERIENCE CAROUSEL
+========================================= */
 
 function ExperienceCarousel() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [paused, setPaused] = useState(false);
+    const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
     const reduceMotion = useReducedMotion();
 
-    const next = () => {
-        setActiveIndex((current) => (current + 1) % experiences.length);
-    };
+    const activeExperience = experiences[activeIndex];
 
-    const previous = () => {
+    const next = useCallback(() => {
+        setActiveIndex((current) => (current + 1) % experiences.length);
+        setTilt({ x: 0, y: 0 });
+    }, []);
+
+    const previous = useCallback(() => {
         setActiveIndex(
             (current) =>
                 (current - 1 + experiences.length) % experiences.length,
         );
-    };
+        setTilt({ x: 0, y: 0 });
+    }, []);
 
     useEffect(() => {
-        if (paused || reduceMotion) return;
+        if (paused || reduceMotion) return undefined;
 
-        const timer = window.setInterval(next, 5500);
+        const timer = window.setInterval(next, 6000);
 
         return () => window.clearInterval(timer);
-    }, [paused, reduceMotion]);
+    }, [paused, reduceMotion, next]);
+
+    const handleImagePointer = (event) => {
+        if (reduceMotion || window.matchMedia("(pointer: coarse)").matches) {
+            return;
+        }
+
+        const rect = event.currentTarget.getBoundingClientRect();
+
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+        setTilt({
+            x: y * -7,
+            y: x * 9,
+        });
+    };
+
+    const resetTilt = () => setTilt({ x: 0, y: 0 });
 
     return (
         <div
             className="experience-carousel"
             onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
+            onMouseLeave={() => {
+                setPaused(false);
+                resetTilt();
+            }}
             onFocus={() => setPaused(true)}
             onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -286,47 +370,102 @@ function ExperienceCarousel() {
             <div className="experience-stage">
                 <AnimatePresence mode="wait">
                     <motion.article
-                        key={experiences[activeIndex].id}
+                        key={activeExperience.id}
                         className="experience-slide"
                         initial={
                             reduceMotion
                                 ? false
-                                : { opacity: 0, x: 45, rotateY: -8 }
+                                : {
+                                      opacity: 0,
+                                      x: 65,
+                                      rotateY: -9,
+                                      scale: 0.96,
+                                      filter: "blur(7px)",
+                                  }
                         }
-                        animate={{ opacity: 1, x: 0, rotateY: 0 }}
+                        animate={{
+                            opacity: 1,
+                            x: 0,
+                            rotateY: 0,
+                            scale: 1,
+                            filter: "blur(0px)",
+                        }}
                         exit={
                             reduceMotion
                                 ? undefined
-                                : { opacity: 0, x: -35, rotateY: 7 }
+                                : {
+                                      opacity: 0,
+                                      x: -55,
+                                      rotateY: 8,
+                                      scale: 0.97,
+                                      filter: "blur(5px)",
+                                  }
                         }
-                        transition={{ duration: 0.65, ease: "easeInOut" }}
+                        transition={{
+                            duration: reduceMotion ? 0 : 0.75,
+                            ease: easeOut,
+                        }}
                     >
-                        <div className="experience-image-wrap">
+                        <motion.div
+                            className="experience-image-wrap"
+                            onPointerMove={handleImagePointer}
+                            onPointerLeave={resetTilt}
+                            animate={{
+                                rotateX: tilt.x,
+                                rotateY: tilt.y,
+                            }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 120,
+                                damping: 18,
+                            }}
+                            style={{ transformStyle: "preserve-3d" }}
+                        >
                             <img
-                                src={experiences[activeIndex].image}
-                                alt={experiences[activeIndex].title}
+                                src={activeExperience.image}
+                                alt={activeExperience.title}
                                 className="experience-image"
                                 loading="lazy"
                             />
 
+                            <div className="experience-image-shade" />
+
                             <span className="experience-number">
-                                {experiences[activeIndex].number}
-                            </span>
-                        </div>
-
-                        <div className="experience-content">
-                            <span className="section-eyebrow">
-                                {experiences[activeIndex].category}
+                                {activeExperience.number}
                             </span>
 
-                            <h3>{experiences[activeIndex].title}</h3>
+                            <span className="experience-image-label">
+                                THE LUXEHUB EXPERIENCE
+                            </span>
+                        </motion.div>
 
-                            <p>{experiences[activeIndex].description}</p>
+                        <motion.div
+                            className="experience-content"
+                            variants={staggerContainer}
+                            initial="hidden"
+                            animate="visible"
+                        >
+                            <motion.span
+                                className="section-eyebrow"
+                                variants={fadeUp}
+                            >
+                                {activeExperience.category}
+                            </motion.span>
 
-                            <Link to="/rooms" className="text-link">
-                                Discover more <FiArrowRight />
-                            </Link>
-                        </div>
+                            <motion.h3 variants={fadeUp}>
+                                {activeExperience.title}
+                            </motion.h3>
+
+                            <motion.p variants={fadeUp}>
+                                {activeExperience.description}
+                            </motion.p>
+
+                            <motion.div variants={fadeUp}>
+                                <Link to="/rooms" className="text-link">
+                                    Discover more <FiArrowRight />
+                                </Link>
+                            </motion.div>
+                        </motion.div>
                     </motion.article>
                 </AnimatePresence>
             </div>
@@ -340,8 +479,14 @@ function ExperienceCarousel() {
                     {experiences.map((item, index) => (
                         <button
                             key={item.id}
-                            className={`carousel-dot ${activeIndex === index ? "active" : ""}`}
-                            onClick={() => setActiveIndex(index)}
+                            type="button"
+                            className={`carousel-dot ${
+                                activeIndex === index ? "active" : ""
+                            }`}
+                            onClick={() => {
+                                setActiveIndex(index);
+                                resetTilt();
+                            }}
                             aria-label={`Show ${item.title}`}
                             aria-current={
                                 activeIndex === index ? "true" : undefined
@@ -351,21 +496,39 @@ function ExperienceCarousel() {
                 </div>
 
                 <div className="carousel-arrows">
-                    <button onClick={previous} aria-label="Previous experience">
+                    <motion.button
+                        type="button"
+                        onClick={previous}
+                        aria-label="Previous experience"
+                        whileHover={{ scale: 1.08, x: -3 }}
+                        whileTap={{ scale: 0.92 }}
+                    >
                         <FiChevronLeft />
-                    </button>
+                    </motion.button>
 
-                    <button onClick={next} aria-label="Next experience">
+                    <motion.button
+                        type="button"
+                        onClick={next}
+                        aria-label="Next experience"
+                        whileHover={{ scale: 1.08, x: 3 }}
+                        whileTap={{ scale: 0.92 }}
+                    >
                         <FiChevronRight />
-                    </button>
+                    </motion.button>
                 </div>
             </div>
         </div>
     );
 }
 
+/* =========================================
+   TESTIMONIALS
+========================================= */
+
 function Testimonials() {
     const [active, setActive] = useState(0);
+    const reduceMotion = useReducedMotion();
+
     const testimonial = testimonials[active];
 
     return (
@@ -376,8 +539,23 @@ function Testimonials() {
                 className="testimonial-stars"
                 aria-label="Five decorative stars"
             >
-                {[1, 2, 3, 4, 5].map((star) => (
-                    <FiStar key={star} />
+                {[1, 2, 3, 4, 5].map((star, index) => (
+                    <motion.span
+                        key={star}
+                        initial={
+                            reduceMotion
+                                ? false
+                                : { opacity: 0, scale: 0.5, rotate: -25 }
+                        }
+                        whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                        viewport={{ once: true }}
+                        transition={{
+                            delay: index * 0.08,
+                            duration: 0.4,
+                        }}
+                    >
+                        <FiStar />
+                    </motion.span>
                 ))}
             </div>
 
@@ -385,10 +563,18 @@ function Testimonials() {
                 <motion.div
                     key={active}
                     className="testimonial-content"
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -15 }}
-                    transition={{ duration: 0.35 }}
+                    initial={
+                        reduceMotion
+                            ? false
+                            : { opacity: 0, y: 22, rotateX: -8 }
+                    }
+                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                    exit={
+                        reduceMotion
+                            ? undefined
+                            : { opacity: 0, y: -18, rotateX: 6 }
+                    }
+                    transition={{ duration: 0.45, ease: easeOut }}
                 >
                     <blockquote>“{testimonial.quote}”</blockquote>
                     <h4>{testimonial.author}</h4>
@@ -400,15 +586,21 @@ function Testimonials() {
                 {testimonials.map((item, index) => (
                     <button
                         key={item.location}
+                        type="button"
                         onClick={() => setActive(index)}
                         className={active === index ? "active" : ""}
                         aria-label={`Show testimonial ${index + 1}`}
+                        aria-current={active === index ? "true" : undefined}
                     />
                 ))}
             </div>
         </section>
     );
 }
+
+/* =========================================
+   HOME PAGE
+========================================= */
 
 export default function Home() {
     useScrollReveal();
@@ -419,16 +611,32 @@ export default function Home() {
     const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
     const handleHeroPointer = (event) => {
-        if (reduceMotion || window.matchMedia("(pointer: coarse)").matches)
+        if (
+            reduceMotion ||
+            window.matchMedia("(pointer: coarse)").matches ||
+            !heroRef.current
+        ) {
             return;
+        }
 
         const rect = heroRef.current.getBoundingClientRect();
 
-        setPointer({
-            x: (event.clientX - rect.left) / rect.width - 0.5,
-            y: (event.clientY - rect.top) / rect.height - 0.5,
-        });
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+        setPointer({ x, y });
     };
+
+    const resetHeroPointer = () => setPointer({ x: 0, y: 0 });
+
+    const heroMotionStyle = reduceMotion
+        ? {}
+        : {
+              "--hero-x": `${pointer.x * 15}px`,
+              "--hero-y": `${pointer.y * 15}px`,
+              "--hero-rotate-x": `${pointer.y * -2.5}deg`,
+              "--hero-rotate-y": `${pointer.x * 3}deg`,
+          };
 
     return (
         <main className="home-page">
@@ -437,70 +645,81 @@ export default function Home() {
                 className="home-hero"
                 ref={heroRef}
                 onPointerMove={handleHeroPointer}
-                onPointerLeave={() => setPointer({ x: 0, y: 0 })}
-                style={{
-                    "--hero-x": `${pointer.x * 12}px`,
-                    "--hero-y": `${pointer.y * 12}px`,
-                }}
+                onPointerLeave={resetHeroPointer}
+                style={heroMotionStyle}
             >
                 <div className="hero-background">
-                    <img src={heroBg} alt="" fetchPriority="high" />
+                    <motion.img
+                        src={heroBg}
+                        alt=""
+                        fetchPriority="high"
+                        initial={
+                            reduceMotion ? false : { scale: 1.18, opacity: 0.5 }
+                        }
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                            duration: 2.2,
+                            ease: [0.2, 0.65, 0.3, 1],
+                        }}
+                    />
                 </div>
 
                 <div className="hero-shade" />
+                <div className="hero-light-leak" />
 
                 <div className="hero-inner">
                     <motion.div
                         className="hero-copy"
-                        initial={reduceMotion ? false : { opacity: 0, y: 45 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, ease: "easeOut" }}
+                        variants={staggerContainer}
+                        initial="hidden"
+                        animate="visible"
                     >
-                        <span className="hero-eyebrow">
+                        <motion.span className="hero-eyebrow" variants={fadeUp}>
                             <span /> THE ART OF HOSPITALITY
-                        </span>
+                        </motion.span>
 
-                        <h1>
+                        <motion.h1 variants={fadeUp}>
                             Discover the
                             <br />
                             art of <em>living</em>
                             <br />
                             beautifully.
-                        </h1>
+                        </motion.h1>
 
-                        <p>
+                        <motion.p variants={fadeUp}>
                             Where timeless elegance meets exceptional comfort.
                             Discover remarkable spaces, thoughtful service and
                             moments worth remembering.
-                        </p>
+                        </motion.p>
 
-                        <div className="hero-actions">
-                            <Link to="/rooms" className="hero-primary-btn">
-                                Discover our rooms <FiArrowRight />
-                            </Link>
+                        <motion.div className="hero-actions" variants={fadeUp}>
+                            <motion.div
+                                whileHover={{ y: -5, scale: 1.025 }}
+                                whileTap={{ scale: 0.97 }}
+                            >
+                                <Link to="/rooms" className="hero-primary-btn">
+                                    Discover our rooms <FiArrowRight />
+                                </Link>
+                            </motion.div>
 
-                            <a
+                            <motion.a
                                 href="#experiences"
                                 className="hero-secondary-btn"
+                                whileHover={{ y: -3 }}
                             >
                                 Explore experiences
-                            </a>
-                        </div>
+                            </motion.a>
+                        </motion.div>
 
-                        <div className="hero-location">
+                        <motion.div className="hero-location" variants={fadeUp}>
                             <FiMapPin />
                             <span>AN EXPERIENCE BEYOND EXPECTATIONS</span>
-                        </div>
+                        </motion.div>
                     </motion.div>
 
-                    <motion.div
-                        className="hero-booking"
-                        initial={reduceMotion ? false : { opacity: 0, x: 45 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 1, delay: 0.25 }}
-                    >
+                    <div className="hero-booking">
                         <BookingForm />
-                    </motion.div>
+                    </div>
                 </div>
 
                 <div className="hero-bottom">
@@ -508,12 +727,14 @@ export default function Home() {
                     <a href="#experiences">SCROLL TO EXPLORE ↓</a>
                 </div>
 
-                <div
-                    className="hero-orbit"
-                    style={{
-                        transform: `translate3d(var(--hero-x), var(--hero-y), 0) rotateX(${pointer.y * -8}deg) rotateY(${pointer.x * 8}deg)`,
-                    }}
-                />
+                <div className="hero-orbit" aria-hidden="true" />
+                <div className="hero-particles" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                </div>
             </section>
 
             {/* INTRODUCTION */}
@@ -537,7 +758,7 @@ export default function Home() {
                 </Link>
             </section>
 
-            {/* EXPERIENCES CAROUSEL */}
+            {/* EXPERIENCES */}
             <section className="experiences-section" id="experiences">
                 <div className="section-heading reveal">
                     <div>
@@ -560,53 +781,74 @@ export default function Home() {
 
             {/* HIGHLIGHTS */}
             <section className="highlights-section">
-                <div className="highlights-image reveal">
+                <motion.div
+                    className="highlights-image reveal"
+                    whileHover={
+                        reduceMotion
+                            ? undefined
+                            : {
+                                  rotateY: -3,
+                                  rotateX: 2,
+                                  y: -7,
+                              }
+                    }
+                    transition={{ duration: 0.5, ease: easeOut }}
+                >
                     <img
                         src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85"
                         alt="Elegant luxury hotel interior"
                         loading="lazy"
                     />
+
                     <div className="highlights-image-caption">
                         THE ART OF REFINED LIVING
                     </div>
-                </div>
+                </motion.div>
 
-                <div className="highlights-copy reveal">
-                    <span className="section-eyebrow">
+                <motion.div
+                    className="highlights-copy reveal"
+                    variants={staggerContainer}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: 0.2 }}
+                >
+                    <motion.span className="section-eyebrow" variants={fadeUp}>
                         THE LUXEHUB DIFFERENCE
-                    </span>
+                    </motion.span>
 
-                    <h2>
+                    <motion.h2 variants={fadeUp}>
                         Every detail
                         <br />
                         has a <em>purpose.</em>
-                    </h2>
+                    </motion.h2>
 
-                    <p>
+                    <motion.p variants={fadeUp}>
                         Comfort is more than a beautiful room. It's the feeling
                         of being welcomed, the ease of every moment and the
                         freedom to enjoy your time exactly as you wish.
-                    </p>
+                    </motion.p>
 
-                    <div className="highlight-point">
-                        <FiCheck />
-                        <span>Thoughtfully designed spaces</span>
-                    </div>
+                    {[
+                        "Thoughtfully designed spaces",
+                        "Comfort-focused experiences",
+                        "Simple and convenient reservations",
+                    ].map((point) => (
+                        <motion.div
+                            className="highlight-point"
+                            key={point}
+                            variants={fadeUp}
+                        >
+                            <FiCheck />
+                            <span>{point}</span>
+                        </motion.div>
+                    ))}
 
-                    <div className="highlight-point">
-                        <FiCheck />
-                        <span>Comfort-focused experiences</span>
-                    </div>
-
-                    <div className="highlight-point">
-                        <FiCheck />
-                        <span>Simple and convenient reservations</span>
-                    </div>
-
-                    <Link to="/rooms" className="text-link">
-                        Find your perfect stay <FiArrowRight />
-                    </Link>
-                </div>
+                    <motion.div variants={fadeUp}>
+                        <Link to="/rooms" className="text-link">
+                            Find your perfect stay <FiArrowRight />
+                        </Link>
+                    </motion.div>
+                </motion.div>
             </section>
 
             {/* TESTIMONIALS */}
@@ -616,7 +858,17 @@ export default function Home() {
             <section className="final-cta reveal">
                 <div className="final-cta-overlay" />
 
-                <div className="final-cta-content">
+                <motion.div
+                    className="final-cta-content"
+                    initial={
+                        reduceMotion
+                            ? false
+                            : { opacity: 0, y: 35, rotateX: -5 }
+                    }
+                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.9, ease: easeOut }}
+                >
                     <span className="section-eyebrow">
                         YOUR NEXT CHAPTER BEGINS HERE
                     </span>
@@ -629,10 +881,15 @@ export default function Home() {
 
                     <p>Your next memorable stay is just a reservation away.</p>
 
-                    <Link to="/rooms" className="hero-primary-btn">
-                        Reserve your stay <FiArrowRight />
-                    </Link>
-                </div>
+                    <motion.div
+                        whileHover={{ y: -5, scale: 1.025 }}
+                        whileTap={{ scale: 0.97 }}
+                    >
+                        <Link to="/rooms" className="hero-primary-btn">
+                            Reserve your stay <FiArrowRight />
+                        </Link>
+                    </motion.div>
+                </motion.div>
             </section>
         </main>
     );
