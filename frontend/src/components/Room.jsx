@@ -7,6 +7,7 @@ import {
     FiUsers,
     FiCalendar,
     FiArrowRight,
+    FiChevronDown,
     FiCheckCircle,
     FiXCircle,
     FiStar,
@@ -390,81 +391,87 @@ export default function Room({
                 </div>
 
                 {/* BOOKING FORM */}
-                <form
-                    className="room-booking-form"
-                    onSubmit={checkAvailability}
-                >
-                    <div className="room-booking-title">
+                <details className="room-booking-disclosure">
+                    <summary className="room-booking-title">
                         <FiCalendar />
                         <span>Check your dates</span>
-                    </div>
+                        <FiChevronDown
+                            className="room-booking-chevron"
+                            aria-hidden="true"
+                        />
+                    </summary>
 
-                    <div className="room-booking-fields">
-                        <label>
-                            Check in
-                            <input
-                                type="date"
-                                name="check_in"
-                                value={dates.check_in}
-                                min={today}
-                                onChange={updateDate}
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            Check out
-                            <input
-                                type="date"
-                                name="check_out"
-                                value={dates.check_out}
-                                min={dayAfter(dates.check_in)}
-                                onChange={updateDate}
-                                required
-                            />
-                        </label>
-
-                        <label className="room-guests-field">
-                            Guests
-                            <select
-                                value={guests}
-                                onChange={(event) => {
-                                    setGuests(Number(event.target.value));
-                                    setAvailable(null);
-                                    setMessage("");
-                                }}
-                            >
-                                {Array.from(
-                                    { length: room.capacity },
-                                    (_, index) => index + 1,
-                                ).map((number) => (
-                                    <option key={number} value={number}>
-                                        {number}{" "}
-                                        {number === 1 ? "Guest" : "Guests"}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-
-                    <button
-                        className="room-check-button"
-                        type="submit"
-                        disabled={loading || reservationSuccess}
+                    <form
+                        className="room-booking-form"
+                        onSubmit={checkAvailability}
                     >
-                        {loading ? (
-                            <>
-                                <span className="room-spinner" />
-                                Checking...
-                            </>
-                        ) : (
-                            <>
-                                Check availability
-                                <FiArrowRight />
-                            </>
-                        )}
-                    </button>
-                </form>
+                        <div className="room-booking-fields">
+                            <label>
+                                Check in
+                                <input
+                                    type="date"
+                                    name="check_in"
+                                    value={dates.check_in}
+                                    min={today}
+                                    onChange={updateDate}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Check out
+                                <input
+                                    type="date"
+                                    name="check_out"
+                                    value={dates.check_out}
+                                    min={dayAfter(dates.check_in)}
+                                    onChange={updateDate}
+                                    required
+                                />
+                            </label>
+
+                            <label className="room-guests-field">
+                                Guests
+                                <select
+                                    value={guests}
+                                    onChange={(event) => {
+                                        setGuests(Number(event.target.value));
+                                        setAvailable(null);
+                                        setMessage("");
+                                    }}
+                                >
+                                    {Array.from(
+                                        { length: room.capacity },
+                                        (_, index) => index + 1,
+                                    ).map((number) => (
+                                        <option key={number} value={number}>
+                                            {number}{" "}
+                                            {number === 1 ? "Guest" : "Guests"}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+
+                        <button
+                            className="room-check-button"
+                            type="submit"
+                            disabled={loading || reservationSuccess}
+                        >
+                            {loading ? (
+                                <>
+                                    <span className="room-spinner" />
+                                    Checking...
+                                </>
+                            ) : (
+                                <>
+                                    Check availability
+                                    <FiArrowRight />
+                                </>
+                            )}
+                        </button>
+                    </form>
+                </details>
 
                 {/* STATUS */}
                 {message && (

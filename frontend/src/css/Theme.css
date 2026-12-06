@@ -17,13 +17,13 @@ body,
 
 [data-theme="dark"] {
     color-scheme: dark;
-    --theme-page: #141815;
-    --theme-surface: #1d231f;
-    --theme-raised: #252c27;
+    --theme-page: #101411;
+    --theme-surface: #191f1b;
+    --theme-raised: #222a24;
     --theme-text: #f0eee8;
-    --theme-muted: #bbb9af;
-    --theme-border: #39413b;
-    --theme-accent: #d3b77f;
+    --theme-muted: #c4c6bf;
+    --theme-border: #343d37;
+    --theme-accent: #48402f;
 }
 
 [data-theme="dark"] body,
@@ -33,13 +33,14 @@ body,
 }
 
 [data-theme="dark"] .home-page {
-    --home-dark: #f0eee8;
-    --home-dark-soft: #d5d1c7;
+    --home-dark: var(--theme-raised);
+    --home-dark-soft: var(--theme-surface);
     --home-cream: var(--theme-page);
     --home-white: var(--theme-surface);
     --home-muted: var(--theme-muted);
     --home-border: var(--theme-border);
     --home-gold: var(--theme-accent);
+    --home-gold-light: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -72,12 +73,13 @@ body,
 }
 
 [data-theme="dark"] .rooms-page {
-    --rooms-dark: var(--theme-text);
+    --rooms-dark: var(--theme-raised);
     --rooms-cream: var(--theme-page);
     --rooms-white: var(--theme-surface);
     --rooms-muted: var(--theme-muted);
     --rooms-border: var(--theme-border);
     --rooms-gold: var(--theme-accent);
+    --rooms-gold-light: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -134,12 +136,13 @@ body,
 }
 
 [data-theme="dark"] .room-detail-page {
-    --detail-dark: var(--theme-text);
+    --detail-dark: var(--theme-raised);
     --detail-cream: var(--theme-page);
     --detail-white: var(--theme-surface);
     --detail-muted: var(--theme-muted);
     --detail-border: var(--theme-border);
     --detail-gold: var(--theme-accent);
+    --detail-gold-light: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -171,7 +174,7 @@ body,
 }
 
 [data-theme="dark"] .reservations-page {
-    --reservation-dark: var(--theme-text);
+    --reservation-dark: var(--theme-raised);
     --reservation-cream: var(--theme-page);
     --reservation-white: var(--theme-surface);
     --reservation-muted: var(--theme-muted);
@@ -213,10 +216,11 @@ body,
 [data-theme="dark"] .account-page {
     --account-bg: var(--theme-page);
     --account-white: var(--theme-surface);
-    --account-text: var(--theme-text);
+    --account-text: var(--theme-raised);
     --account-muted: var(--theme-muted);
     --account-border: var(--theme-border);
     --account-accent: var(--theme-accent);
+    --account-accent-dark: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -249,7 +253,7 @@ body,
 [data-theme="dark"] .about-page {
     --about-bg: var(--theme-page);
     --about-surface: var(--theme-surface);
-    --about-text: var(--theme-text);
+    --about-text: var(--theme-raised);
     --about-muted: var(--theme-muted);
     --about-gold: var(--theme-accent);
     --about-line: var(--theme-border);
@@ -275,10 +279,11 @@ body,
 
 [data-theme="dark"] .contact-page {
     --contact-white: var(--theme-surface);
-    --contact-dark: var(--theme-text);
+    --contact-dark: var(--theme-raised);
     --contact-muted: var(--theme-muted);
     --contact-border: var(--theme-border);
     --contact-gold: var(--theme-accent);
+    --contact-gold-light: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -352,8 +357,8 @@ body,
 }
 
 [data-theme="dark"] .contact-submit:hover:not(:disabled) {
-    border-color: #e1ca9b;
-    background: #e1ca9b;
+    border-color: var(--theme-border);
+    background: var(--theme-raised);
 }
 
 [data-theme="dark"] .contact-status.success {
@@ -391,7 +396,7 @@ body,
 }
 
 [data-theme="dark"] .verify-email-page {
-    --verify-dark: var(--theme-text);
+    --verify-dark: var(--theme-raised);
     --verify-cream: var(--theme-page);
     --verify-white: var(--theme-surface);
     --verify-muted: var(--theme-muted);
@@ -415,12 +420,13 @@ body,
 }
 
 [data-theme="dark"] .admin-page {
-    --admin-dark: var(--theme-text);
+    --admin-dark: var(--theme-raised);
     --admin-cream: var(--theme-page);
     --admin-white: var(--theme-surface);
     --admin-muted: var(--theme-muted);
     --admin-border: var(--theme-border);
     --admin-gold: var(--theme-accent);
+    --admin-gold-light: var(--theme-raised);
     background: var(--theme-page);
     color: var(--theme-text);
 }
@@ -474,8 +480,8 @@ body,
 
 [data-theme="dark"] .admin-heading-actions button:last-child,
 [data-theme="dark"] .admin-form-actions button[type="submit"] {
-    background: #a88754;
-    color: #15140f;
+    background: var(--theme-raised);
+    color: var(--theme-text);
 }
 
 [data-theme="dark"] .newsletter-message {
@@ -486,6 +492,147 @@ body,
 [data-theme="dark"] select,
 [data-theme="dark"] textarea {
     accent-color: var(--theme-accent);
+}
+
+[data-theme="dark"] .app :where(
+    .booking-card,
+    .booking-input,
+    .experience-content,
+    .intro-card,
+    .service-card,
+    .testimonial-section,
+    .experiences-section,
+    .rooms-filter-form,
+    .filter-input,
+    .results-count,
+    .rooms-state,
+    .room-skeleton,
+    .room-card,
+    .detail-gallery,
+    .detail-rating,
+    .amenity-grid > div,
+    .detail-booking-card,
+    .reservation-card,
+    .reservations-empty,
+    .reservations-state,
+    .reservations-cache-note,
+    .reservations-error,
+    .reservation-room-icon,
+    .account-shell,
+    .account-content,
+    .account-input-wrap,
+    .about-statistics,
+    .about-value-card,
+    .about-floating-card,
+    .contact-form-panel,
+    .contact-auth-panel,
+    .contact-input-wrap,
+    .contact-textarea-wrap,
+    .verify-email-card,
+    .admin-sidebar,
+    .admin-header,
+    .admin-stat-card,
+    .admin-chart-card,
+    .admin-table-card,
+    .admin-editor,
+    .admin-table-toolbar,
+    .admin-table th,
+    .admin-table td,
+    .admin-table td select,
+    .admin-table tbody tr,
+    .admin-skeleton-grid div,
+    .admin-table-loading,
+    .admin-empty-state,
+    .admin-loading-state
+) {
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+}
+
+[data-theme="dark"] .app :where(button, input, select, textarea) {
+    color-scheme: dark;
+    background-color: var(--theme-raised) !important;
+    border-color: var(--theme-border) !important;
+}
+
+[data-theme="dark"] .app * {
+    border-color: var(--theme-border) !important;
+}
+
+[data-theme="dark"] .app *,
+[data-theme="dark"] .app *::placeholder {
+    color: var(--theme-text) !important;
+}
+
+[data-theme="dark"] .booking-card {
+    background: linear-gradient(145deg, var(--theme-raised), var(--theme-surface)) !important;
+}
+
+[data-theme="dark"] .experiences-section {
+    background:
+        radial-gradient(ellipse at 10% 20%, rgba(255, 255, 255, .025), transparent 45%),
+        var(--theme-page) !important;
+}
+
+[data-theme="dark"] .booking-input:focus-within {
+    background: var(--theme-raised) !important;
+}
+
+[data-theme="dark"] .booking-card::before {
+    background: none;
+}
+
+[data-theme="dark"] .room-status,
+[data-theme="dark"] .detail-status,
+[data-theme="dark"] .reservation-status,
+[data-theme="dark"] .admin-status,
+[data-theme="dark"] .account-error,
+[data-theme="dark"] .account-verification-notice,
+[data-theme="dark"] .contact-status,
+[data-theme="dark"] .verify-email-feedback {
+    background: var(--theme-raised) !important;
+    border-color: var(--theme-border) !important;
+}
+
+[data-theme="dark"] .about-final-button:hover,
+[data-theme="dark"] .footer-socials a:hover,
+[data-theme="dark"] .contact-socials a:hover,
+[data-theme="dark"] .nav-dropdown-menu .nav-dropdown-link:hover,
+[data-theme="dark"] .nav-dropdown-menu .nav-dropdown-link.active {
+    background: var(--theme-raised) !important;
+}
+
+[data-theme="dark"] .nav-link::after {
+    background: var(--theme-raised);
+}
+
+[data-theme="dark"] .contact-footer {
+    border-top-color: var(--theme-border);
+}
+
+[data-theme="dark"] .site-footer::before {
+    background: linear-gradient(90deg, transparent, var(--theme-border), transparent);
+}
+
+[data-theme="dark"] .footer-top {
+    border-bottom-color: var(--theme-border);
+}
+
+[data-theme="dark"] .admin-skeleton-grid div {
+    background: linear-gradient(
+        90deg,
+        var(--theme-raised) 25%,
+        var(--theme-surface) 50%,
+        var(--theme-raised) 75%
+    ) !important;
+}
+
+[data-theme="dark"] :focus-visible {
+    outline-color: var(--theme-border);
+}
+
+[data-theme="dark"] .email-btn:hover:not(:disabled) {
+    background: var(--theme-raised) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
