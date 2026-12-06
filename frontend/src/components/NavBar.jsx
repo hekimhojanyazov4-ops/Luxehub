@@ -4,7 +4,7 @@ import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import {
-  FiUser, FiHome, FiBox, FiBook, FiCalendar
+  FiUser, FiHome, FiBox, FiBook, FiCalendar, FiSettings
 } from 'react-icons/fi';
 
 const NavBar = ({ theme, onThemeChange }) => {

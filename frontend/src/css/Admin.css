@@ -1,6 +1,10 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
 
+/* =========================================
+   LUXEHUB ADMIN — DESIGN SYSTEM
+========================================= */
+
 .admin-page {
     --admin-dark: #25241f;
     --admin-gold: #a88754;
@@ -11,6 +15,9 @@
     --admin-border: #eae6de;
     --admin-green: #66836a;
     --admin-red: #a45d55;
+
+    --admin-ease: cubic-bezier(.22, 1, .36, 1);
+    --admin-duration: 280ms;
 
     min-height: 100vh;
     display: grid;
@@ -37,13 +44,25 @@
 
 .admin-page button {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.admin-page button:focus-visible,
+.admin-page a:focus-visible,
+.admin-page input:focus-visible,
+.admin-page select:focus-visible,
+.admin-page textarea:focus-visible {
+    outline: 2px solid var(--admin-gold);
+    outline-offset: 3px;
 }
 
 .admin-page.sidebar-collapsed {
     grid-template-columns: 76px minmax(0, 1fr);
 }
 
-/* SIDEBAR */
+/* =========================================
+   SIDEBAR
+========================================= */
 
 .admin-sidebar {
     position: sticky;
@@ -55,6 +74,9 @@
     background: #fff;
     border-right: 1px solid var(--admin-border);
     z-index: 20;
+    transition:
+        transform .35s var(--admin-ease),
+        box-shadow .35s ease;
 }
 
 .admin-sidebar-brand {
@@ -75,6 +97,16 @@
     border: 1px solid var(--admin-gold);
     color: var(--admin-gold);
     font: 25px "Playfair Display", Georgia, serif;
+    transition:
+        background .3s ease,
+        color .3s ease,
+        transform .4s var(--admin-ease);
+}
+
+.admin-sidebar-brand:hover .admin-brand-mark {
+    background: var(--admin-gold);
+    color: white;
+    transform: rotate(-5deg);
 }
 
 .admin-sidebar-brand div:nth-child(2) {
@@ -102,6 +134,7 @@
 .admin-navigation button,
 .admin-sidebar-footer a {
     min-height: 46px;
+    position: relative;
     display: flex;
     align-items: center;
     gap: 13px;
@@ -112,7 +145,31 @@
     color: #858176;
     font: 500 12px "DM Sans", sans-serif;
     text-decoration: none;
-    transition: background .2s ease, color .2s ease, border-color .2s ease;
+    overflow: hidden;
+    transition:
+        background var(--admin-duration) ease,
+        color var(--admin-duration) ease,
+        border-color var(--admin-duration) ease,
+        padding-left var(--admin-duration) var(--admin-ease);
+}
+
+.admin-navigation button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(168, 135, 84, .08),
+        transparent
+    );
+    transform: translateX(-110%);
+    transition: transform .55s var(--admin-ease);
+    pointer-events: none;
+}
+
+.admin-navigation button:hover::after {
+    transform: translateX(110%);
 }
 
 .admin-navigation button:hover,
@@ -121,17 +178,27 @@
     color: var(--admin-dark);
 }
 
+.admin-navigation button:hover {
+    padding-left: 18px;
+}
+
 .admin-navigation button.active {
     border-left-color: var(--admin-gold);
     background: #f5f1e9;
     color: var(--admin-dark);
     font-weight: 700;
+    animation: admin-nav-active .3s var(--admin-ease);
 }
 
 .admin-navigation button svg,
 .admin-sidebar-footer a svg {
     flex: 0 0 auto;
     color: var(--admin-gold);
+    transition: transform .3s var(--admin-ease);
+}
+
+.admin-navigation button:hover svg {
+    transform: translateX(3px);
 }
 
 .admin-sidebar-footer {
@@ -151,12 +218,20 @@
     border: 1px solid var(--admin-border);
     background: white;
     color: var(--admin-muted);
-    transition: .2s ease;
+    transition:
+        transform .3s var(--admin-ease),
+        border-color .25s ease,
+        color .25s ease;
 }
 
 .admin-collapse:hover {
+    transform: scale(1.08);
     border-color: var(--admin-gold);
     color: var(--admin-gold);
+}
+
+.admin-collapse:active {
+    transform: scale(.94);
 }
 
 .sidebar-collapsed .admin-sidebar-brand {
@@ -180,10 +255,13 @@
     transform: rotate(180deg);
 }
 
-/* WORKSPACE & HEADER */
+/* =========================================
+   WORKSPACE & HEADER
+========================================= */
 
 .admin-workspace {
     min-width: 0;
+    animation: admin-workspace-enter .65s var(--admin-ease) both;
 }
 
 .admin-header {
@@ -195,6 +273,7 @@
     padding: 0 38px;
     border-bottom: 1px solid var(--admin-border);
     background: #fff;
+    animation: admin-header-enter .5s var(--admin-ease) both;
 }
 
 .admin-header > div {
@@ -225,12 +304,20 @@
     border: 1px solid var(--admin-border);
     background: white;
     color: var(--admin-muted);
-    transition: .2s ease;
+    transition:
+        transform .3s var(--admin-ease),
+        border-color .25s ease,
+        color .25s ease;
 }
 
 .admin-header-icon:hover {
+    transform: translateY(-2px);
     border-color: var(--admin-gold);
     color: var(--admin-gold);
+}
+
+.admin-header-icon:active {
+    transform: scale(.94);
 }
 
 .admin-header-icon span {
@@ -242,6 +329,7 @@
     border: 1px solid white;
     border-radius: 50%;
     background: #b45b55;
+    animation: admin-notification-pulse 2s ease-in-out infinite;
 }
 
 .admin-mobile-menu,
@@ -249,7 +337,9 @@
     display: none;
 }
 
-/* MAIN CONTENT */
+/* =========================================
+   MAIN CONTENT
+========================================= */
 
 .admin-content {
     width: min(1500px, 100%);
@@ -263,6 +353,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
+    animation: admin-heading-enter .6s var(--admin-ease) both;
 }
 
 .admin-page-heading > div:first-child > span,
@@ -277,6 +368,7 @@
     margin: 9px 0 0;
     font: 400 36px/1.2 "Playfair Display", Georgia, serif;
     letter-spacing: -.5px;
+    animation: admin-title-enter .7s var(--admin-ease) both;
 }
 
 .admin-heading-actions {
@@ -297,14 +389,28 @@
     background: white;
     color: var(--admin-dark);
     font: 600 11px "DM Sans", sans-serif;
-    transition: .2s ease;
+    transition:
+        transform .25s var(--admin-ease),
+        background .25s ease,
+        border-color .25s ease,
+        color .25s ease,
+        box-shadow .25s ease;
 }
 
 .admin-heading-actions button:hover,
 .admin-form-actions button:hover,
 .admin-inline-button:hover {
+    transform: translateY(-2px);
     border-color: var(--admin-gold);
     color: var(--admin-gold);
+    box-shadow: 0 5px 14px rgba(37, 36, 31, .07);
+}
+
+.admin-heading-actions button:active,
+.admin-form-actions button:active,
+.admin-inline-button:active {
+    transform: scale(.97);
+    box-shadow: none;
 }
 
 .admin-heading-actions button:last-child,
@@ -318,9 +424,22 @@
 .admin-form-actions button[type="submit"]:hover {
     border-color: var(--admin-gold);
     background: var(--admin-gold);
+    color: white;
 }
 
-/* NOTIFICATIONS */
+.admin-heading-actions button svg,
+.admin-form-actions button svg {
+    transition: transform .3s var(--admin-ease);
+}
+
+.admin-heading-actions button:hover svg,
+.admin-form-actions button:hover svg {
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   NOTIFICATIONS
+========================================= */
 
 .admin-toast,
 .admin-alert {
@@ -330,6 +449,7 @@
     background: #f0f6ed;
     color: #54734e;
     font-size: 12px;
+    animation: admin-toast-enter .4s var(--admin-ease) both;
 }
 
 .admin-toast {
@@ -344,6 +464,11 @@
     border: 0;
     background: transparent;
     color: inherit;
+    transition: transform .25s ease;
+}
+
+.admin-toast button:hover {
+    transform: rotate(90deg);
 }
 
 .admin-alert {
@@ -352,7 +477,9 @@
     color: #9c5148;
 }
 
-/* STATISTICS */
+/* =========================================
+   STATISTICS
+========================================= */
 
 .admin-stat-grid {
     display: grid;
@@ -362,18 +489,45 @@
 
 .admin-stat-card {
     min-height: 145px;
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    overflow: hidden;
     padding: 21px;
     border: 1px solid var(--admin-border);
     background: white;
-    transition: transform .25s ease, box-shadow .25s ease;
+    transition:
+        transform .25s var(--admin-ease),
+        box-shadow .25s ease;
+    animation: admin-card-enter .65s var(--admin-ease) both;
+}
+
+.admin-stat-card:nth-child(1) { animation-delay: 60ms; }
+.admin-stat-card:nth-child(2) { animation-delay: 120ms; }
+.admin-stat-card:nth-child(3) { animation-delay: 180ms; }
+.admin-stat-card:nth-child(4) { animation-delay: 240ms; }
+
+.admin-stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--admin-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s var(--admin-ease);
 }
 
 .admin-stat-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 30px rgba(37, 36, 31, .045);
+}
+
+.admin-stat-card:hover::after {
+    transform: scaleX(1);
 }
 
 .admin-stat-top {
@@ -392,10 +546,23 @@
 
 .admin-stat-top svg {
     color: var(--admin-gold);
+    transition: transform .4s var(--admin-ease);
+}
+
+.admin-stat-card:hover .admin-stat-top svg {
+    transform: scale(1.15) rotate(-6deg);
 }
 
 .admin-stat-card > strong {
     font: 400 31px "Playfair Display", Georgia, serif;
+    transition:
+        color .3s ease,
+        transform .3s var(--admin-ease);
+}
+
+.admin-stat-card:hover > strong {
+    color: var(--admin-gold);
+    transform: translateX(3px);
 }
 
 .admin-stat-card small {
@@ -411,7 +578,9 @@
     color: var(--admin-red);
 }
 
-/* CHARTS */
+/* =========================================
+   CHARTS
+========================================= */
 
 .admin-chart-grid {
     display: grid;
@@ -425,6 +594,11 @@
     padding: 23px;
     border: 0;
     background: white;
+    animation: admin-chart-enter .7s var(--admin-ease) both;
+}
+
+.admin-chart-card:nth-child(2) {
+    animation-delay: 100ms;
 }
 
 .admin-chart-card.wide {
@@ -446,7 +620,9 @@
     margin-top: 18px;
 }
 
-/* LOADING SKELETON */
+/* =========================================
+   LOADING SKELETON
+========================================= */
 
 .admin-skeleton-grid {
     display: grid;
@@ -456,16 +632,19 @@
 
 .admin-skeleton-grid div {
     height: 145px;
-    background: linear-gradient(90deg, #eeeae2 25%, #f8f6f1 50%, #eeeae2 75%);
+    background: linear-gradient(
+        90deg,
+        #eeeae2 25%,
+        #f8f6f1 50%,
+        #eeeae2 75%
+    );
     background-size: 200% 100%;
     animation: admin-shimmer 1.5s infinite;
 }
 
-@keyframes admin-shimmer {
-    to { background-position: -200% 0; }
-}
-
-/* ROOM EDITOR */
+/* =========================================
+   ROOM EDITOR
+========================================= */
 
 .admin-editor {
     margin-bottom: 18px;
@@ -473,6 +652,8 @@
     border: 1px solid var(--admin-border);
     background: white;
     box-shadow: 0 8px 25px rgba(37, 36, 31, .025);
+    transform-origin: top center;
+    animation: admin-editor-enter .4s var(--admin-ease) both;
 }
 
 .admin-editor-heading {
@@ -495,6 +676,16 @@
     border: 1px solid var(--admin-border);
     background: white;
     color: var(--admin-muted);
+    transition:
+        transform .3s var(--admin-ease),
+        color .2s ease,
+        border-color .2s ease;
+}
+
+.admin-editor-heading button:hover {
+    transform: rotate(90deg);
+    color: var(--admin-red);
+    border-color: var(--admin-red);
 }
 
 .admin-room-form {
@@ -511,6 +702,11 @@
     font-weight: 700;
     letter-spacing: .5px;
     text-transform: uppercase;
+    transition: color .25s ease;
+}
+
+.admin-room-form label:focus-within {
+    color: var(--admin-gold);
 }
 
 .admin-room-form input,
@@ -525,15 +721,20 @@
     color: var(--admin-dark);
     font: 12px "DM Sans", sans-serif;
     text-transform: none;
-    transition: border-color .2s ease, box-shadow .2s ease;
+    transition:
+        border-color .25s ease,
+        background .25s ease,
+        box-shadow .25s ease,
+        transform .25s var(--admin-ease);
 }
 
 .admin-room-form input:focus,
 .admin-room-form select:focus,
-.admin-room-form textarea:focus,
-.admin-table-toolbar label:focus-within {
+.admin-room-form textarea:focus {
     border-color: var(--admin-gold);
+    background: white;
     box-shadow: 0 0 0 3px rgba(168, 135, 84, .09);
+    transform: translateY(-1px);
 }
 
 .admin-description {
@@ -587,6 +788,7 @@
     position: relative;
     overflow: hidden;
     border: 1px solid var(--admin-border);
+    animation: admin-image-enter .4s var(--admin-ease) both;
 }
 
 .admin-image-preview img {
@@ -594,6 +796,11 @@
     height: 100%;
     display: block;
     object-fit: cover;
+    transition: transform .5s var(--admin-ease);
+}
+
+.admin-image-preview:hover img {
+    transform: scale(1.08);
 }
 
 .admin-image-preview button {
@@ -604,15 +811,33 @@
     right: 5px;
     display: grid;
     place-items: center;
+    border: 0;
     background: rgba(37, 36, 31, .85);
     color: white;
+    opacity: 0;
+    transform: translateY(-5px);
+    transition:
+        opacity .25s ease,
+        transform .25s var(--admin-ease),
+        background .25s ease;
 }
 
-/* TABLES */
+.admin-image-preview:hover button,
+.admin-image-preview button:focus-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+
+/* =========================================
+   TABLES
+========================================= */
 
 .admin-table-card {
     border: 1px solid var(--admin-border);
     background: white;
+    animation: admin-table-enter .5s var(--admin-ease) both;
 }
 
 .admin-table-toolbar {
@@ -634,7 +859,16 @@
     padding: 0 12px;
     border: 1px solid var(--admin-border);
     color: var(--admin-gold);
-    transition: .2s ease;
+    transition:
+        border-color .25s ease,
+        box-shadow .25s ease,
+        background .25s ease;
+}
+
+.admin-table-toolbar label:focus-within {
+    border-color: var(--admin-gold);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(168, 135, 84, .09);
 }
 
 .admin-table-toolbar input {
@@ -659,12 +893,23 @@
     background: var(--admin-border);
     color: var(--admin-dark);
     font-size: 10px;
-    transition: .2s ease;
+    transition:
+        transform .25s var(--admin-ease),
+        background .25s ease,
+        border-color .25s ease,
+        color .25s ease,
+        box-shadow .25s ease;
 }
 
 .admin-bulk-actions button:hover {
+    transform: translateY(-2px);
     border-color: var(--admin-gold);
     color: var(--admin-gold);
+    box-shadow: 0 5px 14px rgba(37, 36, 31, .07);
+}
+
+.admin-bulk-actions button:active {
+    transform: scale(.97);
 }
 
 .admin-bulk-actions button.danger,
@@ -715,10 +960,15 @@
 
 .admin-table tbody tr {
     transition: background .15s ease;
+    animation: admin-row-enter .35s var(--admin-ease) both;
 }
 
 .admin-table tbody tr:hover {
     background: #fcfaf6;
+}
+
+.admin-table tbody tr:hover td {
+    color: var(--admin-dark);
 }
 
 .admin-table td strong {
@@ -751,6 +1001,12 @@
     background: white;
     color: var(--admin-dark);
     font-size: 10px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.admin-table td select:focus {
+    border-color: var(--admin-gold);
+    box-shadow: 0 0 0 3px rgba(168, 135, 84, .09);
 }
 
 .admin-comment {
@@ -772,16 +1028,26 @@
     border: 1px solid var(--admin-border);
     background: white;
     color: var(--admin-muted);
-    transition: .2s ease;
+    transition:
+        transform .25s var(--admin-ease),
+        color .2s ease,
+        border-color .2s ease,
+        background .2s ease;
 }
 
 .admin-row-actions button:hover {
+    transform: translateY(-2px);
     border-color: var(--admin-gold);
     color: var(--admin-gold);
 }
 
+.admin-row-actions button:active {
+    transform: scale(.92);
+}
+
 .admin-row-actions button.danger:hover {
     border-color: var(--admin-red);
+    background: #fbf0ee;
     color: var(--admin-red);
 }
 
@@ -791,7 +1057,9 @@
     font-size: 10px;
 }
 
-/* STATUS */
+/* =========================================
+   STATUS BADGES
+========================================= */
 
 .admin-status {
     display: inline-flex;
@@ -804,6 +1072,11 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .3px;
+    transition: transform .25s var(--admin-ease);
+}
+
+.admin-table tr:hover .admin-status {
+    transform: translateY(-1px);
 }
 
 .admin-status-active,
@@ -828,7 +1101,9 @@
     color: #9d5b53;
 }
 
-/* ROOM IMAGES */
+/* =========================================
+   ROOM IMAGES
+========================================= */
 
 .admin-room-thumb {
     width: 76px;
@@ -845,7 +1120,9 @@
     object-fit: initial;
 }
 
-/* EMPTY & LOADING STATES */
+/* =========================================
+   EMPTY & LOADING STATES
+========================================= */
 
 .admin-table-loading,
 .admin-empty-state {
@@ -896,10 +1173,6 @@
     animation: admin-spin .8s linear infinite;
 }
 
-@keyframes admin-spin {
-    to { transform: rotate(360deg); }
-}
-
 .admin-mobile-backdrop {
     display: none;
 }
@@ -914,9 +1187,205 @@
     background: white;
     color: var(--admin-dark);
     text-decoration: none;
+    transition:
+        transform .25s var(--admin-ease),
+        border-color .25s ease,
+        color .25s ease;
 }
 
-/* TABLET */
+.admin-secondary-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--admin-gold);
+    color: var(--admin-gold);
+}
+
+/* =========================================
+   SECTION TRANSITIONS
+========================================= */
+
+.admin-section-transition {
+    animation: admin-section-enter .45s var(--admin-ease) both;
+}
+
+@keyframes admin-section-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   KEYFRAMES
+========================================= */
+
+@keyframes admin-workspace-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-header-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-heading-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-title-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+        letter-spacing: 2px;
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: -.5px;
+    }
+}
+
+@keyframes admin-nav-active {
+    from { background: #fff; }
+    to { background: #f5f1e9; }
+}
+
+@keyframes admin-notification-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(180, 91, 85, .25);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(180, 91, 85, 0);
+    }
+}
+
+@keyframes admin-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-chart-enter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-shimmer {
+    to { background-position: -200% 0; }
+}
+
+@keyframes admin-editor-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes admin-image-enter {
+    from {
+        opacity: 0;
+        transform: scale(.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes admin-table-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-row-enter {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-empty-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes admin-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes admin-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* =========================================
+   TABLET
+========================================= */
 
 @media (max-width: 1100px) {
     .admin-content {
@@ -937,7 +1406,9 @@
     }
 }
 
-/* MOBILE */
+/* =========================================
+   MOBILE
+========================================= */
 
 @media (max-width: 760px) {
     .admin-page,
@@ -950,11 +1421,12 @@
         position: fixed;
         left: 0;
         transform: translateX(-100%);
-        transition: transform .25s ease;
+        transition: transform .35s var(--admin-ease);
     }
 
     .admin-sidebar.mobile-open {
         transform: translateX(0);
+        box-shadow: 12px 0 40px rgba(37, 36, 31, .12);
     }
 
     .admin-mobile-backdrop {
@@ -964,6 +1436,7 @@
         border: 0;
         background: rgba(37, 36, 31, .35);
         z-index: 19;
+        animation: admin-backdrop-enter .3s ease both;
     }
 
     .admin-mobile-menu {
@@ -974,6 +1447,13 @@
     .admin-mobile-close {
         display: grid;
         margin-left: auto;
+    }
+
+    .admin-mobile-menu:hover,
+    .admin-mobile-close:hover {
+        transform: scale(1.06);
+        border-color: var(--admin-gold);
+        color: var(--admin-gold);
     }
 
     .admin-header {
@@ -1040,7 +1520,9 @@
     }
 }
 
-/* SMALL MOBILE */
+/* =========================================
+   SMALL MOBILE
+========================================= */
 
 @media (max-width: 480px) {
     .admin-stat-grid,
@@ -1078,7 +1560,9 @@
     }
 }
 
-/* ACCESSIBILITY */
+/* =========================================
+   ACCESSIBILITY
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
     .admin-page *,
@@ -1086,6 +1570,7 @@
     .admin-page *::after {
         scroll-behavior: auto !important;
         animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
 }

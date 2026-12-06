@@ -315,6 +315,7 @@
 .account-submit:hover:not(:disabled) {
     border-color: var(--account-accent-dark);
     background: var(--account-accent-dark);
+    color: white;
 }
 
 .account-submit:disabled {

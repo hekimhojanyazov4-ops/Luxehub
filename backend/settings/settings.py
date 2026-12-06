@@ -1,6 +1,8 @@
 from datetime import timedelta
 import os
 from pathlib import Path
+
+from django.conf.global_settings import DATABASES
 from dotenv import load_dotenv
 
 
@@ -85,6 +87,8 @@ DATABASES = {
 }
 
 
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
@@ -123,7 +127,7 @@ STATIC_URL = 'static/'
 STATIC_ROOT = os.path.join(BASE_DIR / 'static')
 
 MEDIA_URL = 'media/'
-MEDIA_ROOT = os.path.join(BASE_DIR/'media')
+MEDIA_ROOT = os.path.join(BASE_DIR / 'media')
 
 
 
@@ -206,7 +210,7 @@ EMAIL_BACKEND = os.getenv(
 )
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() in {"1", "true", "yes"}
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "Hekim")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_TIMEOUT = 10
@@ -222,44 +226,44 @@ SPECTACULAR_SETTINGS = {
 
     "TITLE": "LuxeHub Hotel Management API",
     "DESCRIPTION": """
-# LuxeHub — Hotel Management Platform
+    # LuxeHub — Hotel Management Platform
 
-Welcome to the official LuxeHub REST API documentation.
+    Welcome to the official LuxeHub REST API documentation.
 
-A comprehensive hotel reservation and management platform
-built with Django REST Framework.
+    A comprehensive hotel reservation and management platform
+    built with Django REST Framework.
 
-## Core Features
+    ## Core Features
 
-- JWT authentication and user management
-- Hotel room management
-- Room images and galleries
-- Room availability checking
-- Reservation management
-- Reservation cancellation
-- Reservation status management
-- Payment management
-- Customer reviews and ratings
-- Favourite rooms
-- Newsletter subscriptions
+    - JWT authentication and user management
+    - Hotel room management
+    - Room images and galleries
+    - Room availability checking
+    - Reservation management
+    - Reservation cancellation
+    - Reservation status management
+    - Payment management
+    - Customer reviews and ratings
+    - Favourite rooms
+    - Newsletter subscriptions
 
-## User Roles
+    ## User Roles
 
-- ADMIN: Full platform administration.
-- MANAGER: Hotel and reservation management.
-- CUSTOMER: Room browsing and personal reservations.
+    - ADMIN: Full platform administration.
+    - MANAGER: Hotel and reservation management.
+    - CUSTOMER: Room browsing and personal reservations.
 
-## Authentication
+    ## Authentication
 
-Most protected endpoints require JWT authentication.
+    Most protected endpoints require JWT authentication.
 
-1. Register or log in.
-2. Obtain your access token.
-3. Click Authorize in Swagger UI.
-4. Enter your JWT access token.
+    1. Register or log in.
+    2. Obtain your access token.
+    3. Click Authorize in Swagger UI.
+    4. Enter your JWT access token.
 
-Enjoy exploring the LuxeHub API!
-""",
+    Enjoy exploring the LuxeHub API!
+    """,
 
     "VERSION": "1.0.0",
 

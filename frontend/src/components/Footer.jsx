@@ -76,9 +76,7 @@ const Footer = () => {
         event.preventDefault();
 
         const form = event.currentTarget;
-        const email = String(
-            new FormData(form).get("email") || ""
-        ).trim();
+        const email = String(new FormData(form).get("email") || "").trim();
 
         if (!email) return;
 
@@ -89,15 +87,15 @@ const Footer = () => {
             await subscribeToNewsletter(email);
 
             setNewsletterMessage(
-                "Thank you! You're now subscribed to our newsletter."
+                "Thank you! You're now subscribed to our newsletter.",
             );
 
             form.reset();
         } catch (error) {
             setNewsletterMessage(
                 error.response?.data?.email?.[0] ||
-                error.response?.data?.detail ||
-                "Subscription failed. Please try again."
+                    error.response?.data?.detail ||
+                    "Subscription failed. Please try again.",
             );
         } finally {
             setSubscribing(false);
@@ -107,7 +105,6 @@ const Footer = () => {
     return (
         <footer className="site-footer">
             <div className="footer-top">
-
                 {/* Brand and contact */}
                 <div className="footer-brand">
                     <p className="footer-logo">
@@ -115,25 +112,22 @@ const Footer = () => {
                     </p>
 
                     <p className="footer-tagline">
-                        Timeless comfort, modern hospitality.
-                        Discover exceptional stays where elegance
-                        meets thoughtful service.
+                        Timeless comfort, modern hospitality. Discover
+                        exceptional stays where elegance meets thoughtful
+                        service.
                     </p>
 
                     <ul className="footer-contact">
                         <li>
                             <FiMapPin aria-hidden="true" />
                             <span>
-                                123 Garden Street, Ashgabat,
-                                Turkmenistan
+                                123 Garden Street, Ashgabat, Turkmenistan
                             </span>
                         </li>
 
                         <li>
                             <FiPhone aria-hidden="true" />
-                            <a href="tel:+99312345678">
-                                +993 12 345 678
-                            </a>
+                            <a href="tel:+99312345678">+993 12 345 678</a>
                         </li>
 
                         <li>
@@ -147,20 +141,11 @@ const Footer = () => {
 
                 {/* Navigation */}
                 <div className="footer-links">
-                    <FooterColumn
-                        title="Explore"
-                        links={EXPLORE_LINKS}
-                    />
+                    <FooterColumn title="Explore" links={EXPLORE_LINKS} />
 
-                    <FooterColumn
-                        title="Company"
-                        links={COMPANY_LINKS}
-                    />
+                    <FooterColumn title="Company" links={COMPANY_LINKS} />
 
-                    <FooterColumn
-                        title="Support"
-                        links={SUPPORT_LINKS}
-                    />
+                    <FooterColumn title="Support" links={SUPPORT_LINKS} />
                 </div>
 
                 {/* Newsletter */}
@@ -168,14 +153,11 @@ const Footer = () => {
                     <h3>Stay Inspired</h3>
 
                     <p>
-                        Subscribe to receive exclusive offers,
-                        hotel news, and special experiences.
+                        Subscribe to receive exclusive offers, hotel news, and
+                        special experiences.
                     </p>
 
-                    <form
-                        className="email-form"
-                        onSubmit={subscribe}
-                    >
+                    <form className="email-form" onSubmit={subscribe}>
                         <input
                             type="email"
                             required
@@ -191,9 +173,7 @@ const Footer = () => {
                             className="email-btn"
                             disabled={subscribing}
                         >
-                            {subscribing
-                                ? "Submitting..."
-                                : "Subscribe"}
+                            {subscribing ? "Submitting..." : "Subscribe"}
                         </button>
                     </form>
 

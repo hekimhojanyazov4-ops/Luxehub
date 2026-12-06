@@ -14,6 +14,7 @@ backend/.env
 backend/db.sqlite3
 backend/staticfiles/
 backend/media/
+backend/.idea/
 
 # Python bytecode (any depth)
 **/__pycache__/
