@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css/Navbar.css";
+import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
@@ -70,13 +70,19 @@ const NavBar = ({ theme, onThemeChange }) => {
             onKeyDown={handleEscape}
         >
             <div className="navbar-brand">
+                <div className="brand">L</div>
                 <NavLink
                     className="navbar-brand-link"
                     to="/"
                     onClick={closeMenu}
                 >
                     {/* <img className="navbar-brand-logo" src={logo} /> */}
-                    Luxe<span>Hub</span>
+                    <div className="logo">
+                        Luxe<span>Hub</span>
+                    </div>
+                    <span className="logo-text">
+                        Premium Collection
+                    </span>
                 </NavLink>
             </div>
 

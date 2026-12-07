@@ -20,6 +20,10 @@
     transition: var(--transition-default);
     font-weight: bolder;
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    flex-direction: row;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .navbar-brand-logo {
@@ -30,6 +34,15 @@
   flex-shrink: 0;
 }
 
+
+.brand {
+    color: #fff;
+    border: 1px solid #fff;
+    padding: 2px 10px;
+    font-family: 'Times New Roman';
+    font-weight: 200;
+}
+
 .navbar-brand-link {
     color: silver;
     transition: all 0.5s ease;
@@ -38,6 +51,10 @@
 .navbar-brand:hover .navbar-brand-link {
     color: white;
     text-shadow: 0 0 10px 5px red;
+}
+
+.logo-text {
+    font-size: 8px;
 }
 
 .navbar-brand span {
