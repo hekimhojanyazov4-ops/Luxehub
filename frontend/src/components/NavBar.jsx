@@ -80,9 +80,6 @@ const NavBar = ({ theme, onThemeChange }) => {
                     <div className="logo">
                         Luxe<span>Hub</span>
                     </div>
-                    <span className="logo-text">
-                        Premium Collection
-                    </span>
                 </NavLink>
             </div>
 
