@@ -21,12 +21,9 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("SECRET KEY .env-de ýok!")
 
-DEBUG = os.getenv("DEBUG", "False").lower() in {"1", "true", "yes"}
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
-    if host.strip()
-]
+DEBUG = True
+
+ALLOWED_HOSTS= []
 
 INSTALLED_APPS = [
     'django.contrib.admin',
