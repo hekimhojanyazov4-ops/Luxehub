@@ -6,7 +6,7 @@ from django.core import mail
 from django.core.mail import EmailMessage
 from django.utils import timezone
 from django.core import signing
-from django.test import SimpleTestCase, override_settings
+from django.test import Client, SimpleTestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -56,6 +56,22 @@ class SmtpEmailConfigurationTests(SimpleTestCase):
         )
 
         self.assertIsNone(_send_email(email))
+
+
+class CorsConfigurationTests(SimpleTestCase):
+    def test_vite_ipv4_origin_passes_cors_preflight(self):
+        response = Client().options(
+            "/api/auth/register/",
+            HTTP_ORIGIN="http://127.0.0.1:5173",
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"],
+            "http://127.0.0.1:5173",
+        )
 
 
 class TokenLoginTests(APITestCase):
