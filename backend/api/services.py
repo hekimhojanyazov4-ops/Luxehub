@@ -1,12 +1,24 @@
+import secrets
 import smtplib
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import check_password, make_password
 from django.core.mail import EmailMessage
 from django.core import signing
+from django.db import transaction
+from django.utils import timezone
 
+from .models import EmailVerificationCode
 
 EMAIL_VERIFICATION_SALT = "luxehub.email-verification"
+EMAIL_VERIFICATION_CODE_LIFETIME = timedelta(minutes=10)
+EMAIL_VERIFICATION_CODE_COOLDOWN = timedelta(seconds=60)
+EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS = 5
+EMAIL_VERIFICATION_CODE_SEND_LIMIT = 5
+EMAIL_VERIFICATION_CODE_SEND_WINDOW = timedelta(hours=24)
 
 
 class EmailDeliveryError(Exception):
@@ -70,6 +82,109 @@ def send_verification_email(user):
             to=[user.email],
         )
     )
+
+
+def issue_email_verification_code(user):
+    now = timezone.now()
+    user_model = get_user_model()
+
+    with transaction.atomic():
+        locked_user = user_model.objects.select_for_update().get(pk=user.pk)
+        challenge = EmailVerificationCode.objects.select_for_update().filter(
+            user=locked_user
+        ).first()
+
+        if (
+            challenge
+            and now < challenge.last_sent_at + EMAIL_VERIFICATION_CODE_COOLDOWN
+        ):
+            return False
+
+        if challenge and now < (
+            challenge.send_window_started_at + EMAIL_VERIFICATION_CODE_SEND_WINDOW
+        ):
+            if challenge.sent_count >= EMAIL_VERIFICATION_CODE_SEND_LIMIT:
+                return False
+            challenge.sent_count += 1
+        elif challenge:
+            challenge.send_window_started_at = now
+            challenge.sent_count = 1
+
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        if challenge:
+            challenge.code_hash = make_password(code)
+            challenge.expires_at = now + EMAIL_VERIFICATION_CODE_LIFETIME
+            challenge.last_sent_at = now
+            challenge.failed_attempts = 0
+            challenge.save(
+                update_fields=[
+                    "code_hash",
+                    "expires_at",
+                    "last_sent_at",
+                    "send_window_started_at",
+                    "sent_count",
+                    "failed_attempts",
+                    "updated_at",
+                ]
+            )
+        else:
+            EmailVerificationCode.objects.create(
+                user=locked_user,
+                code_hash=make_password(code),
+                expires_at=now + EMAIL_VERIFICATION_CODE_LIFETIME,
+                last_sent_at=now,
+            )
+
+        name = locked_user.first_name or locked_user.username
+        _send_email(
+            EmailMessage(
+                subject="Your LuxeHub verification code",
+                body=(
+                    f"Hello {name},\n\n"
+                    f"Your LuxeHub verification code is: {code}\n\n"
+                    "This code expires in 10 minutes and can only be used once. "
+                    "If you did not request it, you can ignore this email."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[locked_user.email],
+            )
+        )
+
+    return True
+
+
+def consume_email_verification_code(user, code):
+    user_model = get_user_model()
+    now = timezone.now()
+
+    with transaction.atomic():
+        locked_user = user_model.objects.select_for_update().get(pk=user.pk)
+        challenge = EmailVerificationCode.objects.select_for_update().filter(
+            user=locked_user
+        ).first()
+        if not challenge:
+            return False
+
+        if (
+            challenge.expires_at <= now
+            or challenge.failed_attempts >= EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS
+        ):
+            challenge.delete()
+            return False
+
+        if not check_password(code, challenge.code_hash):
+            challenge.failed_attempts += 1
+            if challenge.failed_attempts >= EMAIL_VERIFICATION_CODE_MAX_ATTEMPTS:
+                challenge.delete()
+            else:
+                challenge.save(update_fields=["failed_attempts", "updated_at"])
+            return False
+
+        locked_user.is_email_verified = True
+        locked_user.save(update_fields=["is_email_verified", "updated_at"])
+        challenge.delete()
+
+    return True
 
 
 def send_contact_email(user, message):

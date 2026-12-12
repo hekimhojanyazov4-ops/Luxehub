@@ -93,6 +93,20 @@ class User(Base, AbstractUser):
         return f"{self.username} ({self.get_role_display()})"
 
 
+class EmailVerificationCode(Base):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="email_verification_code",
+    )
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    last_sent_at = models.DateTimeField(default=timezone.now)
+    send_window_started_at = models.DateTimeField(default=timezone.now)
+    sent_count = models.PositiveSmallIntegerField(default=1)
+    failed_attempts = models.PositiveSmallIntegerField(default=0)
+
+
 class Room(Base):
     class RoomType(models.TextChoices):
         SINGLE = "SINGLE", "Single"

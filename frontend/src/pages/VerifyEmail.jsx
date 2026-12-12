@@ -111,7 +111,7 @@ export default function VerifyEmail() {
                 {!verified && currentResult.status !== "checking" && (
                     <form className="verify-email-resend" onSubmit={handleResend}>
                         <label htmlFor="verification-resend-email">
-                            Request a fresh verification link
+                            Request a 6-digit verification code
                         </label>
                         <input
                             id="verification-resend-email"
@@ -123,7 +123,7 @@ export default function VerifyEmail() {
                             required
                         />
                         <button type="submit" disabled={resending}>
-                            {resending ? "Sending..." : "Resend verification email"}
+                            {resending ? "Sending..." : "Resend verification code"}
                         </button>
                         {resendMessage && (
                             <span

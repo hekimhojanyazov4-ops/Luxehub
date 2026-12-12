@@ -1,6 +1,8 @@
+import re
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.core import mail
 from django.core.mail import EmailMessage
 from django.utils import timezone
 from django.core import signing
@@ -10,6 +12,7 @@ from rest_framework.test import APITestCase
 
 from .models import (
     ContactMessage,
+    EmailVerificationCode,
     NewsLetterSubscriber,
     Payment,
     Reservation,
@@ -78,13 +81,8 @@ class TokenLoginTests(APITestCase):
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
 
-    @override_settings(
-        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
-        DEFAULT_FROM_EMAIL="no-reply@example.com",
-        FRONTEND_BASE_URL="http://localhost:5173",
-    )
-    @patch("api.views.send_verification_email")
-    def test_registration_creates_unverified_user_and_sends_verification(self, send_email):
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_registration_creates_unverified_user_without_sending_email(self):
         response = self.client.post(
             reverse("register"),
             {
@@ -99,12 +97,11 @@ class TokenLoginTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 201)
+        self.assertIn("6-digit verification code", response.data["detail"])
         user = User.objects.get(username="new-guest")
         self.assertFalse(user.is_email_verified)
-        send_email.assert_called_once_with(user)
 
-    @patch("api.views.send_verification_email")
-    def test_register_rejects_duplicate_username(self, send_email):
+    def test_register_rejects_duplicate_username(self):
         response = self.client.post(
             reverse("register"),
             {
@@ -119,9 +116,12 @@ class TokenLoginTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        send_email.assert_not_called()
 
-    def test_unverified_user_cannot_sign_in(self):
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="no-reply@example.com",
+    )
+    def test_unverified_user_receives_code_and_gets_tokens_after_verifying(self):
         User.objects.create_user(
             username="unverified",
             email="unverified@example.com",
@@ -137,8 +137,109 @@ class TokenLoginTests(APITestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 401)
-        self.assertIn("Verify your email", response.data["detail"])
+        self.assertEqual(response.status_code, 202)
+        self.assertTrue(response.data["verification_required"])
+        self.assertNotIn("access", response.data)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["unverified@example.com"])
+        code = re.search(r"code is: (\d{6})", mail.outbox[0].body).group(1)
+
+        response = self.client.post(
+            reverse("verify-email-code"),
+            {"email": "UNVERIFIED@example.com", "code": code},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
+        user = User.objects.get(username="unverified")
+        self.assertTrue(user.is_email_verified)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {response.data['access']}"
+        )
+        self.assertEqual(self.client.get(reverse("me")).status_code, 200)
+
+        response = self.client.post(
+            reverse("verify-email-code"),
+            {"email": "unverified@example.com", "code": code},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="no-reply@example.com",
+    )
+    def test_verification_code_is_rate_limited_and_attempt_limited(self):
+        User.objects.create_user(
+            username="otp-guest",
+            email="otp@example.com",
+            password="SecurePass123!",
+            first_name="OTP",
+            last_name="Guest",
+            phone="+99364123459",
+        )
+        payload = {"username": "otp@example.com", "password": "SecurePass123!"}
+
+        response = self.client.post(
+            reverse("token_obtain_pair"), payload, format="json"
+        )
+        self.assertEqual(response.status_code, 202)
+        code = re.search(r"code is: (\d{6})", mail.outbox[0].body).group(1)
+
+        response = self.client.post(
+            reverse("token_obtain_pair"), payload, format="json"
+        )
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(len(mail.outbox), 1)
+
+        wrong_code = "000000" if code != "000000" else "000001"
+        for _ in range(5):
+            response = self.client.post(
+                reverse("verify-email-code"),
+                {"email": "otp@example.com", "code": wrong_code},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+
+        self.assertFalse(
+            EmailVerificationCode.objects.filter(user__email="otp@example.com").exists()
+        )
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        DEFAULT_FROM_EMAIL="no-reply@example.com",
+    )
+    def test_expired_verification_code_is_rejected(self):
+        user = User.objects.create_user(
+            username="expired-otp",
+            email="expired@example.com",
+            password="SecurePass123!",
+            first_name="Expired",
+            last_name="Guest",
+            phone="+99364123460",
+        )
+        self.client.post(
+            reverse("token_obtain_pair"),
+            {"username": user.email, "password": "SecurePass123!"},
+            format="json",
+        )
+        code = re.search(r"code is: (\d{6})", mail.outbox[0].body).group(1)
+        challenge = EmailVerificationCode.objects.get(user=user)
+        challenge.expires_at = timezone.now() - timedelta(seconds=1)
+        challenge.save(update_fields=["expires_at", "updated_at"])
+
+        response = self.client.post(
+            reverse("verify-email-code"),
+            {"email": user.email, "code": code},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        user.refresh_from_db()
+        self.assertFalse(user.is_email_verified)
 
     def test_invalid_password_does_not_reveal_verification_state(self):
         User.objects.create_user(

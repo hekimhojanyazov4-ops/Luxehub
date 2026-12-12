@@ -15,6 +15,7 @@ from .views import (
     ReviewViewSet,
     RoomImageViewSet,
     RoomViewSet,
+    VerifyEmailCodeView,
     VerifyEmailView,
     ContactMessageView,
 )
@@ -34,6 +35,7 @@ urlpatterns = [
     path("admin/dashboard/", AdminDashboardView.as_view(), name="admin-dashboard"),
     path("auth/register/", RegisterView.as_view(), name="register"),
     path("auth/resend-verification/", ResendVerificationView.as_view(), name="resend-verification"),
+    path("auth/verify-email-code/", VerifyEmailCodeView.as_view(), name="verify-email-code"),
     path("auth/verify-email/", VerifyEmailView.as_view(), name="verify-email"),
     path("auth/me/", MeView.as_view(), name="me"),
     path("contact/messages/", ContactMessageView.as_view(), name="contact-message"),

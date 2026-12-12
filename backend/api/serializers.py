@@ -61,6 +61,11 @@ class ResendVerificationSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
+class EmailVerificationCodeSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.RegexField(regex=r"^\d{6}$", max_length=6)
+
+
 class ContactMessageSerializer(serializers.Serializer):
     message = serializers.CharField(max_length=2000, trim_whitespace=True)
 

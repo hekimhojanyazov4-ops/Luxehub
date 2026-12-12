@@ -15,13 +15,28 @@ export async function verifyEmail(token) {
     return data;
 }
 
+export async function verifyEmailCode(email, code) {
+    const { data } = await publicApi.post("/auth/verify-email-code/", {
+        email,
+        code,
+    });
+    localStorage.setItem("access", data.access);
+    localStorage.setItem("refresh", data.refresh);
+    return data;
+}
+
 export async function login({ username, email, password }) {
     const { data } = await publicApi.post("/token/", {
         username: username || email,
         password,
     });
-    localStorage.setItem("access", data.access);
-    localStorage.setItem("refresh", data.refresh);
+    if (data.verification_required) {
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+    } else if (data.access && data.refresh) {
+        localStorage.setItem("access", data.access);
+        localStorage.setItem("refresh", data.refresh);
+    }
     return data;
 }
 

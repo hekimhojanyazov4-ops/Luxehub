@@ -261,6 +261,12 @@
     font-size: 12px;
 }
 
+.account-code-input {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+}
+
 .account-input-wrap input::placeholder {
     color: #b6b6ae;
 }

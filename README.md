@@ -64,8 +64,11 @@ backend must allow the frontend's origin in `CORS_ALLOWED_ORIGINS`.
 - Browse, filter, and paginate active rooms from `GET /api/rooms/`.
 - Check room dates with `POST /api/rooms/{id}/check_availability/`.
 - Register at `/api/auth/register/`; sign in at `/api/token/` with username or
-  email and password. New accounts must verify their email first using the
-  expiring link sent at registration; request another link at
+  email and password. The first valid sign-in for a new account sends a
+  six-digit code to that address. Verify it at `/api/auth/verify-email-code/`
+  to receive JWT tokens and use protected features such as reservations.
+  Codes expire after 10 minutes, are single-use, and have resend/attempt limits.
+  Later sign-ins require the password only. Request another code at
   `/api/auth/resend-verification/`.
 - Signed-in users can send contact messages to `CONTACT_RECEIVER_EMAIL` via
   `/api/contact/messages/`.

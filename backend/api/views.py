@@ -24,6 +24,7 @@ from .serializers import (
     PaymentSerializer,
     RegisterSerializer,
     ResendVerificationSerializer,
+    EmailVerificationCodeSerializer,
     ReservationSerializer,
     ReservationStatusUpdateSerializer,
     ReviewSerializer,
@@ -35,9 +36,11 @@ from .serializers import (
 from .services import (
     EMAIL_VERIFICATION_SALT,
     EmailDeliveryError,
+    consume_email_verification_code,
+    issue_email_verification_code,
     send_contact_email,
-    send_verification_email,
 )
+from .views_auth import MyTokenObtainPairSerializer
 
 User = get_user_model()
 
@@ -98,23 +101,15 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save()
-
-        try:
-            send_verification_email(user)
-        except EmailDeliveryError as error:
-            return Response(
-                {
-                    "detail": (
-                        "Your account was created, but the verification email "
-                        f"could not be sent. {error}"
-                    )
-                },
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
+        serializer.save()
 
         return Response(
-            {"detail": "Account created. Check your email to verify your account."},
+            {
+                "detail": (
+                    "Account created. Sign in with your email and password "
+                    "to receive a 6-digit verification code."
+                )
+            },
             status=status.HTTP_201_CREATED,
         )
 
@@ -131,7 +126,7 @@ class ResendVerificationView(APIView):
 
         if user and not user.is_email_verified:
             try:
-                send_verification_email(user)
+                issue_email_verification_code(user)
             except EmailDeliveryError as error:
                 return Response(
                     {"detail": str(error)},
@@ -142,8 +137,40 @@ class ResendVerificationView(APIView):
             {
                 "detail": (
                     "If an unverified account uses that address, "
-                    "a verification email has been sent."
+                    "a verification code has been sent or can be requested again shortly."
                 )
+            }
+        )
+
+
+class VerifyEmailCodeView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = EmailVerificationCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = User.objects.filter(
+            email__iexact=serializer.validated_data["email"]
+        ).first()
+
+        if (
+            not user
+            or user.is_email_verified
+            or not consume_email_verification_code(
+                user, serializer.validated_data["code"]
+            )
+        ):
+            return Response(
+                {"detail": "The verification code is invalid or has expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        refresh = MyTokenObtainPairSerializer.get_token(user)
+        return Response(
+            {
+                "detail": "Email verified. You can now make reservations.",
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
             }
         )
 

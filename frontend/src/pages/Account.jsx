@@ -14,7 +14,13 @@ import {
     CheckCircle2,
 } from "lucide-react";
 
-import { login, me, register, resendVerification } from "../api/auth";
+import {
+    login,
+    me,
+    register,
+    resendVerification,
+    verifyEmailCode,
+} from "../api/auth";
 import "../css/Account.css";
 
 function getErrorMessage(error) {
@@ -46,6 +52,7 @@ export default function Account() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [verificationEmail, setVerificationEmail] = useState("");
+    const [verificationCode, setVerificationCode] = useState("");
     const [verificationNotice, setVerificationNotice] = useState("");
 
     const [form, setForm] = useState({
@@ -66,6 +73,16 @@ export default function Account() {
         }));
     };
 
+    const continueAfterSignIn = async () => {
+        const user = await me();
+        const isStaff = ["ADMIN", "MANAGER"].includes(user.role);
+
+        navigate(
+            isStaff ? "/admin" : searchParams.get("next") || "/rooms",
+            { replace: true },
+        );
+    };
+
     const submit = async (event) => {
         event.preventDefault();
 
@@ -77,34 +94,45 @@ export default function Account() {
         try {
             if (isRegistering) {
                 await register(form);
-                setVerificationEmail(form.email);
+                setIsRegistering(false);
                 setVerificationNotice(
-                    "A verification link has been sent. Verify your email before signing in.",
+                    "Account created. Sign in with your email and password to receive a 6-digit verification code.",
                 );
                 return;
             }
 
-            await login({
+            const result = await login({
                 username: form.username || form.email,
                 password: form.password,
             });
 
-            const user = await me();
-            const isStaff = ["ADMIN", "MANAGER"].includes(user.role);
-
-            navigate(
-                isStaff ? "/admin" : searchParams.get("next") || "/rooms",
-                {
-                    replace: true,
-                },
-            );
-        } catch (requestError) {
-            if (isRegistering && requestError.response?.status === 503) {
+            if (result.verification_required) {
                 setVerificationEmail(form.email);
-                setVerificationNotice(getErrorMessage(requestError));
-            } else {
-                setError(getErrorMessage(requestError));
+                setVerificationCode("");
+                setVerificationNotice(result.detail);
+                setForm((current) => ({ ...current, password: "" }));
+                return;
             }
+
+            await continueAfterSignIn();
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const submitVerificationCode = async (event) => {
+        event.preventDefault();
+        if (loading) return;
+
+        setLoading(true);
+        setError("");
+        try {
+            await verifyEmailCode(verificationEmail, verificationCode);
+            await continueAfterSignIn();
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
         } finally {
             setLoading(false);
         }
@@ -254,32 +282,80 @@ export default function Account() {
                         {verificationEmail ? (
                             <section className="account-verification">
                                 <span className="account-eyebrow">ONE LAST STEP</span>
-                                <h1>Verify your email.</h1>
+                                <h1>Enter your code.</h1>
                                 <p>
-                                    We sent a secure verification link to{" "}
-                                    <strong>{verificationEmail}</strong>. You can
-                                    sign in after verifying your address.
+                                    A 6-digit code was sent to{" "}
+                                    <strong>{verificationEmail}</strong>. Enter it
+                                    below to verify your email and sign in.
                                 </p>
                                 {verificationNotice && (
                                     <div className="account-verification-notice" role="status">
                                         {verificationNotice}
                                     </div>
                                 )}
+                                <form
+                                    onSubmit={submitVerificationCode}
+                                    className="account-form"
+                                >
+                                    <label className="account-field">
+                                        <span className="account-label">
+                                            6-digit verification code
+                                        </span>
+                                        <span className="account-input-wrap">
+                                            <Mail size={18} strokeWidth={1.7} />
+                                            <input
+                                                type="text"
+                                                inputMode="numeric"
+                                                autoComplete="one-time-code"
+                                                pattern="[0-9]{6}"
+                                                maxLength={6}
+                                                className="account-code-input"
+                                                value={verificationCode}
+                                                onChange={(event) =>
+                                                    setVerificationCode(
+                                                        event.target.value
+                                                            .replace(/\D/g, "")
+                                                            .slice(0, 6),
+                                                    )
+                                                }
+                                                placeholder="000000"
+                                                aria-label="6-digit verification code"
+                                                required
+                                            />
+                                        </span>
+                                    </label>
+                                    {error && (
+                                        <div className="account-error" role="alert">
+                                            {error}
+                                        </div>
+                                    )}
+                                    <button
+                                        type="submit"
+                                        className="account-submit"
+                                        disabled={loading || verificationCode.length !== 6}
+                                    >
+                                        <span>
+                                            {loading ? "Please wait..." : "Verify code & sign in"}
+                                        </span>
+                                        {!loading && <ArrowRight size={19} />}
+                                    </button>
+                                </form>
                                 <button
                                     type="button"
-                                    className="account-submit"
+                                    className="account-resend-link"
                                     onClick={() => resendLink(verificationEmail)}
                                     disabled={loading}
                                 >
-                                    {loading ? "Sending..." : "Resend verification link"}
-                                    {!loading && <ArrowRight size={19} />}
+                                    Resend verification code
                                 </button>
                                 <button
                                     type="button"
                                     className="account-verification-back"
                                     onClick={() => {
                                         setVerificationEmail("");
+                                        setVerificationCode("");
                                         setVerificationNotice("");
+                                        setError("");
                                         setIsRegistering(false);
                                     }}
                                     disabled={loading}
@@ -382,7 +458,7 @@ export default function Account() {
                                         onClick={() => resendLink(form.email)}
                                         disabled={loading}
                                     >
-                                        Resend verification email
+                                        Resend verification code
                                     </button>
                                 </div>
                             )}
