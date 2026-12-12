@@ -1,4 +1,5 @@
 # LuxeHub
+MADE WITH HELP OF GITHUB COPILOT AGENT
 
 LuxeHub is a hotel room booking application with a React/Vite frontend and a
 Django REST Framework API.
