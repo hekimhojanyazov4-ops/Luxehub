@@ -1,13 +1,12 @@
 import { api, publicApi } from "./client";
+import { getPublicData, invalidatePublicApiCache } from "./publicCache";
 
 export async function getRooms(filters = {}) {
-    const { data } = await publicApi.get("/rooms/", { params: filters });
-    return data;
+    return getPublicData("/rooms/", filters);
 }
 
 export async function getRoom(id) {
-    const { data } = await publicApi.get(`/rooms/${id}/`);
-    return data;
+    return getPublicData(`/rooms/${id}/`);
 }
 
 export async function getManagedRooms(params = {}) {
@@ -42,6 +41,7 @@ export async function bulkDeleteAdminUsers(ids) {
 
 export async function bulkDeleteRooms(ids) {
     const { data } = await api.post("/rooms/bulk-delete/", { ids });
+    invalidatePublicApiCache();
     return data;
 }
 
@@ -77,10 +77,12 @@ export async function getAdminReviews(params = {}) {
 
 export async function deleteReview(id) {
     await api.delete(`/reviews/${id}/`);
+    invalidatePublicApiCache();
 }
 
 export async function bulkDeleteReviews(ids) {
     const { data } = await api.post("/reviews/bulk-delete/", { ids });
+    invalidatePublicApiCache();
     return data;
 }
 
@@ -111,16 +113,19 @@ export async function bulkDeleteMessages(ids) {
 
 export async function createRoom(room) {
     const { data } = await api.post("/rooms/", room);
+    invalidatePublicApiCache();
     return data;
 }
 
 export async function updateRoom(id, room) {
     const { data } = await api.patch(`/rooms/${id}/`, room);
+    invalidatePublicApiCache();
     return data;
 }
 
 export async function deleteRoom(id) {
     await api.delete(`/rooms/${id}/`);
+    invalidatePublicApiCache();
 }
 
 export async function uploadRoomImage(roomId, file, isPrimary = false) {
@@ -129,11 +134,13 @@ export async function uploadRoomImage(roomId, file, isPrimary = false) {
     formData.append("image", file);
     formData.append("is_primary", isPrimary ? "true" : "false");
     const { data } = await api.post("/room-images/", formData);
+    invalidatePublicApiCache();
     return data;
 }
 
 export async function deleteRoomImage(id) {
     await api.delete(`/room-images/${id}/`);
+    invalidatePublicApiCache();
 }
 
 export async function checkRoomAvailability(id, dates) {

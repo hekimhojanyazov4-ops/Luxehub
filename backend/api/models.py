@@ -116,7 +116,7 @@ class Room(Base):
 
     room_type = models.CharField(max_length=20, choices=RoomType.choices, default=RoomType.SINGLE)
     description = models.TextField()
-    number = models.PositiveIntegerField(db_index=True, unique=True)
+    number = models.PositiveIntegerField(unique=True)
     price_per_night = models.DecimalField(max_digits=10, decimal_places=2)
     # BUG FIX: had no default/null option, making every room require a
     # discount price even when it has none. Now optional.
@@ -216,6 +216,17 @@ class Reservation(Base):
                 fields=['user'],
                 condition=Q(status='PENDING'),
                 name='one_pending_reservation_per_customer',
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=['room', 'check_in', 'check_out'],
+                condition=Q(status__in=['PENDING', 'CONFIRMED']),
+                name='res_active_room_dates_idx',
+            ),
+            models.Index(
+                fields=['user', '-created_at'],
+                name='res_user_created_idx',
             ),
         ]
 

@@ -1,0 +1,2336 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@otel.tm",
+      "password": "AdminPassword123!",
+      "first_name": "Myrat",
+      "last_name": "Amanow",
+      "phone": "+99371216739",
+      "role": "ADMIN",
+      "is_staff": true,
+      "is_superuser": true,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "superadmin",
+      "email": "superadmin@otel.tm",
+      "password": "AdminPassword123!",
+      "first_name": "Selbi",
+      "last_name": "Berdiyewa",
+      "phone": "+99361877572",
+      "role": "ADMIN",
+      "is_staff": true,
+      "is_superuser": true,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "manager_1",
+      "email": "manager1@otel.tm",
+      "password": "ManagerPassword123!",
+      "first_name": "Serdar",
+      "last_name": "Gurbanow",
+      "phone": "+99363356787",
+      "role": "MANAGER",
+      "is_staff": true,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "manager_2",
+      "email": "manager2@otel.tm",
+      "password": "ManagerPassword123!",
+      "first_name": "Gulnar",
+      "last_name": "Orazowa",
+      "phone": "+99362246316",
+      "role": "MANAGER",
+      "is_staff": true,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "manager_3",
+      "email": "manager3@otel.tm",
+      "password": "ManagerPassword123!",
+      "first_name": "Dovlet",
+      "last_name": "Atayew",
+      "phone": "+99371207473",
+      "role": "MANAGER",
+      "is_staff": true,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "oraz_rejepow",
+      "email": "oraz_rejepow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Oraz",
+      "last_name": "Rejepow",
+      "phone": "+99365191161",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "leyla_atayewa",
+      "email": "leyla_atayewa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Leyla",
+      "last_name": "Atayewa",
+      "phone": "+99361131244",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "serdar_orazow",
+      "email": "serdar_orazow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Serdar",
+      "last_name": "Orazow",
+      "phone": "+99362629903",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "leyla_amanowa",
+      "email": "leyla_amanowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Leyla",
+      "last_name": "Amanowa",
+      "phone": "+99365308496",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "batyr_geldiyew",
+      "email": "batyr_geldiyew@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Batyr",
+      "last_name": "Geldiyew",
+      "phone": "+99371671412",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "maral_orazowa",
+      "email": "maral_orazowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Maral",
+      "last_name": "Orazowa",
+      "phone": "+99364717889",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "merdan_kakamyradow",
+      "email": "merdan_kakamyradow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Merdan",
+      "last_name": "Kakamyradow",
+      "phone": "+99372106814",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "shirin_kakamyradowa",
+      "email": "shirin_kakamyradowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Shirin",
+      "last_name": "Kakamyradowa",
+      "phone": "+99362832052",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "begenc_saparow",
+      "email": "begenc_saparow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Begenc",
+      "last_name": "Saparow",
+      "phone": "+99363263032",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "mahri_kakamyradowa",
+      "email": "mahri_kakamyradowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Mahri",
+      "last_name": "Kakamyradowa",
+      "phone": "+99363207175",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "serdar_atayew",
+      "email": "serdar_atayew@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Serdar",
+      "last_name": "Atayew",
+      "phone": "+99361476417",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "gozel_saparowa",
+      "email": "gozel_saparowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Gozel",
+      "last_name": "Saparowa",
+      "phone": "+99365377370",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "maksat_amanow",
+      "email": "maksat_amanow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Maksat",
+      "last_name": "Amanow",
+      "phone": "+99371581741",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "bahar_berdiyewa",
+      "email": "bahar_berdiyewa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Bahar",
+      "last_name": "Berdiyewa",
+      "phone": "+99364182627",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "guwanc_nuryyew",
+      "email": "guwanc_nuryyew@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Guwanc",
+      "last_name": "Nuryyew",
+      "phone": "+99372759176",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "leyla_halmyradowa",
+      "email": "leyla_halmyradowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Leyla",
+      "last_name": "Halmyradowa",
+      "phone": "+99363705397",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "azat_rejepow",
+      "email": "azat_rejepow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Azat",
+      "last_name": "Rejepow",
+      "phone": "+99361148050",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "dunya_orazowa",
+      "email": "dunya_orazowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Dunya",
+      "last_name": "Orazowa",
+      "phone": "+99372403445",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": true
+    },
+    {
+      "username": "serdar_halmyradow",
+      "email": "serdar_halmyradow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Serdar",
+      "last_name": "Halmyradow",
+      "phone": "+99362205907",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": false
+    },
+    {
+      "username": "maral_nuryyewa",
+      "email": "maral_nuryyewa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Maral",
+      "last_name": "Nuryyewa",
+      "phone": "+99364766563",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": false
+    },
+    {
+      "username": "rovshen_saparow",
+      "email": "rovshen_saparow@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Rovshen",
+      "last_name": "Saparow",
+      "phone": "+99362488162",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": false
+    },
+    {
+      "username": "jeren_orazowa",
+      "email": "jeren_orazowa@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Jeren",
+      "last_name": "Orazowa",
+      "phone": "+99371379946",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": false
+    },
+    {
+      "username": "batyr_geldiyew23",
+      "email": "batyr_geldiyew23@mail.tm",
+      "password": "CustomerPass123!",
+      "first_name": "Batyr",
+      "last_name": "Geldiyew",
+      "phone": "+99371174870",
+      "role": "CUSTOMER",
+      "is_staff": false,
+      "is_superuser": false,
+      "is_active": true,
+      "is_email_verified": false
+    }
+  ],
+  "email_verification_codes": [
+    {
+      "user_username": "serdar_halmyradow",
+      "code_hash": "d1a13c09c081ad9c3dbcba5612de4704997e1e37bcd2e857b74968772f10e30f",
+      "expires_at": "2026-12-12T08:15:00+00:00",
+      "last_sent_at": "2026-12-12T08:00:00+00:00",
+      "send_window_started_at": "2026-12-12T08:00:00+00:00",
+      "sent_count": 3,
+      "failed_attempts": 0
+    },
+    {
+      "user_username": "maral_nuryyewa",
+      "code_hash": "467b8570c15b0a2805b8ab515775cd12312bec7b8b194efc47cc82d9900ddab7",
+      "expires_at": "2026-12-12T08:15:00+00:00",
+      "last_sent_at": "2026-12-12T08:00:00+00:00",
+      "send_window_started_at": "2026-12-12T08:00:00+00:00",
+      "sent_count": 3,
+      "failed_attempts": 0
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "code_hash": "009be04aab196861163eabc331e4e7bde8d26e80f3a8f81b01d7a12cf9993616",
+      "expires_at": "2026-12-12T08:15:00+00:00",
+      "last_sent_at": "2026-12-12T08:00:00+00:00",
+      "send_window_started_at": "2026-12-12T08:00:00+00:00",
+      "sent_count": 2,
+      "failed_attempts": 1
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "code_hash": "a1dde43bf131a4a0a89ba756944afa1910b9ab1b5d11018ea5b644e9d44330d6",
+      "expires_at": "2026-12-12T08:15:00+00:00",
+      "last_sent_at": "2026-12-12T08:00:00+00:00",
+      "send_window_started_at": "2026-12-12T08:00:00+00:00",
+      "sent_count": 3,
+      "failed_attempts": 2
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "code_hash": "d708542f82d57d0e4708cd91a2f2cdc65b3afd7ca665caa92d88accdee501e85",
+      "expires_at": "2026-12-12T08:15:00+00:00",
+      "last_sent_at": "2026-12-12T08:00:00+00:00",
+      "send_window_started_at": "2026-12-12T08:00:00+00:00",
+      "sent_count": 1,
+      "failed_attempts": 2
+    }
+  ],
+  "rooms": [
+    {
+      "number": 101,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "450.00",
+      "discount_price_per_night": "350.00",
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 102,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "500.00",
+      "discount_price_per_night": null,
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 103,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "550.00",
+      "discount_price_per_night": null,
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 104,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "450.00",
+      "discount_price_per_night": "350.00",
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 105,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "500.00",
+      "discount_price_per_night": null,
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 106,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "550.00",
+      "discount_price_per_night": null,
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 107,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "450.00",
+      "discount_price_per_night": "350.00",
+      "capacity": 1,
+      "is_active": true
+    },
+    {
+      "number": 108,
+      "room_type": "SINGLE",
+      "description": "Bir adamlyk amatly otag: ýokary tizlikli Wi-Fi, kondisioner, iş stoly we şäher görnüşi.",
+      "price_per_night": "500.00",
+      "discount_price_per_night": null,
+      "capacity": 1,
+      "is_active": false
+    },
+    {
+      "number": 201,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "850.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 202,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "750.00",
+      "discount_price_per_night": "650.00",
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 203,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "800.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 204,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "850.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 205,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "750.00",
+      "discount_price_per_night": "650.00",
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 206,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "800.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 207,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "850.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 208,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "750.00",
+      "discount_price_per_night": "650.00",
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 209,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "800.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 210,
+      "room_type": "DOUBLE",
+      "description": "Iki adamlyk giň otag: uly iki adamlyk krowat, akylly telewizor, mini-bar we balkon.",
+      "price_per_night": "850.00",
+      "discount_price_per_night": null,
+      "capacity": 2,
+      "is_active": true
+    },
+    {
+      "number": 301,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1200.00",
+      "discount_price_per_night": "1100.00",
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 302,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1250.00",
+      "discount_price_per_night": null,
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 303,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1300.00",
+      "discount_price_per_night": null,
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 304,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1200.00",
+      "discount_price_per_night": "1100.00",
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 305,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1250.00",
+      "discount_price_per_night": null,
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 306,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1300.00",
+      "discount_price_per_night": null,
+      "capacity": 3,
+      "is_active": true
+    },
+    {
+      "number": 307,
+      "room_type": "DELUXE",
+      "description": "Ýokary derejeli Deluxe otag: myhman otagy zolagy, panoramaly penjire we jakuzi.",
+      "price_per_night": "1200.00",
+      "discount_price_per_night": "1100.00",
+      "capacity": 3,
+      "is_active": false
+    },
+    {
+      "number": 401,
+      "room_type": "SUITE",
+      "description": "Lýuks Suite otagy: aýratyn ýatylýan we myhman otaglary, VIP hyzmat we giň terrasa.",
+      "price_per_night": "2150.00",
+      "discount_price_per_night": null,
+      "capacity": 5,
+      "is_active": true
+    },
+    {
+      "number": 402,
+      "room_type": "SUITE",
+      "description": "Lýuks Suite otagy: aýratyn ýatylýan we myhman otaglary, VIP hyzmat we giň terrasa.",
+      "price_per_night": "2200.00",
+      "discount_price_per_night": null,
+      "capacity": 5,
+      "is_active": true
+    },
+    {
+      "number": 403,
+      "room_type": "SUITE",
+      "description": "Lýuks Suite otagy: aýratyn ýatylýan we myhman otaglary, VIP hyzmat we giň terrasa.",
+      "price_per_night": "2100.00",
+      "discount_price_per_night": "2000.00",
+      "capacity": 5,
+      "is_active": true
+    },
+    {
+      "number": 404,
+      "room_type": "SUITE",
+      "description": "Lýuks Suite otagy: aýratyn ýatylýan we myhman otaglary, VIP hyzmat we giň terrasa.",
+      "price_per_night": "2150.00",
+      "discount_price_per_night": null,
+      "capacity": 5,
+      "is_active": true
+    },
+    {
+      "number": 405,
+      "room_type": "SUITE",
+      "description": "Lýuks Suite otagy: aýratyn ýatylýan we myhman otaglary, VIP hyzmat we giň terrasa.",
+      "price_per_night": "2200.00",
+      "discount_price_per_night": null,
+      "capacity": 5,
+      "is_active": true
+    }
+  ],
+  "room_images": [
+    {
+      "room_number": 101,
+      "image": "room_images/room_101_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 101,
+      "image": "room_images/room_101_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 102,
+      "image": "room_images/room_102_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 102,
+      "image": "room_images/room_102_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 103,
+      "image": "room_images/room_103_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 103,
+      "image": "room_images/room_103_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 104,
+      "image": "room_images/room_104_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 104,
+      "image": "room_images/room_104_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 105,
+      "image": "room_images/room_105_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 105,
+      "image": "room_images/room_105_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 106,
+      "image": "room_images/room_106_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 106,
+      "image": "room_images/room_106_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 107,
+      "image": "room_images/room_107_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 107,
+      "image": "room_images/room_107_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 108,
+      "image": "room_images/room_108_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 108,
+      "image": "room_images/room_108_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 201,
+      "image": "room_images/room_201_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 201,
+      "image": "room_images/room_201_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 202,
+      "image": "room_images/room_202_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 202,
+      "image": "room_images/room_202_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 203,
+      "image": "room_images/room_203_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 203,
+      "image": "room_images/room_203_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 204,
+      "image": "room_images/room_204_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 204,
+      "image": "room_images/room_204_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 205,
+      "image": "room_images/room_205_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 205,
+      "image": "room_images/room_205_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 206,
+      "image": "room_images/room_206_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 206,
+      "image": "room_images/room_206_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 207,
+      "image": "room_images/room_207_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 207,
+      "image": "room_images/room_207_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 208,
+      "image": "room_images/room_208_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 208,
+      "image": "room_images/room_208_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 209,
+      "image": "room_images/room_209_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 209,
+      "image": "room_images/room_209_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 210,
+      "image": "room_images/room_210_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 210,
+      "image": "room_images/room_210_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 301,
+      "image": "room_images/room_301_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 301,
+      "image": "room_images/room_301_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 301,
+      "image": "room_images/room_301_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 302,
+      "image": "room_images/room_302_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 302,
+      "image": "room_images/room_302_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 302,
+      "image": "room_images/room_302_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 303,
+      "image": "room_images/room_303_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 303,
+      "image": "room_images/room_303_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 303,
+      "image": "room_images/room_303_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 304,
+      "image": "room_images/room_304_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 304,
+      "image": "room_images/room_304_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 304,
+      "image": "room_images/room_304_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 305,
+      "image": "room_images/room_305_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 305,
+      "image": "room_images/room_305_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 305,
+      "image": "room_images/room_305_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 306,
+      "image": "room_images/room_306_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 306,
+      "image": "room_images/room_306_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 306,
+      "image": "room_images/room_306_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 307,
+      "image": "room_images/room_307_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 307,
+      "image": "room_images/room_307_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 307,
+      "image": "room_images/room_307_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 401,
+      "image": "room_images/room_401_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 401,
+      "image": "room_images/room_401_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 401,
+      "image": "room_images/room_401_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 402,
+      "image": "room_images/room_402_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 402,
+      "image": "room_images/room_402_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 402,
+      "image": "room_images/room_402_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 403,
+      "image": "room_images/room_403_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 403,
+      "image": "room_images/room_403_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 403,
+      "image": "room_images/room_403_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 404,
+      "image": "room_images/room_404_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 404,
+      "image": "room_images/room_404_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 404,
+      "image": "room_images/room_404_3.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 405,
+      "image": "room_images/room_405_1.jpg",
+      "is_primary": true
+    },
+    {
+      "room_number": 405,
+      "image": "room_images/room_405_2.jpg",
+      "is_primary": false
+    },
+    {
+      "room_number": 405,
+      "image": "room_images/room_405_3.jpg",
+      "is_primary": false
+    }
+  ],
+  "reservations": [
+    {
+      "user_username": "oraz_rejepow",
+      "room_number": 204,
+      "check_in": "2027-01-22",
+      "check_out": "2027-01-25",
+      "guests_count": 1,
+      "total_price": "2550.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "leyla_atayewa",
+      "room_number": 403,
+      "check_in": "2027-02-24",
+      "check_out": "2027-03-01",
+      "guests_count": 3,
+      "total_price": "10500.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "serdar_orazow",
+      "room_number": 103,
+      "check_in": "2027-02-11",
+      "check_out": "2027-02-17",
+      "guests_count": 1,
+      "total_price": "3300.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 107,
+      "check_in": "2027-04-08",
+      "check_out": "2027-04-13",
+      "guests_count": 1,
+      "total_price": "2250.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 304,
+      "check_in": "2027-03-14",
+      "check_out": "2027-03-17",
+      "guests_count": 2,
+      "total_price": "3600.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 105,
+      "check_in": "2027-02-15",
+      "check_out": "2027-02-21",
+      "guests_count": 1,
+      "total_price": "3000.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "merdan_kakamyradow",
+      "room_number": 401,
+      "check_in": "2027-03-30",
+      "check_out": "2027-04-04",
+      "guests_count": 5,
+      "total_price": "10750.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 206,
+      "check_in": "2027-03-02",
+      "check_out": "2027-03-05",
+      "guests_count": 1,
+      "total_price": "2400.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 210,
+      "check_in": "2027-03-19",
+      "check_out": "2027-03-21",
+      "guests_count": 1,
+      "total_price": "1700.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "mahri_kakamyradowa",
+      "room_number": 405,
+      "check_in": "2027-01-29",
+      "check_out": "2027-02-01",
+      "guests_count": 2,
+      "total_price": "6600.00",
+      "status": "PENDING"
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 207,
+      "check_in": "2027-01-26",
+      "check_out": "2027-01-30",
+      "guests_count": 2,
+      "total_price": "3400.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "maral_nuryyewa",
+      "room_number": 208,
+      "check_in": "2027-05-25",
+      "check_out": "2027-05-28",
+      "guests_count": 1,
+      "total_price": "2250.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 401,
+      "check_in": "2027-02-08",
+      "check_out": "2027-02-14",
+      "guests_count": 5,
+      "total_price": "12900.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 402,
+      "check_in": "2027-04-07",
+      "check_out": "2027-04-08",
+      "guests_count": 3,
+      "total_price": "2200.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 106,
+      "check_in": "2027-05-06",
+      "check_out": "2027-05-07",
+      "guests_count": 1,
+      "total_price": "550.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "azat_rejepow",
+      "room_number": 402,
+      "check_in": "2027-02-24",
+      "check_out": "2027-03-01",
+      "guests_count": 1,
+      "total_price": "11000.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "room_number": 203,
+      "check_in": "2027-05-19",
+      "check_out": "2027-05-24",
+      "guests_count": 1,
+      "total_price": "4000.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 205,
+      "check_in": "2027-02-20",
+      "check_out": "2027-02-25",
+      "guests_count": 1,
+      "total_price": "3750.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "maral_nuryyewa",
+      "room_number": 204,
+      "check_in": "2027-05-15",
+      "check_out": "2027-05-16",
+      "guests_count": 1,
+      "total_price": "850.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "gozel_saparowa",
+      "room_number": 404,
+      "check_in": "2027-03-29",
+      "check_out": "2027-03-31",
+      "guests_count": 1,
+      "total_price": "4300.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 302,
+      "check_in": "2027-01-30",
+      "check_out": "2027-01-31",
+      "guests_count": 3,
+      "total_price": "1250.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "leyla_halmyradowa",
+      "room_number": 404,
+      "check_in": "2027-01-27",
+      "check_out": "2027-02-03",
+      "guests_count": 5,
+      "total_price": "15050.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 105,
+      "check_in": "2027-05-11",
+      "check_out": "2027-05-16",
+      "guests_count": 1,
+      "total_price": "2500.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 210,
+      "check_in": "2027-04-28",
+      "check_out": "2027-04-30",
+      "guests_count": 1,
+      "total_price": "1700.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "room_number": 203,
+      "check_in": "2027-04-22",
+      "check_out": "2027-04-28",
+      "guests_count": 2,
+      "total_price": "4800.00",
+      "status": "CONFIRMED"
+    },
+    {
+      "user_username": "guwanc_nuryyew",
+      "room_number": 210,
+      "check_in": "2026-10-29",
+      "check_out": "2026-10-30",
+      "guests_count": 1,
+      "total_price": "850.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 103,
+      "check_in": "2026-10-22",
+      "check_out": "2026-10-23",
+      "guests_count": 1,
+      "total_price": "550.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "serdar_halmyradow",
+      "room_number": 201,
+      "check_in": "2026-10-01",
+      "check_out": "2026-10-02",
+      "guests_count": 1,
+      "total_price": "850.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 103,
+      "check_in": "2026-10-03",
+      "check_out": "2026-10-06",
+      "guests_count": 1,
+      "total_price": "1650.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "azat_rejepow",
+      "room_number": 201,
+      "check_in": "2026-10-18",
+      "check_out": "2026-10-22",
+      "guests_count": 1,
+      "total_price": "3400.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 105,
+      "check_in": "2026-11-16",
+      "check_out": "2026-11-21",
+      "guests_count": 1,
+      "total_price": "2500.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 403,
+      "check_in": "2026-10-31",
+      "check_out": "2026-11-04",
+      "guests_count": 2,
+      "total_price": "8400.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 104,
+      "check_in": "2026-11-12",
+      "check_out": "2026-11-16",
+      "guests_count": 1,
+      "total_price": "1800.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 207,
+      "check_in": "2026-10-30",
+      "check_out": "2026-10-31",
+      "guests_count": 1,
+      "total_price": "850.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "leyla_atayewa",
+      "room_number": 206,
+      "check_in": "2026-11-16",
+      "check_out": "2026-11-19",
+      "guests_count": 1,
+      "total_price": "2400.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 107,
+      "check_in": "2026-10-13",
+      "check_out": "2026-10-18",
+      "guests_count": 1,
+      "total_price": "2250.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 207,
+      "check_in": "2026-10-12",
+      "check_out": "2026-10-15",
+      "guests_count": 2,
+      "total_price": "2550.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 405,
+      "check_in": "2026-10-05",
+      "check_out": "2026-10-09",
+      "guests_count": 5,
+      "total_price": "8800.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 102,
+      "check_in": "2026-11-11",
+      "check_out": "2026-11-16",
+      "guests_count": 1,
+      "total_price": "2500.00",
+      "status": "COMPLETED"
+    },
+    {
+      "user_username": "serdar_orazow",
+      "room_number": 402,
+      "check_in": "2026-11-16",
+      "check_out": "2026-11-18",
+      "guests_count": 4,
+      "total_price": "4400.00",
+      "status": "CANCELLED"
+    },
+    {
+      "user_username": "leyla_halmyradowa",
+      "room_number": 209,
+      "check_in": "2026-11-14",
+      "check_out": "2026-11-17",
+      "guests_count": 1,
+      "total_price": "2400.00",
+      "status": "CANCELLED"
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 206,
+      "check_in": "2026-11-01",
+      "check_out": "2026-11-04",
+      "guests_count": 2,
+      "total_price": "2400.00",
+      "status": "CANCELLED"
+    },
+    {
+      "user_username": "guwanc_nuryyew",
+      "room_number": 203,
+      "check_in": "2026-11-28",
+      "check_out": "2026-12-02",
+      "guests_count": 2,
+      "total_price": "3200.00",
+      "status": "CANCELLED"
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 107,
+      "check_in": "2026-11-19",
+      "check_out": "2026-11-21",
+      "guests_count": 1,
+      "total_price": "900.00",
+      "status": "CANCELLED"
+    },
+    {
+      "user_username": "serdar_halmyradow",
+      "room_number": 401,
+      "check_in": "2026-12-05",
+      "check_out": "2026-12-07",
+      "guests_count": 3,
+      "total_price": "4300.00",
+      "status": "CANCELLED"
+    }
+  ],
+  "payments": [
+    {
+      "reservation_index": 0,
+      "amount": "2550.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 1,
+      "amount": "10500.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 2,
+      "amount": "3300.00",
+      "method": "TRANSFER",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 3,
+      "amount": "2250.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 4,
+      "amount": "3600.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 5,
+      "amount": "3000.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 6,
+      "amount": "10750.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 7,
+      "amount": "2400.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 8,
+      "amount": "1700.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 9,
+      "amount": "6600.00",
+      "method": "CARD",
+      "status": "PENDING",
+      "transaction_id": null,
+      "paid_at": null
+    },
+    {
+      "reservation_index": 10,
+      "amount": "3400.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10010",
+      "paid_at": "2026-12-02T16:00:00+00:00"
+    },
+    {
+      "reservation_index": 11,
+      "amount": "2250.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10011",
+      "paid_at": "2026-12-02T19:00:00+00:00"
+    },
+    {
+      "reservation_index": 12,
+      "amount": "12900.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10012",
+      "paid_at": "2026-12-02T22:00:00+00:00"
+    },
+    {
+      "reservation_index": 13,
+      "amount": "2200.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10013",
+      "paid_at": "2026-12-03T01:00:00+00:00"
+    },
+    {
+      "reservation_index": 14,
+      "amount": "550.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10014",
+      "paid_at": "2026-12-03T04:00:00+00:00"
+    },
+    {
+      "reservation_index": 15,
+      "amount": "11000.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10015",
+      "paid_at": "2026-12-03T07:00:00+00:00"
+    },
+    {
+      "reservation_index": 16,
+      "amount": "4000.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10016",
+      "paid_at": "2026-12-03T10:00:00+00:00"
+    },
+    {
+      "reservation_index": 17,
+      "amount": "3750.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10017",
+      "paid_at": "2026-12-03T13:00:00+00:00"
+    },
+    {
+      "reservation_index": 18,
+      "amount": "850.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10018",
+      "paid_at": "2026-12-03T16:00:00+00:00"
+    },
+    {
+      "reservation_index": 19,
+      "amount": "4300.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10019",
+      "paid_at": "2026-12-03T19:00:00+00:00"
+    },
+    {
+      "reservation_index": 20,
+      "amount": "1250.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10020",
+      "paid_at": "2026-12-03T22:00:00+00:00"
+    },
+    {
+      "reservation_index": 21,
+      "amount": "15050.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10021",
+      "paid_at": "2026-12-04T01:00:00+00:00"
+    },
+    {
+      "reservation_index": 22,
+      "amount": "2500.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10022",
+      "paid_at": "2026-12-04T04:00:00+00:00"
+    },
+    {
+      "reservation_index": 23,
+      "amount": "1700.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10023",
+      "paid_at": "2026-12-04T07:00:00+00:00"
+    },
+    {
+      "reservation_index": 24,
+      "amount": "4800.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10024",
+      "paid_at": "2026-12-04T10:00:00+00:00"
+    },
+    {
+      "reservation_index": 25,
+      "amount": "850.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10025",
+      "paid_at": "2026-12-04T13:00:00+00:00"
+    },
+    {
+      "reservation_index": 26,
+      "amount": "550.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10026",
+      "paid_at": "2026-12-04T16:00:00+00:00"
+    },
+    {
+      "reservation_index": 27,
+      "amount": "850.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10027",
+      "paid_at": "2026-12-04T19:00:00+00:00"
+    },
+    {
+      "reservation_index": 28,
+      "amount": "1650.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10028",
+      "paid_at": "2026-12-04T22:00:00+00:00"
+    },
+    {
+      "reservation_index": 29,
+      "amount": "3400.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10029",
+      "paid_at": "2026-12-05T01:00:00+00:00"
+    },
+    {
+      "reservation_index": 30,
+      "amount": "2500.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10030",
+      "paid_at": "2026-12-05T04:00:00+00:00"
+    },
+    {
+      "reservation_index": 31,
+      "amount": "8400.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10031",
+      "paid_at": "2026-12-05T07:00:00+00:00"
+    },
+    {
+      "reservation_index": 32,
+      "amount": "1800.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10032",
+      "paid_at": "2026-12-05T10:00:00+00:00"
+    },
+    {
+      "reservation_index": 33,
+      "amount": "850.00",
+      "method": "CARD",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10033",
+      "paid_at": "2026-12-05T13:00:00+00:00"
+    },
+    {
+      "reservation_index": 34,
+      "amount": "2400.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10034",
+      "paid_at": "2026-12-05T16:00:00+00:00"
+    },
+    {
+      "reservation_index": 35,
+      "amount": "2250.00",
+      "method": "TRANSFER",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10035",
+      "paid_at": "2026-12-05T19:00:00+00:00"
+    },
+    {
+      "reservation_index": 36,
+      "amount": "2550.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10036",
+      "paid_at": "2026-12-05T22:00:00+00:00"
+    },
+    {
+      "reservation_index": 37,
+      "amount": "8800.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10037",
+      "paid_at": "2026-12-06T01:00:00+00:00"
+    },
+    {
+      "reservation_index": 38,
+      "amount": "2500.00",
+      "method": "CASH",
+      "status": "PAID",
+      "transaction_id": "TXN-2026-10038",
+      "paid_at": "2026-12-06T04:00:00+00:00"
+    },
+    {
+      "reservation_index": 39,
+      "amount": "4400.00",
+      "method": "CARD",
+      "status": "REFUNDED",
+      "transaction_id": "TXN-2026-10039",
+      "paid_at": "2026-11-17T03:00:00+00:00"
+    }
+  ],
+  "favourites": [
+    {
+      "user_username": "oraz_rejepow",
+      "room_number": 208
+    },
+    {
+      "user_username": "maral_nuryyewa",
+      "room_number": 302
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 103
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 107
+    },
+    {
+      "user_username": "azat_rejepow",
+      "room_number": 202
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 205
+    },
+    {
+      "user_username": "serdar_orazow",
+      "room_number": 201
+    },
+    {
+      "user_username": "gozel_saparowa",
+      "room_number": 203
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 208
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 306
+    },
+    {
+      "user_username": "mahri_kakamyradowa",
+      "room_number": 303
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "room_number": 210
+    },
+    {
+      "user_username": "oraz_rejepow",
+      "room_number": 305
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 203
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 104
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 202
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 104
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 105
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 203
+    },
+    {
+      "user_username": "maral_nuryyewa",
+      "room_number": 107
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "room_number": 204
+    },
+    {
+      "user_username": "merdan_kakamyradow",
+      "room_number": 305
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "room_number": 405
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 210
+    },
+    {
+      "user_username": "leyla_halmyradowa",
+      "room_number": 202
+    },
+    {
+      "user_username": "leyla_atayewa",
+      "room_number": 103
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "room_number": 207
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 102
+    },
+    {
+      "user_username": "oraz_rejepow",
+      "room_number": 204
+    },
+    {
+      "user_username": "batyr_geldiyew",
+      "room_number": 304
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 106
+    },
+    {
+      "user_username": "guwanc_nuryyew",
+      "room_number": 301
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "room_number": 207
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 101
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "room_number": 105
+    }
+  ],
+  "reviews": [
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 102,
+      "stars": 5,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 105,
+      "stars": 5,
+      "comment": "Otag gaty arassa we rahat eken, hyzmatdan örän hoşal galdyk!"
+    },
+    {
+      "user_username": "mahri_kakamyradowa",
+      "room_number": 205,
+      "stars": 5,
+      "comment": "Ajaýyp panoramaly penjire we giň balkon, hemmesi göwnümizden turdy."
+    },
+    {
+      "user_username": "leyla_atayewa",
+      "room_number": 205,
+      "stars": 4,
+      "comment": "Işgärler örän mylakatly, ertirlik nahary hem tagamly boldy."
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 104,
+      "stars": 4,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 303,
+      "stars": 5,
+      "comment": "Işgärler örän mylakatly, ertirlik nahary hem tagamly boldy."
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 403,
+      "stars": 5,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "oraz_rejepow",
+      "room_number": 106,
+      "stars": 5,
+      "comment": "Şäheriň merkezine ýakyn we asuda ýer, ýene hökman geleris."
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 403,
+      "stars": 5,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 202,
+      "stars": 4,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 206,
+      "stars": 5,
+      "comment": "Ajaýyp panoramaly penjire we giň balkon, hemmesi göwnümizden turdy."
+    },
+    {
+      "user_username": "leyla_halmyradowa",
+      "room_number": 201,
+      "stars": 4,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "gozel_saparowa",
+      "room_number": 203,
+      "stars": 5,
+      "comment": "Ajaýyp panoramaly penjire we giň balkon, hemmesi göwnümizden turdy."
+    },
+    {
+      "user_username": "shirin_kakamyradowa",
+      "room_number": 201,
+      "stars": 3,
+      "comment": "Işgärler örän mylakatly, ertirlik nahary hem tagamly boldy."
+    },
+    {
+      "user_username": "maksat_amanow",
+      "room_number": 204,
+      "stars": 4,
+      "comment": "Otag gaty arassa we rahat eken, hyzmatdan örän hoşal galdyk!"
+    },
+    {
+      "user_username": "begenc_saparow",
+      "room_number": 205,
+      "stars": 5,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 404,
+      "stars": 5,
+      "comment": "Otag gaty arassa we rahat eken, hyzmatdan örän hoşal galdyk!"
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 202,
+      "stars": 4,
+      "comment": "Şäheriň merkezine ýakyn we asuda ýer, ýene hökman geleris."
+    },
+    {
+      "user_username": "leyla_atayewa",
+      "room_number": 104,
+      "stars": 5,
+      "comment": "Şäheriň merkezine ýakyn we asuda ýer, ýene hökman geleris."
+    },
+    {
+      "user_username": "serdar_atayew",
+      "room_number": 207,
+      "stars": 5,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    },
+    {
+      "user_username": "serdar_halmyradow",
+      "room_number": 107,
+      "stars": 4,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 101,
+      "stars": 5,
+      "comment": "Ajaýyp panoramaly penjire we giň balkon, hemmesi göwnümizden turdy."
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 305,
+      "stars": 5,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 107,
+      "stars": 4,
+      "comment": "Otag gaty arassa we rahat eken, hyzmatdan örän hoşal galdyk!"
+    },
+    {
+      "user_username": "jeren_orazowa",
+      "room_number": 204,
+      "stars": 5,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "leyla_amanowa",
+      "room_number": 401,
+      "stars": 5,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    },
+    {
+      "user_username": "mahri_kakamyradowa",
+      "room_number": 305,
+      "stars": 5,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "batyr_geldiyew23",
+      "room_number": 203,
+      "stars": 5,
+      "comment": "Işgärler örän mylakatly, ertirlik nahary hem tagamly boldy."
+    },
+    {
+      "user_username": "bahar_berdiyewa",
+      "room_number": 305,
+      "stars": 5,
+      "comment": "Gowy otag, ýöne kondisioneri birneme sesli işleýärdi."
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 303,
+      "stars": 5,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "dunya_orazowa",
+      "room_number": 404,
+      "stars": 3,
+      "comment": "Şäheriň merkezine ýakyn we asuda ýer, ýene hökman geleris."
+    },
+    {
+      "user_username": "merdan_kakamyradow",
+      "room_number": 207,
+      "stars": 5,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    },
+    {
+      "user_username": "rovshen_saparow",
+      "room_number": 204,
+      "stars": 5,
+      "comment": "Wi-Fi tizligi gowy, iş sapary üçin iň amatly otag."
+    },
+    {
+      "user_username": "azat_rejepow",
+      "room_number": 209,
+      "stars": 5,
+      "comment": "Ajaýyp panoramaly penjire we giň balkon, hemmesi göwnümizden turdy."
+    },
+    {
+      "user_username": "maral_orazowa",
+      "room_number": 305,
+      "stars": 3,
+      "comment": "Bahasyna görä hili örän ýokary, maslahat berýärin."
+    }
+  ],
+  "newsletter_subscribers": [
+    {
+      "email": "subscriber1@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber2@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber3@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber4@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber5@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber6@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber7@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber8@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber9@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber10@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber11@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber12@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber13@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber14@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber15@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber16@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber17@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber18@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber19@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber20@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber21@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber22@turkmenmail.tm",
+      "is_active": true
+    },
+    {
+      "email": "subscriber23@turkmenmail.tm",
+      "is_active": false
+    },
+    {
+      "email": "subscriber24@turkmenmail.tm",
+      "is_active": false
+    },
+    {
+      "email": "subscriber25@turkmenmail.tm",
+      "is_active": false
+    }
+  ],
+  "contact_messages": [
+    {
+      "name": "Lachyn Geldiyew",
+      "email": "contact_1@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Oraz Berdiyew",
+      "email": "contact_2@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Lachyn Nuryyew",
+      "email": "contact_3@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Ayna Orazow",
+      "email": "contact_4@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Myrat Amanow",
+      "email": "contact_5@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Gulnar Charyyew",
+      "email": "contact_6@mail.tm",
+      "message": "Salam! Toparlaýyn bronlama üçin arzanladyş barmy?"
+    },
+    {
+      "name": "Aylar Atayew",
+      "email": "contact_7@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Begenc Rejepow",
+      "email": "contact_8@mail.tm",
+      "message": "Irki giriş (early check-in) şertleri nähili?"
+    },
+    {
+      "name": "Gulnar Atayew",
+      "email": "contact_9@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Merdan Geldiyew",
+      "email": "contact_10@mail.tm",
+      "message": "Salam! Toparlaýyn bronlama üçin arzanladyş barmy?"
+    },
+    {
+      "name": "Dunya Halmyradow",
+      "email": "contact_11@mail.tm",
+      "message": "Salam! Toparlaýyn bronlama üçin arzanladyş barmy?"
+    },
+    {
+      "name": "Dunya Atayew",
+      "email": "contact_12@mail.tm",
+      "message": "Aeroportdan myhmanhana transfer hyzmaty barada maglumat berip bilersiňizmi?"
+    },
+    {
+      "name": "Kemal Kakamyradow",
+      "email": "contact_13@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Aylar Amanow",
+      "email": "contact_14@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Sohbet Halmyradow",
+      "email": "contact_15@mail.tm",
+      "message": "Salam! Toparlaýyn bronlama üçin arzanladyş barmy?"
+    },
+    {
+      "name": "Aylar Gurbanow",
+      "email": "contact_16@mail.tm",
+      "message": "Irki giriş (early check-in) şertleri nähili?"
+    },
+    {
+      "name": "Lachyn Mammedow",
+      "email": "contact_17@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Jeren Saparow",
+      "email": "contact_18@mail.tm",
+      "message": "Irki giriş (early check-in) şertleri nähili?"
+    },
+    {
+      "name": "Jeren Halmyradow",
+      "email": "contact_19@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    },
+    {
+      "name": "Rovshen Halmyradow",
+      "email": "contact_20@mail.tm",
+      "message": "Korporatiw şertnama baglaşmak isleýäris, kim bilen habarlaşmaly?"
+    }
+  ]
+}

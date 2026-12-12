@@ -322,6 +322,29 @@ class RoomApiTests(APITestCase):
         self.assertEqual(response.data["count"], 1)
         self.assertEqual(response.data["results"][0]["id"], str(self.room.id))
 
+    def test_room_list_aggregates_ratings_without_loading_review_rows(self):
+        for username, stars in (("rating-one", 4), ("rating-two", 5)):
+            reviewer = User.objects.create_user(
+                username=username,
+                email=f"{username}@example.com",
+                password="SecurePass123!",
+                first_name="Rating",
+                last_name="Guest",
+                phone=f"+99362{stars}23456",
+            )
+            Review.objects.create(
+                user=reviewer,
+                room=self.room,
+                comment="A comfortable stay.",
+                stars=stars,
+            )
+
+        with self.assertNumQueries(3):
+            response = self.client.get(reverse("room-list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["results"][0]["average_rating"], 4.5)
+
     def test_public_availability_and_authenticated_reservation(self):
         check_in = timezone.localdate() + timedelta(days=30)
         check_out = check_in + timedelta(days=2)

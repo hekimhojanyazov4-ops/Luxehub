@@ -586,11 +586,59 @@
    CHARTS
 ========================================= */
 
+.admin-chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 12px 17px;
+    border: 1px solid var(--admin-border);
+    background: white;
+}
+
+.admin-chart-toolbar p {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.admin-chart-period {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    background: var(--admin-cream);
+}
+
+.admin-chart-period button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--admin-muted);
+    font-size: 10px;
+    font-weight: 600;
+    transition:
+        background .2s ease,
+        color .2s ease,
+        box-shadow .2s ease;
+}
+
+.admin-chart-period button:hover {
+    color: var(--admin-dark);
+}
+
+.admin-chart-period button[aria-pressed="true"] {
+    background: white;
+    color: var(--admin-dark);
+    box-shadow: 0 1px 4px rgba(37, 36, 31, .12);
+}
+
 .admin-chart-grid {
     display: grid;
     grid-template-columns: 1.6fr 1fr;
     gap: 14px;
-    margin-top: 14px;
+    margin-top: 12px;
 }
 
 .admin-chart-card {
@@ -619,9 +667,104 @@
     font: 400 21px "Playfair Display", Georgia, serif;
 }
 
+.admin-chart-description {
+    margin: 6px 0 0;
+    color: var(--admin-muted);
+    font-size: 10px;
+}
+
 .admin-chart {
     height: 250px;
     margin-top: 18px;
+}
+
+.admin-status-chart {
+    min-height: 235px;
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(125px, 1fr);
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.admin-status-donut {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    min-width: 0;
+}
+
+.admin-status-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    pointer-events: none;
+}
+
+.admin-status-center strong {
+    color: var(--admin-dark);
+    font-size: 25px;
+    line-height: 1.1;
+}
+
+.admin-status-center span {
+    margin-top: 5px;
+    color: var(--admin-muted);
+    font-size: 9px;
+}
+
+.admin-status-legend {
+    display: grid;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-status-legend li {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.admin-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.admin-status-label {
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.admin-status-legend strong {
+    color: var(--admin-dark);
+    font-size: 11px;
+}
+
+.admin-status-legend small {
+    min-width: 30px;
+    color: var(--admin-muted);
+    font-size: 9px;
+    text-align: right;
+}
+
+.admin-chart-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
 }
 
 /* =========================================
@@ -1602,6 +1745,32 @@
 
     .admin-chart {
         height: 220px;
+    }
+
+    .admin-chart-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-chart-period {
+        width: 100%;
+    }
+
+    .admin-chart-period button {
+        flex: 1;
+    }
+
+    .admin-status-chart {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .admin-status-donut {
+        height: 200px;
+    }
+
+    .admin-status-legend {
+        padding: 0 6px 10px;
     }
 
     .admin-form-actions {

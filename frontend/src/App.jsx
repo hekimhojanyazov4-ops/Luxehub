@@ -2,22 +2,49 @@ import Footer from './components/Footer'
 import './index.css'
 import './css/Theme.css'
 import Header from './components/Header'
-import Home  from './pages/Home'
 import { Routes, Route, Navigate } from 'react-router-dom'
-import About from './pages/About'
-import Contact from './pages/Contact'
-import Rooms from './pages/Rooms'
-import Account from './pages/Account'
-import RoomDetail from './pages/RoomDetail'
-import Admin from './pages/Admin'
-import Reservations from './pages/Reservations'
-import VerifyEmail from './pages/VerifyEmail'
-import Favorites from './pages/Favorites'
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
+const Home = lazy(() => import("./pages/Home"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Rooms = lazy(() => import("./pages/Rooms"));
+const Account = lazy(() => import("./pages/Account"));
+const RoomDetail = lazy(() => import("./pages/RoomDetail"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Reservations = lazy(() => import("./pages/Reservations"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const Favorites = lazy(() => import("./pages/Favorites"));
+const BookAStay = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.BookAStay }))
+);
+const Careers = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Careers }))
+);
+const Cancellation = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Cancellation }))
+);
+const FAQ = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.FAQ }))
+);
+const Gallery = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Gallery }))
+);
+const Offers = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Offers }))
+);
+const Privacy = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Privacy }))
+);
+const Reviews = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Reviews }))
+);
+const Terms = lazy(() =>
+  import("./pages/FooterPages").then((pages) => ({ default: pages.Terms }))
+);
 
 
 const App = () => {
@@ -47,7 +74,21 @@ const App = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Routes location={location}>
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  style={{
+                    minHeight: "50vh",
+                    display: "grid",
+                    placeItems: "center",
+                  }}
+                >
+                  Loading page…
+                </div>
+              }
+            >
+              <Routes location={location}>
             <Route path='/' element={<Home />}></Route>
             <Route path='/home' element={<Navigate to="/" replace />} />
             <Route path='*' element={<div style={{ padding: '4rem', textAlign: 'center', fontSize: '70px', fontFamily: 'Arial', fontWeight: 'bolder', color: 'goldenrod' }}>Page not found</div>} />
@@ -63,7 +104,17 @@ const App = () => {
             <Route path='/contact' element={<Contact/>}></Route>
             <Route path='/account' element={<Account/>}></Route>
             <Route path='/favorites' element={<Favorites/>}></Route>
-            </Routes>
+            <Route path='/booking' element={<BookAStay />} />
+            <Route path='/gallery' element={<Gallery />} />
+            <Route path='/offers' element={<Offers />} />
+            <Route path='/careers' element={<Careers />} />
+            <Route path='/reviews' element={<Reviews />} />
+            <Route path='/faq' element={<FAQ />} />
+            <Route path='/privacy' element={<Privacy />} />
+            <Route path='/terms' element={<Terms />} />
+            <Route path='/cancellation' element={<Cancellation />} />
+              </Routes>
+            </Suspense>
           </motion.div>
         </AnimatePresence>
        </main>

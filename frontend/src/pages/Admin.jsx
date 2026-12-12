@@ -100,7 +100,13 @@ const NAVIGATION = [
     { id: "newsletter", label: "Newsletter", icon: Newspaper },
 ];
 
-const STATUS_COLORS = ["#a88754", "#25241f", "#7d8d70", "#b45b55", "#8b8790"];
+const STATUS_COLORS = {
+    PENDING: "#a88754",
+    CONFIRMED: "#66836a",
+    CANCELLED: "#b45b55",
+    COMPLETED: "#25241f",
+};
+const CHART_PERIODS = [7, 30];
 
 const SECTION_LOADERS = {
     rooms: getManagedRooms,
@@ -174,6 +180,49 @@ function formatCurrency(value) {
         currency: "USD",
         maximumFractionDigits: 0,
     }).format(Number(value) || 0);
+}
+
+function formatCompactCurrency(value) {
+    return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        notation: "compact",
+        maximumFractionDigits: 1,
+    }).format(Number(value) || 0);
+}
+
+function formatChartDate(value, includeYear = false) {
+    const date = new Date(`${value}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return String(value);
+
+    return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        ...(includeYear ? { year: "numeric" } : {}),
+        timeZone: "UTC",
+    }).format(date);
+}
+
+function buildDailySeries(rows, days) {
+    const totalsByDate = new Map(
+        (Array.isArray(rows) ? rows : []).map((row) => [
+            String(row.date),
+            Number(row.value ?? row.total) || 0,
+        ]),
+    );
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+
+    return Array.from({ length: days }, (_, index) => {
+        const date = new Date(today);
+        date.setUTCDate(today.getUTCDate() - days + index + 1);
+        const dateKey = date.toISOString().slice(0, 10);
+
+        return {
+            date: dateKey,
+            value: totalsByDate.get(dateKey) || 0,
+        };
+    });
 }
 
 function formatDate(value) {
@@ -340,6 +389,20 @@ export default function Admin({ theme, onThemeChange }) {
 
     const [dashboard, setDashboard] = useState(null);
     const [loadingDashboard, setLoadingDashboard] = useState(true);
+    const [chartPeriod, setChartPeriod] = useState(30);
+    const revenueChartData = useMemo(
+        () => buildDailySeries(dashboard?.daily_revenue, chartPeriod),
+        [dashboard?.daily_revenue, chartPeriod],
+    );
+    const customerChartData = useMemo(
+        () => buildDailySeries(dashboard?.customer_growth, chartPeriod),
+        [dashboard?.customer_growth, chartPeriod],
+    );
+    const reservationStatusData = dashboard?.reservations_by_status || [];
+    const totalStatusReservations = reservationStatusData.reduce(
+        (total, entry) => total + Number(entry.count || 0),
+        0,
+    );
 
     /* ---------------- DATA ---------------- */
 
@@ -1474,12 +1537,41 @@ export default function Admin({ theme, onThemeChange }) {
 
                                     {/* CHARTS */}
 
+                                    <div className="admin-chart-toolbar">
+                                        <p>
+                                            Daily revenue and new customers
+                                        </p>
+                                        <div
+                                            className="admin-chart-period"
+                                            role="group"
+                                            aria-label="Daily chart date range"
+                                        >
+                                            {CHART_PERIODS.map((period) => (
+                                                <button
+                                                    type="button"
+                                                    key={period}
+                                                    aria-pressed={
+                                                        chartPeriod === period
+                                                    }
+                                                    onClick={() =>
+                                                        setChartPeriod(period)
+                                                    }
+                                                >
+                                                    {period} days
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
                                     <div className="admin-chart-grid">
                                         <article className="admin-chart-card wide">
                                             <div className="admin-card-heading">
                                                 <div>
                                                     <span>PERFORMANCE</span>
                                                     <h2>Revenue analytics</h2>
+                                                    <p className="admin-chart-description">
+                                                        Paid revenue per day
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -1489,10 +1581,13 @@ export default function Admin({ theme, onThemeChange }) {
                                                     height="100%"
                                                 >
                                                     <AreaChart
-                                                        data={
-                                                            dashboard?.daily_revenue ||
-                                                            []
-                                                        }
+                                                        data={revenueChartData}
+                                                        margin={{
+                                                            top: 8,
+                                                            right: 12,
+                                                            left: 4,
+                                                            bottom: 0,
+                                                        }}
                                                     >
                                                         <defs>
                                                             <linearGradient
@@ -1516,38 +1611,75 @@ export default function Admin({ theme, onThemeChange }) {
                                                         </defs>
 
                                                         <CartesianGrid
-                                                            stroke="#ebe6dc"
+                                                            stroke="var(--admin-border)"
+                                                            strokeDasharray="3 5"
                                                             vertical={false}
                                                         />
 
                                                         <XAxis
                                                             dataKey="date"
+                                                            axisLine={false}
+                                                            tickLine={false}
+                                                            minTickGap={28}
+                                                            interval="preserveStartEnd"
                                                             tick={{
                                                                 fontSize: 10,
+                                                                fill: "#858176",
                                                             }}
-                                                            tickFormatter={(
-                                                                value,
-                                                            ) =>
-                                                                String(
-                                                                    value,
-                                                                ).slice(5)
-                                                            }
+                                                            tickFormatter={formatChartDate}
                                                         />
 
                                                         <YAxis
+                                                            width={70}
+                                                            axisLine={false}
+                                                            tickLine={false}
                                                             tick={{
                                                                 fontSize: 10,
+                                                                fill: "#858176",
                                                             }}
+                                                            tickFormatter={formatCompactCurrency}
                                                         />
 
-                                                        <Tooltip />
+                                                        <Tooltip
+                                                            labelFormatter={(value) =>
+                                                                formatChartDate(
+                                                                    value,
+                                                                    true,
+                                                                )
+                                                            }
+                                                            formatter={(value) => [
+                                                                formatCurrency(value),
+                                                                "Revenue",
+                                                            ]}
+                                                            cursor={{
+                                                                strokeDasharray:
+                                                                    "4 4",
+                                                            }}
+                                                            contentStyle={{
+                                                                border: "1px solid var(--admin-border)",
+                                                                borderRadius: 2,
+                                                                boxShadow:
+                                                                    "0 8px 24px rgba(37, 36, 31, .12)",
+                                                                fontFamily:
+                                                                    "DM Sans, sans-serif",
+                                                                fontSize: 12,
+                                                            }}
+                                                        />
 
                                                         <Area
                                                             type="monotone"
                                                             dataKey="value"
                                                             stroke="#a88754"
                                                             fill="url(#revenueFill)"
-                                                            strokeWidth={2}
+                                                            strokeWidth={2.5}
+                                                            dot={false}
+                                                            activeDot={{
+                                                                r: 5,
+                                                                strokeWidth: 0,
+                                                            }}
+                                                            isAnimationActive={
+                                                                false
+                                                            }
                                                         />
                                                     </AreaChart>
                                                 </ResponsiveContainer>
@@ -1559,6 +1691,9 @@ export default function Admin({ theme, onThemeChange }) {
                                                 <div>
                                                     <span>GUESTS</span>
                                                     <h2>Customer growth</h2>
+                                                    <p className="admin-chart-description">
+                                                        New registrations per day
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -1568,47 +1703,86 @@ export default function Admin({ theme, onThemeChange }) {
                                                     height="100%"
                                                 >
                                                     <BarChart
-                                                        data={
-                                                            dashboard?.customer_growth ||
-                                                            []
-                                                        }
+                                                        data={customerChartData}
+                                                        margin={{
+                                                            top: 8,
+                                                            right: 8,
+                                                            left: 0,
+                                                            bottom: 0,
+                                                        }}
                                                     >
                                                         <CartesianGrid
-                                                            stroke="#ebe6dc"
+                                                            stroke="var(--admin-border)"
+                                                            strokeDasharray="3 5"
                                                             vertical={false}
                                                         />
 
                                                         <XAxis
                                                             dataKey="date"
+                                                            axisLine={false}
+                                                            tickLine={false}
+                                                            minTickGap={22}
+                                                            interval="preserveStartEnd"
                                                             tick={{
                                                                 fontSize: 9,
+                                                                fill: "#858176",
                                                             }}
-                                                            tickFormatter={(
-                                                                value,
-                                                            ) =>
-                                                                String(
-                                                                    value,
-                                                                ).slice(5)
-                                                            }
+                                                            tickFormatter={formatChartDate}
                                                         />
 
                                                         <YAxis
+                                                            width={34}
+                                                            axisLine={false}
+                                                            tickLine={false}
                                                             tick={{
                                                                 fontSize: 10,
+                                                                fill: "#858176",
                                                             }}
                                                             allowDecimals={
                                                                 false
                                                             }
                                                         />
 
-                                                        <Tooltip />
+                                                        <Tooltip
+                                                            labelFormatter={(value) =>
+                                                                formatChartDate(
+                                                                    value,
+                                                                    true,
+                                                                )
+                                                            }
+                                                            formatter={(value) => [
+                                                                `${Number(value)} ${
+                                                                    Number(value) ===
+                                                                    1
+                                                                        ? "customer"
+                                                                        : "customers"
+                                                                }`,
+                                                                "New registrations",
+                                                            ]}
+                                                            cursor={{
+                                                                fill: "rgba(168, 135, 84, .08)",
+                                                            }}
+                                                            contentStyle={{
+                                                                border: "1px solid var(--admin-border)",
+                                                                borderRadius: 2,
+                                                                boxShadow:
+                                                                    "0 8px 24px rgba(37, 36, 31, .12)",
+                                                                fontFamily:
+                                                                    "DM Sans, sans-serif",
+                                                                fontSize: 12,
+                                                            }}
+                                                        />
 
                                                         <Bar
                                                             dataKey="value"
-                                                            fill="#25241f"
+                                                            fill="#a88754"
+                                                            maxBarSize={18}
                                                             radius={[
-                                                                3, 3, 0, 0,
+                                                                4, 4, 0, 0,
                                                             ]}
+                                                            isAnimationActive={
+                                                                false
+                                                            }
                                                         />
                                                     </BarChart>
                                                 </ResponsiveContainer>
@@ -1620,51 +1794,142 @@ export default function Admin({ theme, onThemeChange }) {
                                                 <div>
                                                     <span>RESERVATIONS</span>
                                                     <h2>Status distribution</h2>
+                                                    <p className="admin-chart-description">
+                                                        All reservations
+                                                    </p>
                                                 </div>
                                             </div>
 
-                                            <div className="admin-chart">
-                                                <ResponsiveContainer
-                                                    width="100%"
-                                                    height="100%"
-                                                >
-                                                    <PieChart>
-                                                        <Pie
-                                                            data={
-                                                                dashboard?.reservations_by_status ||
-                                                                []
-                                                            }
-                                                            dataKey="count"
-                                                            nameKey="status"
-                                                            innerRadius={58}
-                                                            outerRadius={82}
-                                                        >
-                                                            {(
-                                                                dashboard?.reservations_by_status ||
-                                                                []
-                                                            ).map(
-                                                                (
-                                                                    entry,
-                                                                    index,
-                                                                ) => (
-                                                                    <Cell
-                                                                        key={
-                                                                            entry.status
+                                            <div className="admin-status-chart">
+                                                {reservationStatusData.length ? (
+                                                    <>
+                                                        <div className="admin-status-donut">
+                                                            <ResponsiveContainer
+                                                                width="100%"
+                                                                height="100%"
+                                                            >
+                                                                <PieChart>
+                                                                    <Pie
+                                                                        data={reservationStatusData}
+                                                                        dataKey="count"
+                                                                        nameKey="status"
+                                                                        innerRadius="62%"
+                                                                        outerRadius="84%"
+                                                                        paddingAngle={2}
+                                                                        stroke="#ffffff"
+                                                                        strokeWidth={3}
+                                                                        isAnimationActive={
+                                                                            false
                                                                         }
-                                                                        fill={
-                                                                            STATUS_COLORS[
-                                                                                index %
-                                                                                    STATUS_COLORS.length
-                                                                            ]
-                                                                        }
+                                                                    >
+                                                                        {reservationStatusData.map(
+                                                                            (
+                                                                                entry,
+                                                                            ) => (
+                                                                                <Cell
+                                                                                    key={
+                                                                                        entry.status
+                                                                                    }
+                                                                                    fill={
+                                                                                        STATUS_COLORS[
+                                                                                            entry.status
+                                                                                        ] ||
+                                                                                        "#8b8790"
+                                                                                    }
+                                                                                />
+                                                                            ),
+                                                                        )}
+                                                                    </Pie>
+                                                                    <Tooltip
+                                                                        formatter={(
+                                                                            value,
+                                                                        ) => [
+                                                                            value,
+                                                                            "Reservations",
+                                                                        ]}
+                                                                        contentStyle={{
+                                                                            border: "1px solid var(--admin-border)",
+                                                                            borderRadius: 2,
+                                                                            boxShadow:
+                                                                                "0 8px 24px rgba(37, 36, 31, .12)",
+                                                                            fontFamily:
+                                                                                "DM Sans, sans-serif",
+                                                                            fontSize: 12,
+                                                                        }}
                                                                     />
-                                                                ),
-                                                            )}
-                                                        </Pie>
+                                                                </PieChart>
+                                                            </ResponsiveContainer>
+                                                            <div className="admin-status-center">
+                                                                <strong>
+                                                                    {totalStatusReservations.toLocaleString(
+                                                                        "en-US",
+                                                                    )}
+                                                                </strong>
+                                                                <span>
+                                                                    reservations
+                                                                </span>
+                                                            </div>
+                                                        </div>
 
-                                                        <Tooltip />
-                                                    </PieChart>
-                                                </ResponsiveContainer>
+                                                        <ul className="admin-status-legend">
+                                                            {reservationStatusData.map(
+                                                                (entry) => {
+                                                                    const count =
+                                                                        Number(
+                                                                            entry.count,
+                                                                        ) || 0;
+                                                                    const percent =
+                                                                        totalStatusReservations
+                                                                            ? Math.round(
+                                                                                  (count /
+                                                                                      totalStatusReservations) *
+                                                                                      100,
+                                                                              )
+                                                                            : 0;
+                                                                    const color =
+                                                                        STATUS_COLORS[
+                                                                            entry.status
+                                                                        ] ||
+                                                                        "#8b8790";
+
+                                                                    return (
+                                                                        <li
+                                                                            key={
+                                                                                entry.status
+                                                                            }
+                                                                        >
+                                                                            <span
+                                                                                className="admin-status-dot"
+                                                                                style={{
+                                                                                    backgroundColor:
+                                                                                        color,
+                                                                                }}
+                                                                            />
+                                                                            <span className="admin-status-label">
+                                                                                {entry.status.toLowerCase()}
+                                                                            </span>
+                                                                            <strong>
+                                                                                {count.toLocaleString(
+                                                                                    "en-US",
+                                                                                )}
+                                                                            </strong>
+                                                                            <small>
+                                                                                {percent}%
+                                                                            </small>
+                                                                        </li>
+                                                                    );
+                                                                },
+                                                            )}
+                                                        </ul>
+                                                    </>
+                                                ) : (
+                                                    <p className="admin-chart-empty">
+                                                        Reservation data will
+                                                        appear here when the
+                                                        first booking is
+                                                        created.
+                                                    </p>
+                                                )}
                                             </div>
                                         </article>
                                     </div>

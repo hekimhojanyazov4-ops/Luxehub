@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from django.db.models import Avg
 
 from .models import (
     Favourite,
@@ -115,10 +116,12 @@ class RoomSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def get_average_rating(self, obj):
-        reviews = list(obj.reviews.all())
-        if not reviews:
-            return None
-        return round(sum(r.stars for r in reviews) / len(reviews), 1)
+        if hasattr(obj, "_average_rating"):
+            average = obj._average_rating
+        else:
+            average = obj.reviews.aggregate(average=Avg("stars"))["average"]
+
+        return round(float(average), 1) if average is not None else None
 
     def validate(self, attrs):
         price = attrs.get("price_per_night", getattr(self.instance, "price_per_night", None))

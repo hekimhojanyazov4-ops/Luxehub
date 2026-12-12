@@ -1,0 +1,430 @@
+.footer-info-page {
+    --info-bg: #f5f2ec;
+    --info-surface: #fff;
+    --info-text: #25241f;
+    --info-muted: #77766f;
+    --info-border: #e6e1d7;
+    --info-accent: #ad8b55;
+    min-height: 65vh;
+    padding-bottom: 90px;
+    background: var(--info-bg);
+    color: var(--info-text);
+}
+
+.footer-info-hero {
+    min-height: 330px;
+    display: grid;
+    place-items: center;
+    padding: 70px 24px;
+    color: #fff;
+    text-align: center;
+    background:
+        linear-gradient(90deg, rgba(20, 20, 18, .78), rgba(20, 20, 18, .56)),
+        url("../assets/hotel/heroBg.jpg") center 48% / cover;
+}
+
+.footer-info-hero-inner {
+    width: min(760px, 100%);
+}
+
+.footer-info-eyebrow {
+    display: block;
+    margin-bottom: 17px;
+    color: var(--info-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+}
+
+.footer-info-hero .footer-info-eyebrow {
+    color: #e0c591;
+}
+
+.footer-info-hero h1 {
+    margin: 0;
+    font: 500 clamp(38px, 6vw, 66px)/1.1 "Playfair Display", Georgia, serif;
+    letter-spacing: -1.5px;
+}
+
+.footer-info-hero h1 em {
+    color: #e0c591;
+    font-weight: 500;
+}
+
+.footer-info-hero p {
+    max-width: 610px;
+    margin: 20px auto 0;
+    color: rgba(255, 255, 255, .82);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.footer-info-content {
+    width: min(1100px, calc(100% - 40px));
+    margin: 50px auto 0;
+}
+
+.footer-info-grid,
+.footer-offer-grid,
+.footer-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.footer-info-panel,
+.footer-review-card,
+.footer-offer-card {
+    border: 1px solid var(--info-border);
+    background: var(--info-surface);
+    box-shadow: 0 14px 40px rgba(37, 36, 31, .045);
+}
+
+.footer-info-panel {
+    padding: clamp(24px, 4vw, 38px);
+}
+
+.footer-info-panel h2,
+.footer-offer-copy h2 {
+    margin: 0 0 16px;
+    font: 500 25px/1.3 "Playfair Display", Georgia, serif;
+}
+
+.footer-info-panel p,
+.footer-policy-list li {
+    color: var(--info-muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.footer-info-panel p + p {
+    margin-top: 12px;
+}
+
+.footer-info-panel ul,
+.footer-info-steps {
+    display: grid;
+    gap: 10px;
+    margin: 15px 0 0;
+    padding-left: 20px;
+}
+
+.footer-info-panel li,
+.footer-info-steps li {
+    padding-left: 4px;
+    color: var(--info-muted);
+    font-size: 14px;
+    line-height: 1.8;
+    list-style: disc;
+}
+
+.footer-info-steps li {
+    list-style: decimal;
+}
+
+.footer-booking-form {
+    display: grid;
+    gap: 18px;
+}
+
+.footer-booking-form label {
+    display: grid;
+    gap: 8px;
+    color: var(--info-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.footer-booking-form label span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-booking-form label span svg {
+    color: var(--info-accent);
+}
+
+.footer-booking-form input,
+.footer-booking-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid var(--info-border);
+    border-radius: 0;
+    background: var(--info-surface);
+    color: var(--info-text);
+    font: inherit;
+}
+
+.footer-info-button {
+    width: fit-content;
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 0 18px;
+    border: 1px solid #25241f;
+    background: #25241f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.footer-info-button:hover {
+    transform: translateY(-2px);
+    background: var(--info-accent);
+    border-color: var(--info-accent);
+    color: #fff;
+}
+
+.footer-info-error,
+.footer-info-state {
+    padding: 18px;
+    border: 1px solid var(--info-border);
+    background: var(--info-surface);
+    color: var(--info-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.footer-info-error {
+    border-left: 3px solid #b94343;
+    color: #a93636;
+}
+
+.footer-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.footer-gallery-card,
+.footer-offer-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    background: #272722;
+}
+
+.footer-gallery-card {
+    aspect-ratio: 4 / 3;
+}
+
+.footer-gallery-card img,
+.footer-offer-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .45s ease;
+}
+
+.footer-gallery-card:hover img,
+.footer-offer-image:hover img {
+    transform: scale(1.04);
+}
+
+.footer-gallery-card span {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 34px 16px 15px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .74));
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.footer-offer-card {
+    overflow: hidden;
+}
+
+.footer-offer-image {
+    height: 230px;
+}
+
+.footer-offer-image > span {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 8px 11px;
+    background: #ad8b55;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.footer-offer-copy {
+    padding: 24px;
+}
+
+.footer-offer-copy h2 {
+    margin-bottom: 12px;
+}
+
+.footer-offer-copy > p:not(.footer-info-eyebrow) {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    color: var(--info-muted);
+    font-size: 12px;
+}
+
+.footer-offer-copy strong {
+    color: var(--info-text);
+    font-size: 18px;
+}
+
+.footer-offer-copy del {
+    color: #98958c;
+}
+
+.footer-review-card {
+    padding: 28px;
+}
+
+.footer-review-stars {
+    margin: 0 0 15px;
+    color: #b48b48;
+    letter-spacing: 3px;
+}
+
+.footer-review-stars span {
+    color: #d7d2c8;
+}
+
+.footer-review-card blockquote {
+    margin: 0;
+    color: var(--info-text);
+    font: 500 18px/1.7 "Playfair Display", Georgia, serif;
+    overflow-wrap: anywhere;
+}
+
+.footer-review-guest {
+    margin: 22px 0 4px;
+    color: var(--info-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.footer-review-card time {
+    color: var(--info-muted);
+    font-size: 11px;
+}
+
+.footer-faq-list,
+.footer-policy-list {
+    display: grid;
+    gap: 14px;
+}
+
+.footer-faq-item {
+    padding: 22px 26px;
+    border: 1px solid var(--info-border);
+    background: var(--info-surface);
+}
+
+.footer-faq-item summary {
+    color: var(--info-text);
+    font: 500 19px/1.4 "Playfair Display", Georgia, serif;
+    cursor: pointer;
+}
+
+.footer-faq-item p {
+    max-width: 850px;
+    margin: 15px 0 0;
+    color: var(--info-muted);
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.footer-info-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 28px;
+    padding: 24px 28px;
+    border: 1px solid var(--info-border);
+    background: var(--info-surface);
+}
+
+.footer-info-cta > p {
+    margin: 0;
+    color: var(--info-text);
+    font: 500 19px "Playfair Display", Georgia, serif;
+}
+
+.footer-policy-list .footer-info-panel {
+    padding: 28px;
+}
+
+@media (max-width: 760px) {
+    .footer-info-hero {
+        min-height: 280px;
+        padding: 55px 20px;
+    }
+
+    .footer-info-content {
+        width: min(100% - 28px, 600px);
+        margin-top: 28px;
+    }
+
+    .footer-info-grid,
+    .footer-offer-grid,
+    .footer-review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .footer-gallery-card span {
+        padding: 28px 10px 10px;
+        font-size: 10px;
+    }
+
+    .footer-info-page {
+        padding-bottom: 55px;
+    }
+}
+
+@media (max-width: 420px) {
+    .footer-gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-info-cta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+[data-theme="dark"] .footer-info-page {
+    --info-bg: var(--theme-page);
+    --info-surface: var(--theme-surface);
+    --info-text: var(--theme-text);
+    --info-muted: var(--theme-muted);
+    --info-border: var(--theme-border);
+    --info-accent: #d1b27b;
+}
+
+[data-theme="dark"] .footer-info-button {
+    border-color: var(--info-accent);
+    background: var(--info-accent);
+    color: #171714;
+}
+
+[data-theme="dark"] .footer-info-button:hover {
+    background: #e0c591;
+    border-color: #e0c591;
+}

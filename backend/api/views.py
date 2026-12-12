@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core import signing
 from django.db import models, transaction
 from django.db.models.deletion import ProtectedError
-from django.db.models import Count, Sum
+from django.db.models import Avg, Count, Prefetch, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.utils import timezone
 from datetime import timedelta
@@ -43,6 +43,12 @@ from .services import (
 from .views_auth import MyTokenObtainPairSerializer
 
 User = get_user_model()
+
+
+def _room_detail_queryset():
+    return Room.objects.annotate(
+        _average_rating=Avg("reviews__stars")
+    ).prefetch_related("images").order_by("number")
 
 
 def _bulk_delete(request, queryset, label):
@@ -466,7 +472,7 @@ class RoomViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
     bulk_delete_label = "room"
 
     def get_queryset(self):
-        qs = Room.objects.all().prefetch_related("images", "reviews")
+        qs = _room_detail_queryset()
 
         user = self.request.user
         staff = bool(user and user.is_authenticated and user.is_staff_role)
@@ -541,7 +547,9 @@ class ReservationViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Reservation.objects.select_related("room", "user")
+        qs = Reservation.objects.select_related("user").prefetch_related(
+            Prefetch("room", queryset=_room_detail_queryset())
+        )
         mine_only = self.request.query_params.get("mine", "").lower() in {
             "1",
             "true",
@@ -615,7 +623,9 @@ class FavouriteViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Favourite.objects.filter(user=self.request.user).select_related("room")
+        return Favourite.objects.filter(user=self.request.user).prefetch_related(
+            Prefetch("room", queryset=_room_detail_queryset())
+        )
 
 
 # ---------------------------------------------------------------------
