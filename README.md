@@ -12,10 +12,16 @@ Django REST Framework API.
    Set `DEBUG=True` for local development. For deployment, set `DEBUG=False`,
    `ALLOWED_HOSTS` to a comma-separated list of backend hostnames, and
    `CORS_ALLOWED_ORIGINS` to a comma-separated list of frontend origins.
-   For account verification and contact message delivery, also configure
-   `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`,
-   `CONTACT_RECEIVER_EMAIL`, and (when deployed) `FRONTEND_BASE_URL`.
-   Gmail SMTP requires an app password when two-step verification is enabled.
+   Use `backend/.env.example` as a reference and add any missing values to
+   `backend/.env` without replacing your existing database settings.
+   Gmail SMTP uses `smtp.gmail.com:587` with TLS. Set `EMAIL_HOST_USER` to the
+   sending Gmail address and `EMAIL_HOST_PASSWORD` to a Google App Password
+   (not the Gmail account password); Google requires 2-Step Verification to
+   create an App Password. Set `DEFAULT_FROM_EMAIL` to that same Gmail address
+   and `CONTACT_RECEIVER_EMAIL` to the inbox that should receive contact forms.
+   Keep `backend/.env` private and never commit it. For deployment, set
+   `FRONTEND_BASE_URL` to the public frontend origin so verification links open
+   the deployed site.
 2. From `backend`, activate the project's Python environment and run database
    migrations and the API:
 

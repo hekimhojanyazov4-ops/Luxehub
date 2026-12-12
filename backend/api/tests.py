@@ -1,9 +1,10 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.core.mail import EmailMessage
 from django.utils import timezone
 from django.core import signing
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -16,7 +17,42 @@ from .models import (
     Room,
     User,
 )
-from .services import EMAIL_VERIFICATION_SALT
+from .services import EMAIL_VERIFICATION_SALT, EmailDeliveryError, _send_email
+
+
+class SmtpEmailConfigurationTests(SimpleTestCase):
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+        EMAIL_HOST_USER="",
+        EMAIL_HOST_PASSWORD="",
+    )
+    def test_smtp_email_fails_clearly_without_gmail_credentials(self):
+        email = EmailMessage(
+            subject="Test",
+            body="Test",
+            from_email="sender@gmail.com",
+            to=["recipient@example.com"],
+        )
+
+        with self.assertRaisesRegex(
+            EmailDeliveryError, "EMAIL_HOST_USER and EMAIL_HOST_PASSWORD"
+        ):
+            _send_email(email)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_HOST_USER="",
+        EMAIL_HOST_PASSWORD="",
+    )
+    def test_non_smtp_email_backend_does_not_require_smtp_credentials(self):
+        email = EmailMessage(
+            subject="Test",
+            body="Test",
+            from_email="sender@example.com",
+            to=["recipient@example.com"],
+        )
+
+        self.assertIsNone(_send_email(email))
 
 
 class TokenLoginTests(APITestCase):

@@ -14,6 +14,15 @@ class EmailDeliveryError(Exception):
 
 
 def _send_email(email):
+    if (
+        settings.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+        and (not settings.EMAIL_HOST_USER or not settings.EMAIL_HOST_PASSWORD)
+    ):
+        raise EmailDeliveryError(
+            "SMTP is not configured. Set EMAIL_HOST_USER and "
+            "EMAIL_HOST_PASSWORD in backend/.env."
+        )
+
     if not email.from_email:
         raise EmailDeliveryError(
             "Email delivery is not configured. Set DEFAULT_FROM_EMAIL or EMAIL_HOST_USER."

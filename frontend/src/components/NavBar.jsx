@@ -3,7 +3,6 @@ import "../css/NavBar.css";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
-import logo from '../assets/logo.png'
 import {
     FiBook,
     FiCalendar,
