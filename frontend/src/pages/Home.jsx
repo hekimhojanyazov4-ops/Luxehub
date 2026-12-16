@@ -74,6 +74,29 @@ const experiences = [
     },
 ];
 
+const heroMessages = [
+    {
+        id: 1,
+        title: "A stay designed around you.",
+        description: "Enjoy comfort, elegance and thoughtful hospitality.",
+    },
+    {
+        id: 2,
+        title: "Make every moment count.",
+        description: "Discover spaces made for unforgettable experiences.",
+    },
+    {
+        id: 3,
+        title: "Your comfort comes first.",
+        description: "Every detail is considered, so you can simply relax.",
+    },
+    {
+        id: 4,
+        title: "A better way to stay.",
+        description: "Find your place to unwind and feel at home.",
+    },
+];
+
 const testimonials = [
     {
         quote: "An exceptional experience from the first moment. Every detail made the stay feel special.",
@@ -314,6 +337,116 @@ function BookingForm() {
 }
 
 /* =========================================
+   HERO MINI TEXT CAROUSEL
+========================================= */
+
+function HeroTextCarousel() {
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+
+    const reduceMotion = useReducedMotion();
+    const activeMessage = heroMessages[activeIndex];
+
+    const next = useCallback(() => {
+        setActiveIndex((current) => (current + 1) % heroMessages.length);
+    }, []);
+
+    const previous = useCallback(() => {
+        setActiveIndex(
+            (current) =>
+                (current - 1 + heroMessages.length) % heroMessages.length,
+        );
+    }, []);
+
+    useEffect(() => {
+        if (paused || reduceMotion) return undefined;
+
+        const timer = window.setInterval(next, 4500);
+
+        return () => window.clearInterval(timer);
+    }, [paused, reduceMotion, next]);
+
+    return (
+        <div
+            className="hero-mini-carousel"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            aria-label="LuxeHub highlights"
+        >
+            <div className="hero-mini-carousel-content">
+                <span className="hero-mini-indicator">
+                    <span />A LITTLE MORE TO DISCOVER
+                </span>
+
+                <div className="hero-mini-text">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={activeMessage.id}
+                            initial={
+                                reduceMotion ? false : { opacity: 0, y: 12 }
+                            }
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={
+                                reduceMotion
+                                    ? undefined
+                                    : { opacity: 0, y: -12 }
+                            }
+                            transition={{
+                                duration: 0.4,
+                                ease: easeOut,
+                            }}
+                        >
+                            <h3>{activeMessage.title}</h3>
+                            <p>{activeMessage.description}</p>
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
+            </div>
+
+            <div className="hero-mini-controls">
+                <span className="hero-mini-counter">
+                    0{activeIndex + 1}
+                    <span>/</span>0{heroMessages.length}
+                </span>
+
+                <div className="hero-mini-arrows">
+                    <button
+                        type="button"
+                        onClick={previous}
+                        aria-label="Previous highlight"
+                    >
+                        <FiChevronLeft />
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={next}
+                        aria-label="Next highlight"
+                    >
+                        <FiChevronRight />
+                    </button>
+                </div>
+            </div>
+
+            <div className="hero-mini-progress">
+                {heroMessages.map((message, index) => (
+                    <button
+                        key={message.id}
+                        type="button"
+                        className={activeIndex === index ? "active" : ""}
+                        onClick={() => setActiveIndex(index)}
+                        aria-label={`Show highlight ${index + 1}`}
+                        aria-current={
+                            activeIndex === index ? "true" : undefined
+                        }
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/* =========================================
    PREMIUM 3D EXPERIENCE CAROUSEL
 ========================================= */
 
@@ -331,9 +464,7 @@ function ExperienceCarousel() {
     const goTo = useCallback(
         (index) => {
             setDirection(index > activeIndex ? 1 : -1);
-
             setActiveIndex((index + experiences.length) % experiences.length);
-
             setTilt({ x: 0, y: 0 });
         },
         [activeIndex],
@@ -341,24 +472,18 @@ function ExperienceCarousel() {
 
     const next = useCallback(() => {
         setDirection(1);
-
         setActiveIndex((current) => (current + 1) % experiences.length);
-
         setTilt({ x: 0, y: 0 });
     }, []);
 
     const previous = useCallback(() => {
         setDirection(-1);
-
         setActiveIndex(
             (current) =>
                 (current - 1 + experiences.length) % experiences.length,
         );
-
         setTilt({ x: 0, y: 0 });
     }, []);
-
-    /* AUTOPLAY */
 
     useEffect(() => {
         if (paused || reduceMotion) return undefined;
@@ -368,19 +493,10 @@ function ExperienceCarousel() {
         return () => window.clearInterval(timer);
     }, [paused, reduceMotion, next]);
 
-    /* KEYBOARD NAVIGATION */
-
     const handleKeyDown = (event) => {
-        if (event.key === "ArrowRight") {
-            next();
-        }
-
-        if (event.key === "ArrowLeft") {
-            previous();
-        }
+        if (event.key === "ArrowRight") next();
+        if (event.key === "ArrowLeft") previous();
     };
-
-    /* DESKTOP 3D POINTER EFFECT */
 
     const handleImagePointer = (event) => {
         if (reduceMotion || window.matchMedia("(pointer: coarse)").matches) {
@@ -400,8 +516,6 @@ function ExperienceCarousel() {
 
     const resetTilt = () => setTilt({ x: 0, y: 0 });
 
-    /* MOBILE TOUCH SWIPE */
-
     const handleTouchStart = (event) => {
         touchStartX.current = event.touches[0].clientX;
     };
@@ -413,11 +527,8 @@ function ExperienceCarousel() {
             touchStartX.current - event.changedTouches[0].clientX;
 
         if (Math.abs(difference) > 55) {
-            if (difference > 0) {
-                next();
-            } else {
-                previous();
-            }
+            if (difference > 0) next();
+            else previous();
         }
 
         touchStartX.current = null;
@@ -482,8 +593,6 @@ function ExperienceCarousel() {
                             ease: easeOut,
                         }}
                     >
-                        {/* IMAGE */}
-
                         <motion.div
                             className="experience-image-wrap"
                             onPointerMove={handleImagePointer}
@@ -497,9 +606,7 @@ function ExperienceCarousel() {
                                 stiffness: 120,
                                 damping: 18,
                             }}
-                            style={{
-                                transformStyle: "preserve-3d",
-                            }}
+                            style={{ transformStyle: "preserve-3d" }}
                         >
                             <motion.img
                                 key={activeExperience.image}
@@ -529,8 +636,6 @@ function ExperienceCarousel() {
                                 <FiArrowRight />
                             </div>
                         </motion.div>
-
-                        {/* CONTENT */}
 
                         <motion.div
                             className="experience-content"
@@ -571,8 +676,6 @@ function ExperienceCarousel() {
                     </motion.article>
                 </AnimatePresence>
             </div>
-
-            {/* CONTROLS */}
 
             <div className="carousel-controls">
                 <span className="carousel-counter">
@@ -622,8 +725,6 @@ function ExperienceCarousel() {
                     </motion.button>
                 </div>
             </div>
-
-            {/* AUTOPLAY INDICATOR */}
 
             <div
                 className={`carousel-progress ${
@@ -708,7 +809,6 @@ function Testimonials() {
                     }}
                 >
                     <blockquote>“{testimonial.quote}”</blockquote>
-
                     <h4>{testimonial.author}</h4>
                     <p>{testimonial.location}</p>
                 </motion.div>
@@ -856,6 +956,11 @@ export default function Home() {
                         <motion.div className="hero-location" variants={fadeUp}>
                             <FiMapPin />
                             <span>AN EXPERIENCE BEYOND EXPECTATIONS</span>
+                        </motion.div>
+
+                        {/* NEW MINI TEXT CAROUSEL */}
+                        <motion.div variants={fadeUp}>
+                            <HeroTextCarousel />
                         </motion.div>
                     </motion.div>
 
