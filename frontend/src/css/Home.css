@@ -2736,3 +2736,258 @@ html {
 
 
 
+
+/* =========================================
+   FULL WIDTH HERO TEXT CAROUSEL
+========================================= */
+
+.hero-text-carousel-wrapper {
+    width: 100%;
+    max-width: 100%;
+}
+
+.hero-text-carousel {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 30px;
+    padding: 23px 25px 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: 2px solid #c5a477;
+
+    background: rgba(255, 255, 255, 0.055);
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.hero-text-carousel-top,
+.hero-text-carousel-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.hero-text-carousel-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.hero-text-status-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #c5a477;
+    box-shadow: 0 0 10px rgba(197, 164, 119, 0.65);
+}
+
+.hero-text-counter {
+    color: #c5a477;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+}
+
+.hero-text-counter span {
+    margin: 0 6px;
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-text-carousel-content {
+    position: relative;
+    width: 100%;
+    min-height: 150px;
+    margin-top: 23px;
+}
+
+.hero-text-slide {
+    width: 100%;
+}
+
+.hero-text-category {
+    display: block;
+    margin-bottom: 10px;
+
+    color: #c5a477;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.hero-text-slide h3 {
+    margin: 0 0 12px;
+
+    color: #fff;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(21px, 2.2vw, 30px);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.hero-text-slide p {
+    max-width: 100%;
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.85;
+}
+
+.hero-text-carousel-bottom {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hero-text-indicators {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.hero-text-indicators button {
+    width: 30px;
+    height: 3px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+
+    background: rgba(255, 255, 255, 0.23);
+    cursor: pointer;
+
+    transition:
+        width 0.3s ease,
+        background 0.3s ease;
+}
+
+.hero-text-indicators button.active {
+    width: 48px;
+    background: #c5a477;
+}
+
+.hero-text-arrows {
+    display: flex;
+    gap: 8px;
+}
+
+.hero-text-arrows button {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.hero-text-arrows button:hover {
+    transform: translateY(-2px);
+    border-color: #c5a477;
+    background: #c5a477;
+    color: #211d18;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .hero-text-carousel {
+        margin-top: 24px;
+        padding: 19px 18px 15px;
+    }
+
+    .hero-text-carousel-content {
+        min-height: 175px;
+        margin-top: 20px;
+    }
+
+    .hero-text-slide h3 {
+        font-size: 23px;
+    }
+
+    .hero-text-slide p {
+        font-size: 12px;
+        line-height: 1.75;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-text-carousel {
+        margin-top: 20px;
+        padding: 16px 14px 13px;
+    }
+
+    .hero-text-carousel-label {
+        font-size: 8px;
+        letter-spacing: 1.3px;
+    }
+
+    .hero-text-carousel-content {
+        min-height: 205px;
+        margin-top: 18px;
+    }
+
+    .hero-text-category {
+        font-size: 8px;
+        letter-spacing: 1.5px;
+    }
+
+    .hero-text-slide h3 {
+        font-size: 20px;
+    }
+
+    .hero-text-slide p {
+        font-size: 11px;
+        line-height: 1.75;
+    }
+
+    .hero-text-indicators button {
+        width: 20px;
+    }
+
+    .hero-text-indicators button.active {
+        width: 35px;
+    }
+
+    .hero-text-arrows button {
+        width: 29px;
+        height: 29px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-text-indicators button,
+    .hero-text-arrows button {
+        transition: none;
+    }
+}
