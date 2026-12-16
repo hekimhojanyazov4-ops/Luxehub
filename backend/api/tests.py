@@ -2,6 +2,7 @@ import re
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.core.cache import cache
 from django.core import mail
 from django.core.mail import EmailMessage
 from django.utils import timezone
@@ -21,6 +22,7 @@ from .models import (
     User,
 )
 from .services import EMAIL_VERIFICATION_SALT, EmailDeliveryError, _send_email
+from .throttles import LoginAccountRateThrottle
 
 
 class SmtpEmailConfigurationTests(SimpleTestCase):
@@ -85,6 +87,32 @@ class TokenLoginTests(APITestCase):
             phone="+99361123456",
             is_email_verified=True,
         )
+
+    def test_login_is_throttled_per_account_across_client_ips(self):
+        rates = {
+            **LoginAccountRateThrottle.THROTTLE_RATES,
+            "login_account": "1/minute",
+        }
+        with patch.object(LoginAccountRateThrottle, "THROTTLE_RATES", rates):
+            cache.clear()
+            try:
+                first_response = self.client.post(
+                    reverse("token_obtain_pair"),
+                    {"username": "guest@example.com", "password": "SecurePass123!"},
+                    format="json",
+                    REMOTE_ADDR="192.0.2.10",
+                )
+                second_response = self.client.post(
+                    reverse("token_obtain_pair"),
+                    {"username": "GUEST@example.com", "password": "SecurePass123!"},
+                    format="json",
+                    REMOTE_ADDR="192.0.2.11",
+                )
+            finally:
+                cache.clear()
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 429)
 
     def test_customer_can_obtain_tokens_with_email(self):
         response = self.client.post(
@@ -493,6 +521,66 @@ class ContactMessageTests(APITestCase):
         self.assertEqual(response.status_code, 401)
 
 
+class ReviewAuthorizationTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="review-guest",
+            email="review@example.com",
+            password="SecurePass123!",
+            first_name="Review",
+            last_name="Guest",
+            phone="+99363123456",
+            is_email_verified=True,
+        )
+        self.room = Room.objects.create(
+            room_type=Room.RoomType.DOUBLE,
+            number=901,
+            description="Review test room.",
+            price_per_night="120.00",
+            capacity=2,
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_customer_without_completed_reservation_cannot_review_room(self):
+        response = self.client.post(
+            reverse("review-list"),
+            {
+                "room": str(self.room.pk),
+                "comment": "A pleasant stay.",
+                "stars": 5,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("completed reservation", response.data["room"][0])
+        self.assertFalse(Review.objects.exists())
+
+    def test_customer_with_completed_reservation_can_review_room(self):
+        check_in = timezone.localdate() + timedelta(days=30)
+        Reservation.objects.create(
+            user=self.user,
+            room=self.room,
+            check_in=check_in,
+            check_out=check_in + timedelta(days=1),
+            guests_count=1,
+            status=Reservation.Status.COMPLETED,
+        )
+
+        response = self.client.post(
+            reverse("review-list"),
+            {
+                "room": str(self.room.pk),
+                "comment": "A pleasant stay.",
+                "stars": 5,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Review.objects.get().user, self.user)
+
+
 class AdminBulkDeleteTests(APITestCase):
     def setUp(self):
         self.admin = User.objects.create_user(
@@ -607,6 +695,19 @@ class AdminBulkDeleteTests(APITestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Room.objects.filter(pk=self.room.pk).exists())
+
+    def test_admin_bulk_delete_is_audited_without_record_contents(self):
+        with self.assertLogs("api.audit", level="INFO") as captured:
+            response = self.client.post(
+                "/api/rooms/bulk-delete/",
+                {"ids": [str(self.empty_room.pk)]},
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"action":"bulk_delete"', captured.output[0])
+        self.assertIn('"resource":"room"', captured.output[0])
+        self.assertNotIn("Bulk deletion test room", captured.output[0])
 
     def test_manager_cannot_bulk_delete_admin_user(self):
         manager = User.objects.create_user(

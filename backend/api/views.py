@@ -40,6 +40,7 @@ from .services import (
     issue_email_verification_code,
     send_contact_email,
 )
+from .audit import log_audit_event
 from .views_auth import MyTokenObtainPairSerializer
 
 User = get_user_model()
@@ -77,6 +78,13 @@ def _bulk_delete(request, queryset, label):
             status=status.HTTP_409_CONFLICT,
         )
 
+    log_audit_event(
+        request,
+        "bulk_delete",
+        label,
+        affected_count=total_deleted,
+    )
+
     return Response(
         {
             "deleted": len(ids),
@@ -86,7 +94,42 @@ def _bulk_delete(request, queryset, label):
     )
 
 
-class BulkDeleteViewSetMixin:
+class AuditMutationMixin:
+    audit_resource = "record"
+
+    def _audit_resource_name(self):
+        return getattr(self, "bulk_delete_label", self.audit_resource)
+
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        log_audit_event(
+            self.request,
+            "create",
+            self._audit_resource_name(),
+            object_id=instance.pk,
+        )
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        log_audit_event(
+            self.request,
+            "update",
+            self._audit_resource_name(),
+            object_id=instance.pk,
+        )
+
+    def perform_destroy(self, instance):
+        object_id = instance.pk
+        instance.delete()
+        log_audit_event(
+            self.request,
+            "delete",
+            self._audit_resource_name(),
+            object_id=object_id,
+        )
+
+
+class BulkDeleteViewSetMixin(AuditMutationMixin):
     bulk_delete_label = "record"
 
     @action(detail=False, methods=["post"], url_path="bulk-delete")
@@ -103,11 +146,18 @@ class RegisterView(generics.CreateAPIView):
 
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_scope = "registration"
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        user = serializer.save()
+        log_audit_event(
+            request,
+            "register",
+            "user",
+            object_id=user.pk,
+        )
 
         return Response(
             {
@@ -122,6 +172,7 @@ class RegisterView(generics.CreateAPIView):
 
 class ResendVerificationView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = "verification_resend"
 
     def post(self, request):
         serializer = ResendVerificationSerializer(data=request.data)
@@ -151,6 +202,7 @@ class ResendVerificationView(APIView):
 
 class VerifyEmailCodeView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = "email_verification"
 
     def post(self, request):
         serializer = EmailVerificationCodeSerializer(data=request.data)
@@ -171,6 +223,12 @@ class VerifyEmailCodeView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        log_audit_event(
+            request,
+            "email_verification_succeeded",
+            "user",
+            object_id=user.pk,
+        )
         refresh = MyTokenObtainPairSerializer.get_token(user)
         return Response(
             {
@@ -183,6 +241,7 @@ class VerifyEmailCodeView(APIView):
 
 class VerifyEmailView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = "email_verification_link"
 
     def post(self, request):
         token = request.data.get("token")
@@ -217,12 +276,19 @@ class VerifyEmailView(APIView):
         if not user.is_email_verified:
             user.is_email_verified = True
             user.save(update_fields=["is_email_verified", "updated_at"])
+            log_audit_event(
+                request,
+                "email_verification_succeeded",
+                "user",
+                object_id=user.pk,
+            )
 
         return Response({"detail": "Email verified. You can now sign in."})
 
 
 class ContactMessageView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+    throttle_scope = "contact_message"
 
     def post(self, request):
         serializer = ContactMessageSerializer(data=request.data)
@@ -230,10 +296,16 @@ class ContactMessageView(APIView):
         sender_name = " ".join(
             part for part in (request.user.first_name, request.user.last_name) if part
         ).strip() or request.user.username
-        ContactMessage.objects.create(
+        message = ContactMessage.objects.create(
             name=sender_name,
             email=request.user.email,
             message=serializer.validated_data["message"],
+        )
+        log_audit_event(
+            request,
+            "contact_message_created",
+            "contact_message",
+            object_id=message.pk,
         )
 
         try:
@@ -249,22 +321,24 @@ class ContactMessageView(APIView):
             status=status.HTTP_202_ACCEPTED,
         )
 
-class MeView(generics.RetrieveUpdateAPIView):
+class MeView(AuditMutationMixin, generics.RetrieveUpdateAPIView):
     """GET/PATCH /auth/me/ — the logged-in user's own profile."""
 
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
+    audit_resource = "user_profile"
 
     def get_object(self):
         return self.request.user
 
 
-class AdminUserViewSet(viewsets.ModelViewSet):
+class AdminUserViewSet(AuditMutationMixin, viewsets.ModelViewSet):
     """Staff-only user administration using the existing User model."""
 
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdminOrManager]
     queryset = User.objects.all().order_by("-date_joined")
+    audit_resource = "user_account"
 
     def get_queryset(self):
         queryset = super().get_queryset().prefetch_related("reservations")
@@ -333,6 +407,12 @@ class AdminUserViewSet(viewsets.ModelViewSet):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
+            log_audit_event(
+                request,
+                "bulk_delete",
+                "user",
+                affected_count=total_deleted,
+            )
             return Response(
                 {
                     "deleted": len(ids),
@@ -350,6 +430,12 @@ class AdminUserViewSet(viewsets.ModelViewSet):
                 updated = selected.exclude(pk=request.user.pk).update(is_active=False)
             else:
                 updated = selected.update(is_email_verified=True)
+        log_audit_event(
+            request,
+            f"bulk_{operation}",
+            "user",
+            affected_count=updated,
+        )
         return Response({"detail": f"{updated} user(s) updated.", "updated": updated})
 
 
@@ -512,11 +598,12 @@ class RoomViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
 
 
 
-class RoomImageViewSet(viewsets.ModelViewSet):
+class RoomImageViewSet(AuditMutationMixin, viewsets.ModelViewSet):
     """ADMIN/MANAGER only. Supports ?room=<id> filter."""
 
     serializer_class = RoomImageSerializer
     permission_classes = [IsAdminOrManager]
+    audit_resource = "room_image"
 
     def get_queryset(self):
         qs = RoomImage.objects.select_related("room")
@@ -569,6 +656,12 @@ class ReservationViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
             )
         reservation.status = Reservation.Status.CANCELLED
         reservation.save(update_fields=["status", "updated_at"])
+        log_audit_event(
+            request,
+            "cancel",
+            "reservation",
+            object_id=reservation.pk,
+        )
         return Response(ReservationSerializer(reservation).data)
 
     @action(
@@ -582,6 +675,12 @@ class ReservationViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
         serializer = ReservationStatusUpdateSerializer(reservation, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        log_audit_event(
+            request,
+            "set_status",
+            "reservation",
+            object_id=reservation.pk,
+        )
         return Response(ReservationSerializer(reservation).data)
 
 
@@ -616,11 +715,12 @@ class PaymentViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet):
 # Favourites
 # ---------------------------------------------------------------------
 
-class FavouriteViewSet(viewsets.ModelViewSet):
+class FavouriteViewSet(AuditMutationMixin, viewsets.ModelViewSet):
     """A user's own saved/favourited rooms."""
 
     serializer_class = FavouriteSerializer
     permission_classes = [permissions.IsAuthenticated]
+    audit_resource = "favourite"
 
     def get_queryset(self):
         return Favourite.objects.filter(user=self.request.user).prefetch_related(
@@ -668,6 +768,7 @@ class NewsLetterSubscriberViewSet(BulkDeleteViewSetMixin, viewsets.ModelViewSet)
     queryset = NewsLetterSubscriber.objects.all()
     serializer_class = NewsLetterSubscriberSerializer
     bulk_delete_label = "newsletter subscription"
+    throttle_scope = "newsletter"
 
     def get_permissions(self):
         if self.action == "create":

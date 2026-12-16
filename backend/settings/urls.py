@@ -13,12 +13,11 @@ from drf_spectacular.views import (
 )
 
 
-from rest_framework_simplejwt.views import (
-    TokenRefreshView,
-    TokenVerifyView,
+from api.views_auth import (
+    MyTokenObtainPairView,
+    ThrottledTokenRefreshView,
+    ThrottledTokenVerifyView,
 )
-
-from api.views_auth import MyTokenObtainPairView
 
 
 urlpatterns = [
@@ -26,29 +25,22 @@ urlpatterns = [
     path('api/', include('api.urls')),
 
     path("api/token/", MyTokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("api/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
-
-    path(
-        "api/schema/",
-        SpectacularAPIView.as_view(),
-        name="schema",
-    ),
-
-    # Swagger UI
-    path(
-        "api/docs/",
-        SpectacularSwaggerView.as_view(url_name="schema"),
-        name="swagger-ui",
-    ),
-
-    # ReDoc documentation
-    path(
-        "api/redoc/",
-        SpectacularRedocView.as_view(url_name="schema"),
-        name="redoc",
-    ),
+    path("api/token/refresh/", ThrottledTokenRefreshView.as_view(), name="token_refresh"),
+    path("api/token/verify/", ThrottledTokenVerifyView.as_view(), name="token_verify"),
 ] 
 
 if settings.DEBUG:
+    urlpatterns += [
+        path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+        path(
+            "api/docs/",
+            SpectacularSwaggerView.as_view(url_name="schema"),
+            name="swagger-ui",
+        ),
+        path(
+            "api/redoc/",
+            SpectacularRedocView.as_view(url_name="schema"),
+            name="redoc",
+        ),
+    ]
     urlpatterns += static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

@@ -1,6 +1,6 @@
 from django.contrib.auth import get_user_model
-from rest_framework import serializers
 from django.db.models import Avg
+from rest_framework import serializers
 
 from .models import (
     Favourite,
@@ -246,6 +246,33 @@ class ReviewSerializer(serializers.ModelSerializer):
         model = Review
         fields = ["id", "user", "room", "comment", "stars", "created_at"]
         read_only_fields = ["id", "user", "created_at"]
+
+    def validate(self, attrs):
+        if self.instance is None:
+            request = self.context.get("request")
+            user = getattr(request, "user", None)
+            room = attrs.get("room")
+
+            if not getattr(user, "is_customer", False):
+                raise serializers.ValidationError(
+                    {"detail": "Only customer accounts can submit reviews."}
+                )
+
+            if not Reservation.objects.filter(
+                user=user,
+                room=room,
+                status=Reservation.Status.COMPLETED,
+            ).exists():
+                raise serializers.ValidationError(
+                    {
+                        "room": (
+                            "A completed reservation for this room is required "
+                            "before submitting a review."
+                        )
+                    }
+                )
+
+        return attrs
 
     def create(self, validated_data):
         validated_data["user"] = self.context["request"].user

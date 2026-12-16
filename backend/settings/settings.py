@@ -21,9 +21,21 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("SECRET KEY .env-de ýok!")
 
-DEBUG = True
+def _environment_flag(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
-ALLOWED_HOSTS= []
+
+DEBUG = _environment_flag("DEBUG")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -169,6 +181,26 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.ScopedRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "1200/hour",
+        "user": "3000/hour",
+        "login": "10/minute",
+        "login_account": "10/minute",
+        "token_refresh": "30/minute",
+        "token_verify": "30/minute",
+        "registration": "5/hour",
+        "verification_resend": "5/hour",
+        "email_verification": "10/hour",
+        "email_verification_link": "10/hour",
+        "contact_message": "10/hour",
+        "newsletter": "10/hour",
+    },
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")),
      "DEFAULT_PAGINATION_CLASS": (
         "rest_framework.pagination.PageNumberPagination"
     ),
@@ -230,6 +262,44 @@ CORS_ALLOWED_ORIGINS = [
     if origin.strip()
 ]
 
+SECURE_SSL_REDIRECT = _environment_flag("SECURE_SSL_REDIRECT")
+SESSION_COOKIE_SECURE = _environment_flag("SESSION_COOKIE_SECURE", not DEBUG)
+CSRF_COOKIE_SECURE = _environment_flag("CSRF_COOKIE_SECURE", not DEBUG)
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if _environment_flag("TRUST_PROXY_SSL_HEADER")
+    else None
+)
+SECURE_HSTS_SECONDS = int(
+    os.getenv("SECURE_HSTS_SECONDS", "31536000" if not DEBUG else "0")
+)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _environment_flag(
+    "SECURE_HSTS_INCLUDE_SUBDOMAINS", not DEBUG
+)
+SECURE_HSTS_PRELOAD = _environment_flag("SECURE_HSTS_PRELOAD")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "audit": {
+            "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
+    },
+    "handlers": {
+        "audit_console": {
+            "class": "logging.StreamHandler",
+            "formatter": "audit",
+        },
+    },
+    "loggers": {
+        "api.audit": {
+            "handlers": ["audit_console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 
 EMAIL_BACKEND = os.getenv(
