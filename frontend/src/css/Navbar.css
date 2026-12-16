@@ -385,3 +385,41 @@
 [data-theme="dark"] .nav-links {
     background: rgba(16, 19, 17, .96);
 }
+
+
+
+
+/* ========================================
+   3D LOGO ROTATION
+======================================== */
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    transform-origin: center;
+    animation: logoRotate3D 3s ease-in-out infinite;
+    backface-visibility: visible;
+}
+
+@keyframes logoRotate3D {
+    0%, 20% {
+        transform: perspective(500px) rotateY(0deg);
+    }
+
+    45% {
+        transform: perspective(500px) rotateY(180deg);
+    }
+
+    70%, 100% {
+        transform: perspective(500px) rotateY(360deg);
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .brand {
+        animation: none;
+    }
+}

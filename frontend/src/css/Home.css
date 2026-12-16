@@ -2299,3 +2299,437 @@ html {
         transform: none !important;
     }
 }
+
+
+
+
+/* ============================================
+   LUXEHUB EXPERIENCE CAROUSEL
+   Premium editorial hotel design
+============================================ */
+
+.experiences-section {
+    position: relative;
+    padding: 120px clamp(24px, 8vw, 130px);
+    overflow: hidden;
+}
+
+/* SECTION HEADING */
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    margin-bottom: 55px;
+}
+
+.section-heading h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 4.5vw, 58px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-top: 15px;
+}
+
+.section-heading h2 em {
+    color: var(--secondary-color);
+    font-weight: 400;
+}
+
+.section-heading > p {
+    max-width: 360px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 8px;
+}
+
+/* CAROUSEL */
+
+.experience-carousel {
+    width: 100%;
+    position: relative;
+    perspective: 1200px;
+}
+
+.experience-stage {
+    position: relative;
+    width: 100%;
+    min-height: 480px;
+}
+
+.experience-slide {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    align-items: center;
+    gap: clamp(35px, 6vw, 90px);
+    width: 100%;
+}
+
+/* IMAGE */
+
+.experience-image-wrap {
+    position: relative;
+    width: 100%;
+    height: clamp(340px, 43vw, 540px);
+    overflow: hidden;
+    background: #25221d;
+    transform-style: preserve-3d;
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.15);
+    will-change: transform;
+}
+
+.experience-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 1s cubic-bezier(.2,.7,.3,1);
+}
+
+.experience-image-wrap:hover .experience-image {
+    transform: scale(1.055);
+}
+
+.experience-image-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.22),
+        transparent 35%,
+        transparent 60%,
+        rgba(0, 0, 0, 0.45)
+    );
+    pointer-events: none;
+}
+
+.experience-number {
+    position: absolute;
+    top: 30px;
+    left: 32px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 5vw, 65px);
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 400;
+    line-height: 1;
+}
+
+.experience-image-label {
+    position: absolute;
+    bottom: 30px;
+    left: 32px;
+    color: white;
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 500;
+}
+
+/* CONTENT */
+
+.experience-content {
+    padding: 25px 0;
+}
+
+.experience-content .section-eyebrow {
+    display: block;
+    color: var(--secondary-color);
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.experience-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 3.5vw, 49px);
+    line-height: 1.2;
+    font-weight: 400;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+}
+
+.experience-content p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 2;
+    max-width: 380px;
+    margin-bottom: 32px;
+}
+
+/* DISCOVER LINK */
+
+.experience-content .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+.experience-content .text-link svg {
+    transition: transform 0.25s ease;
+}
+
+.experience-content .text-link:hover {
+    color: var(--secondary-color);
+}
+
+.experience-content .text-link:hover svg {
+    transform: translateX(6px);
+}
+
+/* ============================================
+   CAROUSEL CONTROLS
+============================================ */
+
+.carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 35px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-color, rgba(120, 110, 90, 0.2));
+}
+
+.carousel-counter {
+    color: var(--text-primary);
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.carousel-counter span {
+    color: var(--text-muted);
+    margin: 0 7px;
+    font-size: 13px;
+}
+
+/* DOTS */
+
+.carousel-dots {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.carousel-dot {
+    width: 24px;
+    height: 3px;
+    padding: 0;
+    border: none;
+    background: rgba(130, 120, 100, 0.3);
+    cursor: pointer;
+    transition:
+        width 0.3s ease,
+        background-color 0.3s ease;
+}
+
+.carousel-dot.active {
+    width: 48px;
+    background: var(--secondary-color);
+}
+
+/* ARROWS */
+
+.carousel-arrows {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.carousel-arrows button {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border-color, rgba(120, 110, 90, 0.35));
+    color: var(--text-primary);
+    font-size: 19px;
+    cursor: pointer;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.carousel-arrows button:hover {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: white;
+}
+
+/* ============================================
+   DARK THEME
+============================================ */
+
+[data-theme="dark"] .experience-image-wrap {
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .carousel-dot {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] .carousel-dot.active {
+    background: var(--secondary-color);
+}
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 1000px) {
+    .experiences-section {
+        padding: 90px 5%;
+    }
+
+    .experience-slide {
+        grid-template-columns: 1fr 0.8fr;
+        gap: 35px;
+    }
+
+    .experience-stage {
+        min-height: 410px;
+    }
+
+    .experience-image-wrap {
+        height: 390px;
+    }
+}
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 700px) {
+    .experiences-section {
+        padding: 75px 6%;
+    }
+
+    .section-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 35px;
+    }
+
+    .section-heading h2 {
+        font-size: 36px;
+    }
+
+    .section-heading > p {
+        font-size: 13px;
+    }
+
+    .experience-stage {
+        min-height: auto;
+    }
+
+    .experience-slide {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .experience-image-wrap {
+        height: clamp(260px, 72vw, 390px);
+    }
+
+    .experience-number {
+        top: 20px;
+        left: 22px;
+        font-size: 45px;
+    }
+
+    .experience-image-label {
+        left: 22px;
+        bottom: 22px;
+        font-size: 9px;
+    }
+
+    .experience-content {
+        padding: 5px 0 10px;
+    }
+
+    .experience-content .section-eyebrow {
+        margin-bottom: 13px;
+    }
+
+    .experience-content h3 {
+        font-size: 34px;
+        margin-bottom: 15px;
+    }
+
+    .experience-content p {
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 22px;
+    }
+
+    .carousel-controls {
+        margin-top: 20px;
+        padding-top: 18px;
+    }
+
+    .carousel-arrows button {
+        width: 39px;
+        height: 39px;
+        font-size: 17px;
+    }
+
+    .carousel-dot {
+        width: 17px;
+    }
+
+    .carousel-dot.active {
+        width: 35px;
+    }
+}
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 380px) {
+    .section-heading h2 {
+        font-size: 30px;
+    }
+
+    .experience-content h3 {
+        font-size: 29px;
+    }
+
+    .carousel-counter {
+        font-size: 15px;
+    }
+
+    .carousel-arrows {
+        gap: 6px;
+    }
+
+    .carousel-arrows button {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY
+============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .experience-image,
+    .experience-content .text-link,
+    .experience-content .text-link svg,
+    .carousel-dot,
+    .carousel-arrows button {
+        transition: none !important;
+    }
+}
