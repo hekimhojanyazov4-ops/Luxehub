@@ -13,6 +13,27 @@ export const api = axios.create({
     headers: { Accept: "application/json" },
 });
 
+function normalizeHtmlError(error) {
+    const response = error.response;
+    const contentType = String(response?.headers?.["content-type"] || "").toLowerCase();
+    const isHtml =
+        contentType.includes("text/html") ||
+        (typeof response?.data === "string" &&
+            /^\s*<(?:!doctype\s+html|html\b)/i.test(response.data));
+
+    if (isHtml) {
+        response.data = null;
+        error.message = `The server returned an error (${response.status}). Please try again.`;
+    }
+
+    return error;
+}
+
+publicApi.interceptors.response.use(
+    (response) => response,
+    (error) => Promise.reject(normalizeHtmlError(error)),
+);
+
 api.interceptors.request.use((config) => {
     const access = localStorage.getItem("access");
     if (access) {
@@ -24,6 +45,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     async (error) => {
+        error = normalizeHtmlError(error);
         const originalRequest = error.config;
         const refresh = localStorage.getItem("refresh");
 
