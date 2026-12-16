@@ -29,6 +29,8 @@ localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
 
 const today = localToday.toISOString().slice(0, 10);
 
+const easeOut = [0.22, 1, 0.36, 1];
+
 function dayAfter(dateString) {
     if (!dateString) return today;
 
@@ -72,6 +74,10 @@ function getRoomImage(room) {
     }
 }
 
+/* =========================================
+   ROOM CARD
+========================================= */
+
 export default function Room({
     room,
     checkIn = "",
@@ -81,6 +87,8 @@ export default function Room({
     const navigate = useNavigate();
     const cardRef = useRef(null);
     const reduceMotion = useReducedMotion();
+
+    const detailsUrl = `/rooms/${room.id}`;
 
     const [dates, setDates] = useState({
         check_in: checkIn,
@@ -96,7 +104,8 @@ export default function Room({
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [reservationSuccess, setReservationSuccess] = useState(false);
-    const [favoriteActionError, setFavoriteActionError] = useState("");
+    const [favoriteError, setFavoriteError] = useState("");
+
     const { favorites, toggleFavorite } = useFavorites();
 
     const price = Number(room.discount_price_per_night || room.price_per_night);
@@ -106,9 +115,14 @@ export default function Room({
         Number(room.discount_price_per_night) < Number(room.price_per_night);
 
     const isAuthenticated = Boolean(localStorage.getItem("access"));
+
     const isFavorite = favorites.some(
         (favorite) => String(favorite.id) === String(room.id),
     );
+
+    /* =========================================
+       RESET WHEN ROOM OR PROPS CHANGE
+    ========================================= */
 
     useEffect(() => {
         setDates({
@@ -118,10 +132,46 @@ export default function Room({
 
         setGuests(Math.min(Number(initialGuests) || 1, room.capacity));
 
+        setImage(getRoomImage(room));
         setAvailable(null);
         setMessage("");
         setReservationSuccess(false);
+        setFavoriteError("");
     }, [checkIn, checkOut, initialGuests, room.id, room.capacity]);
+
+    /* =========================================
+       NAVIGATION
+    ========================================= */
+
+    const openDetails = () => {
+        navigate(detailsUrl);
+    };
+
+    const handleCardClick = (event) => {
+        // Buttons, links and booking controls keep their own actions.
+        if (
+            event.target.closest(
+                "a, button, input, select, textarea, summary, form, label, details",
+            )
+        ) {
+            return;
+        }
+
+        openDetails();
+    };
+
+    const handleCardKeyDown = (event) => {
+        if (event.target !== cardRef.current) return;
+
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openDetails();
+        }
+    };
+
+    /* =========================================
+       DATE HANDLING
+    ========================================= */
 
     const updateDate = (event) => {
         const { name, value } = event.target;
@@ -147,6 +197,10 @@ export default function Room({
         setMessage("");
         setReservationSuccess(false);
     };
+
+    /* =========================================
+       CHECK AVAILABILITY
+    ========================================= */
 
     const checkAvailability = async (event) => {
         event.preventDefault();
@@ -178,7 +232,7 @@ export default function Room({
 
             setMessage(
                 result.available
-                    ? "Excellent! This room is available for your selected dates."
+                    ? "This room is available for your selected dates."
                     : "This room is not available for your selected dates.",
             );
         } catch (error) {
@@ -189,10 +243,14 @@ export default function Room({
         }
     };
 
+    /* =========================================
+       RESERVATION
+    ========================================= */
+
     const reserveRoom = async () => {
         if (!isAuthenticated) {
             const next = encodeURIComponent(
-                `/rooms?check_in=${dates.check_in}&check_out=${dates.check_out}`,
+                `${detailsUrl}?check_in=${dates.check_in}&check_out=${dates.check_out}`,
             );
 
             navigate(`/account?next=${next}`);
@@ -224,22 +282,30 @@ export default function Room({
         }
     };
 
+    /* =========================================
+       FAVORITES
+    ========================================= */
+
     const handleFavoriteToggle = () => {
         try {
             toggleFavorite(room);
-            setFavoriteActionError("");
+            setFavoriteError("");
         } catch (error) {
-            console.error("Unable to save this room to favorites.", error);
-            setFavoriteActionError(
-                "This room could not be saved. Check your browser storage and try again.",
-            );
+            console.error("Unable to save room to favorites.", error);
+
+            setFavoriteError("Unable to save this room. Please try again.");
         }
     };
 
+    /* =========================================
+       3D MOUSE EFFECT
+    ========================================= */
+
     const handlePointerMove = (event) => {
         if (
-            window.matchMedia("(pointer: coarse)").matches ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            reduceMotion ||
+            !cardRef.current ||
+            window.matchMedia("(pointer: coarse)").matches
         ) {
             return;
         }
@@ -249,9 +315,9 @@ export default function Room({
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
 
-        cardRef.current.style.setProperty("--rotate-x", `${(0.5 - y) * 4}deg`);
+        cardRef.current.style.setProperty("--rotate-x", `${(0.5 - y) * 3}deg`);
 
-        cardRef.current.style.setProperty("--rotate-y", `${(x - 0.5) * 4}deg`);
+        cardRef.current.style.setProperty("--rotate-y", `${(x - 0.5) * 3}deg`);
     };
 
     const resetPointer = () => {
@@ -261,21 +327,43 @@ export default function Room({
         cardRef.current.style.setProperty("--rotate-y", "0deg");
     };
 
+    /* =========================================
+       RENDER
+    ========================================= */
+
     return (
         <motion.article
-            className="room-card"
             ref={cardRef}
+            className="room-card"
+            onClick={handleCardClick}
+            onKeyDown={handleCardKeyDown}
             onPointerMove={handlePointerMove}
             onPointerLeave={resetPointer}
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.12 }}
+            tabIndex={0}
+            aria-label={`View details for ${room.room_type} room ${room.number}`}
+            initial={reduceMotion ? false : { opacity: 0, y: 25 }}
+            whileInView={{
+                opacity: 1,
+                y: 0,
+            }}
+            viewport={{
+                once: true,
+                amount: 0.12,
+            }}
             whileHover={reduceMotion ? undefined : { y: -5 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+                duration: 0.45,
+                ease: easeOut,
+            }}
+            style={{
+                "--rotate-x": "0deg",
+                "--rotate-y": "0deg",
+            }}
         >
             {/* IMAGE */}
+
             <div className="room-image-wrapper">
-                <img
+                <motion.img
                     className="room-image"
                     src={image}
                     alt={`${room.room_type} room ${room.number}`}
@@ -284,6 +372,11 @@ export default function Room({
                         if (image !== fallbackImage) {
                             setImage(fallbackImage);
                         }
+                    }}
+                    whileHover={reduceMotion ? undefined : { scale: 1.06 }}
+                    transition={{
+                        duration: 0.7,
+                        ease: easeOut,
                     }}
                 />
 
@@ -310,13 +403,8 @@ export default function Room({
                                 : "Add to favorites"
                         }
                         aria-pressed={isFavorite}
-                        title={
-                            isFavorite
-                                ? "Remove from favorites"
-                                : "Add to favorites"
-                        }
                     >
-                        <FiHeart aria-hidden="true" />
+                        <FiHeart />
                     </button>
                 </div>
 
@@ -328,13 +416,18 @@ export default function Room({
                 )}
 
                 <span className="room-image-number">ROOM {room.number}</span>
+
+                <span className="room-image-view">
+                    View details <FiArrowRight />
+                </span>
             </div>
 
             {/* CONTENT */}
+
             <div className="room-card-content">
-                {favoriteActionError && (
+                {favoriteError && (
                     <p className="room-favorite-error" role="alert">
-                        {favoriteActionError}
+                        {favoriteError}
                     </p>
                 )}
 
@@ -345,9 +438,7 @@ export default function Room({
                         </span>
 
                         <h2>
-                            <Link to={`/rooms/${room.id}`}>
-                                {room.room_type} Room
-                            </Link>
+                            <Link to={detailsUrl}>{room.room_type} Room</Link>
                         </h2>
                     </div>
 
@@ -368,11 +459,12 @@ export default function Room({
                         "Enjoy an elegant accommodation experience with comfort and thoughtful details."}
                 </p>
 
-                <Link className="room-details-link" to={`/rooms/${room.id}`}>
+                <Link className="room-details-link" to={detailsUrl}>
                     Explore room details <FiArrowRight />
                 </Link>
 
                 {/* FEATURES */}
+
                 <div className="room-features">
                     <span>
                         <FiUsers />
@@ -390,15 +482,14 @@ export default function Room({
                     </span>
                 </div>
 
-                {/* BOOKING FORM */}
+                {/* BOOKING */}
+
                 <details className="room-booking-disclosure">
                     <summary className="room-booking-title">
                         <FiCalendar />
                         <span>Check your dates</span>
-                        <FiChevronDown
-                            className="room-booking-chevron"
-                            aria-hidden="true"
-                        />
+
+                        <FiChevronDown className="room-booking-chevron" />
                     </summary>
 
                     <form
@@ -436,12 +527,15 @@ export default function Room({
                                     value={guests}
                                     onChange={(event) => {
                                         setGuests(Number(event.target.value));
+
                                         setAvailable(null);
                                         setMessage("");
                                     }}
                                 >
                                     {Array.from(
-                                        { length: room.capacity },
+                                        {
+                                            length: room.capacity,
+                                        },
                                         (_, index) => index + 1,
                                     ).map((number) => (
                                         <option key={number} value={number}>
@@ -474,6 +568,7 @@ export default function Room({
                 </details>
 
                 {/* STATUS */}
+
                 {message && (
                     <div
                         className={`room-status ${
@@ -487,9 +582,7 @@ export default function Room({
                         }`}
                         role="status"
                     >
-                        {reservationSuccess ? (
-                            <FiCheckCircle />
-                        ) : available === true ? (
+                        {reservationSuccess || available === true ? (
                             <FiCheckCircle />
                         ) : available === false ? (
                             <FiXCircle />
@@ -502,6 +595,7 @@ export default function Room({
                 )}
 
                 {/* RESERVE */}
+
                 {available && (
                     <button
                         type="button"

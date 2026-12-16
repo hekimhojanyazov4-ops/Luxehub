@@ -36,6 +36,10 @@ ALLOWED_HOSTS = [
     for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+if not ALLOWED_HOSTS:
+    raise RuntimeError("ALLOWED_HOSTS must include at least one hostname.")
+if not DEBUG and "*" in ALLOWED_HOSTS:
+    raise RuntimeError("ALLOWED_HOSTS must list explicit hostnames when DEBUG=False.")
 
 INSTALLED_APPS = [
     'django.contrib.admin',

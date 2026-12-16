@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -41,7 +42,7 @@ const experiences = [
         title: "Exceptional Suites",
         description:
             "Discover beautifully designed spaces where thoughtful details and exceptional comfort come together.",
-        image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85",
+        image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1400&q=85",
         number: "01",
     },
     {
@@ -50,7 +51,7 @@ const experiences = [
         title: "A World of Wellness",
         description:
             "Take time for yourself with peaceful surroundings and an atmosphere designed for relaxation.",
-        image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85",
+        image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1400&q=85",
         number: "02",
     },
     {
@@ -59,8 +60,17 @@ const experiences = [
         title: "Moments Worth Savoring",
         description:
             "Enjoy memorable dining experiences in an elegant and welcoming atmosphere.",
-        image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85",
+        image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1400&q=85",
         number: "03",
+    },
+    {
+        id: 4,
+        category: "ARCHITECTURE",
+        title: "Spaces That Inspire",
+        description:
+            "Experience a thoughtful balance of contemporary design, timeless character and inviting spaces.",
+        image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85",
+        number: "04",
     },
 ];
 
@@ -87,15 +97,15 @@ const easeOut = [0.22, 1, 0.36, 1];
 const fadeUp = {
     hidden: {
         opacity: 0,
-        y: 55,
-        filter: "blur(8px)",
+        y: 40,
+        filter: "blur(5px)",
     },
     visible: {
         opacity: 1,
         y: 0,
         filter: "blur(0px)",
         transition: {
-            duration: 0.9,
+            duration: 0.8,
             ease: easeOut,
         },
     },
@@ -105,11 +115,15 @@ const staggerContainer = {
     hidden: {},
     visible: {
         transition: {
-            staggerChildren: 0.13,
-            delayChildren: 0.12,
+            staggerChildren: 0.12,
+            delayChildren: 0.1,
         },
     },
 };
+
+/* =========================================
+   SCROLL REVEAL
+========================================= */
 
 function useScrollReveal() {
     useEffect(() => {
@@ -185,7 +199,7 @@ function BookingForm() {
             initial="hidden"
             animate="visible"
             whileHover={{
-                y: -7,
+                y: -6,
                 transition: { duration: 0.35, ease: easeOut },
             }}
         >
@@ -268,15 +282,14 @@ function BookingForm() {
                 </div>
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
                 {error && (
                     <motion.p
                         className="booking-error"
                         role="alert"
-                        initial={{ opacity: 0, height: 0, y: -5 }}
-                        animate={{ opacity: 1, height: "auto", y: 0 }}
-                        exit={{ opacity: 0, height: 0, y: -5 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
                     >
                         {error}
                     </motion.p>
@@ -301,30 +314,51 @@ function BookingForm() {
 }
 
 /* =========================================
-   EXPERIENCE CAROUSEL
+   PREMIUM 3D EXPERIENCE CAROUSEL
 ========================================= */
 
 function ExperienceCarousel() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [paused, setPaused] = useState(false);
+    const [direction, setDirection] = useState(1);
     const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
+    const touchStartX = useRef(null);
     const reduceMotion = useReducedMotion();
 
     const activeExperience = experiences[activeIndex];
 
+    const goTo = useCallback(
+        (index) => {
+            setDirection(index > activeIndex ? 1 : -1);
+
+            setActiveIndex((index + experiences.length) % experiences.length);
+
+            setTilt({ x: 0, y: 0 });
+        },
+        [activeIndex],
+    );
+
     const next = useCallback(() => {
+        setDirection(1);
+
         setActiveIndex((current) => (current + 1) % experiences.length);
+
         setTilt({ x: 0, y: 0 });
     }, []);
 
     const previous = useCallback(() => {
+        setDirection(-1);
+
         setActiveIndex(
             (current) =>
                 (current - 1 + experiences.length) % experiences.length,
         );
+
         setTilt({ x: 0, y: 0 });
     }, []);
+
+    /* AUTOPLAY */
 
     useEffect(() => {
         if (paused || reduceMotion) return undefined;
@@ -333,6 +367,20 @@ function ExperienceCarousel() {
 
         return () => window.clearInterval(timer);
     }, [paused, reduceMotion, next]);
+
+    /* KEYBOARD NAVIGATION */
+
+    const handleKeyDown = (event) => {
+        if (event.key === "ArrowRight") {
+            next();
+        }
+
+        if (event.key === "ArrowLeft") {
+            previous();
+        }
+    };
+
+    /* DESKTOP 3D POINTER EFFECT */
 
     const handleImagePointer = (event) => {
         if (reduceMotion || window.matchMedia("(pointer: coarse)").matches) {
@@ -352,9 +400,59 @@ function ExperienceCarousel() {
 
     const resetTilt = () => setTilt({ x: 0, y: 0 });
 
+    /* MOBILE TOUCH SWIPE */
+
+    const handleTouchStart = (event) => {
+        touchStartX.current = event.touches[0].clientX;
+    };
+
+    const handleTouchEnd = (event) => {
+        if (touchStartX.current === null) return;
+
+        const difference =
+            touchStartX.current - event.changedTouches[0].clientX;
+
+        if (Math.abs(difference) > 55) {
+            if (difference > 0) {
+                next();
+            } else {
+                previous();
+            }
+        }
+
+        touchStartX.current = null;
+    };
+
+    const slideVariants = {
+        enter: (directionValue) => ({
+            opacity: 0,
+            x: directionValue > 0 ? 90 : -90,
+            rotateY: directionValue > 0 ? -12 : 12,
+            scale: 0.94,
+            filter: "blur(8px)",
+        }),
+        center: {
+            opacity: 1,
+            x: 0,
+            rotateY: 0,
+            scale: 1,
+            filter: "blur(0px)",
+        },
+        exit: (directionValue) => ({
+            opacity: 0,
+            x: directionValue > 0 ? -70 : 70,
+            rotateY: directionValue > 0 ? 10 : -10,
+            scale: 0.96,
+            filter: "blur(6px)",
+        }),
+    };
+
     return (
         <div
             className="experience-carousel"
+            tabIndex={0}
+            aria-label="LuxeHub experiences carousel"
+            onKeyDown={handleKeyDown}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => {
                 setPaused(false);
@@ -366,66 +464,55 @@ function ExperienceCarousel() {
                     setPaused(false);
                 }
             }}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
         >
             <div className="experience-stage">
-                <AnimatePresence mode="wait">
+                <AnimatePresence initial={false} custom={direction} mode="wait">
                     <motion.article
                         key={activeExperience.id}
                         className="experience-slide"
-                        initial={
-                            reduceMotion
-                                ? false
-                                : {
-                                      opacity: 0,
-                                      x: 65,
-                                      rotateY: -9,
-                                      scale: 0.96,
-                                      filter: "blur(7px)",
-                                  }
-                        }
-                        animate={{
-                            opacity: 1,
-                            x: 0,
-                            rotateY: 0,
-                            scale: 1,
-                            filter: "blur(0px)",
-                        }}
-                        exit={
-                            reduceMotion
-                                ? undefined
-                                : {
-                                      opacity: 0,
-                                      x: -55,
-                                      rotateY: 8,
-                                      scale: 0.97,
-                                      filter: "blur(5px)",
-                                  }
-                        }
+                        custom={direction}
+                        variants={slideVariants}
+                        initial={reduceMotion ? false : "enter"}
+                        animate="center"
+                        exit={reduceMotion ? undefined : "exit"}
                         transition={{
                             duration: reduceMotion ? 0 : 0.75,
                             ease: easeOut,
                         }}
                     >
+                        {/* IMAGE */}
+
                         <motion.div
                             className="experience-image-wrap"
                             onPointerMove={handleImagePointer}
                             onPointerLeave={resetTilt}
                             animate={{
-                                rotateX: tilt.x,
-                                rotateY: tilt.y,
+                                rotateX: reduceMotion ? 0 : tilt.x,
+                                rotateY: reduceMotion ? 0 : tilt.y,
                             }}
                             transition={{
                                 type: "spring",
                                 stiffness: 120,
                                 damping: 18,
                             }}
-                            style={{ transformStyle: "preserve-3d" }}
+                            style={{
+                                transformStyle: "preserve-3d",
+                            }}
                         >
-                            <img
+                            <motion.img
+                                key={activeExperience.image}
                                 src={activeExperience.image}
                                 alt={activeExperience.title}
                                 className="experience-image"
                                 loading="lazy"
+                                initial={reduceMotion ? false : { scale: 1.12 }}
+                                animate={{ scale: 1 }}
+                                transition={{
+                                    duration: 1.1,
+                                    ease: easeOut,
+                                }}
                             />
 
                             <div className="experience-image-shade" />
@@ -437,7 +524,13 @@ function ExperienceCarousel() {
                             <span className="experience-image-label">
                                 THE LUXEHUB EXPERIENCE
                             </span>
+
+                            <div className="experience-image-corner">
+                                <FiArrowRight />
+                            </div>
                         </motion.div>
+
+                        {/* CONTENT */}
 
                         <motion.div
                             className="experience-content"
@@ -465,17 +558,32 @@ function ExperienceCarousel() {
                                     Discover more <FiArrowRight />
                                 </Link>
                             </motion.div>
+
+                            <motion.div
+                                className="experience-content-index"
+                                variants={fadeUp}
+                            >
+                                <span>{activeExperience.number}</span>
+                                <span className="experience-index-line" />
+                                <span>0{experiences.length}</span>
+                            </motion.div>
                         </motion.div>
                     </motion.article>
                 </AnimatePresence>
             </div>
 
+            {/* CONTROLS */}
+
             <div className="carousel-controls">
                 <span className="carousel-counter">
-                    0{activeIndex + 1} <span>/</span> 0{experiences.length}
+                    0{activeIndex + 1}
+                    <span>/</span>0{experiences.length}
                 </span>
 
-                <div className="carousel-dots">
+                <div
+                    className="carousel-dots"
+                    aria-label="Choose an experience"
+                >
                     {experiences.map((item, index) => (
                         <button
                             key={item.id}
@@ -483,10 +591,7 @@ function ExperienceCarousel() {
                             className={`carousel-dot ${
                                 activeIndex === index ? "active" : ""
                             }`}
-                            onClick={() => {
-                                setActiveIndex(index);
-                                resetTilt();
-                            }}
+                            onClick={() => goTo(index)}
                             aria-label={`Show ${item.title}`}
                             aria-current={
                                 activeIndex === index ? "true" : undefined
@@ -500,7 +605,7 @@ function ExperienceCarousel() {
                         type="button"
                         onClick={previous}
                         aria-label="Previous experience"
-                        whileHover={{ scale: 1.08, x: -3 }}
+                        whileHover={reduceMotion ? undefined : { x: -3 }}
                         whileTap={{ scale: 0.92 }}
                     >
                         <FiChevronLeft />
@@ -510,12 +615,23 @@ function ExperienceCarousel() {
                         type="button"
                         onClick={next}
                         aria-label="Next experience"
-                        whileHover={{ scale: 1.08, x: 3 }}
+                        whileHover={reduceMotion ? undefined : { x: 3 }}
                         whileTap={{ scale: 0.92 }}
                     >
                         <FiChevronRight />
                     </motion.button>
                 </div>
+            </div>
+
+            {/* AUTOPLAY INDICATOR */}
+
+            <div
+                className={`carousel-progress ${
+                    paused || reduceMotion ? "is-paused" : ""
+                }`}
+                key={`${activeIndex}-${paused}`}
+            >
+                <span />
             </div>
         </div>
     );
@@ -545,9 +661,17 @@ function Testimonials() {
                         initial={
                             reduceMotion
                                 ? false
-                                : { opacity: 0, scale: 0.5, rotate: -25 }
+                                : {
+                                      opacity: 0,
+                                      scale: 0.5,
+                                      rotate: -25,
+                                  }
                         }
-                        whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                        whileInView={{
+                            opacity: 1,
+                            scale: 1,
+                            rotate: 0,
+                        }}
                         viewport={{ once: true }}
                         transition={{
                             delay: index * 0.08,
@@ -568,15 +692,23 @@ function Testimonials() {
                             ? false
                             : { opacity: 0, y: 22, rotateX: -8 }
                     }
-                    animate={{ opacity: 1, y: 0, rotateX: 0 }}
+                    animate={{
+                        opacity: 1,
+                        y: 0,
+                        rotateX: 0,
+                    }}
                     exit={
                         reduceMotion
                             ? undefined
                             : { opacity: 0, y: -18, rotateX: 6 }
                     }
-                    transition={{ duration: 0.45, ease: easeOut }}
+                    transition={{
+                        duration: 0.45,
+                        ease: easeOut,
+                    }}
                 >
                     <blockquote>“{testimonial.quote}”</blockquote>
+
                     <h4>{testimonial.author}</h4>
                     <p>{testimonial.location}</p>
                 </motion.div>
@@ -608,7 +740,10 @@ export default function Home() {
     const reduceMotion = useReducedMotion();
     const heroRef = useRef(null);
 
-    const [pointer, setPointer] = useState({ x: 0, y: 0 });
+    const [pointer, setPointer] = useState({
+        x: 0,
+        y: 0,
+    });
 
     const handleHeroPointer = (event) => {
         if (
@@ -627,7 +762,9 @@ export default function Home() {
         setPointer({ x, y });
     };
 
-    const resetHeroPointer = () => setPointer({ x: 0, y: 0 });
+    const resetHeroPointer = () => {
+        setPointer({ x: 0, y: 0 });
+    };
 
     const heroMotionStyle = reduceMotion
         ? {}
@@ -641,6 +778,7 @@ export default function Home() {
     return (
         <main className="home-page">
             {/* HERO */}
+
             <section
                 className="home-hero"
                 ref={heroRef}
@@ -656,7 +794,10 @@ export default function Home() {
                         initial={
                             reduceMotion ? false : { scale: 1.18, opacity: 0.5 }
                         }
-                        animate={{ scale: 1, opacity: 1 }}
+                        animate={{
+                            scale: 1,
+                            opacity: 1,
+                        }}
                         transition={{
                             duration: 2.2,
                             ease: [0.2, 0.65, 0.3, 1],
@@ -675,7 +816,8 @@ export default function Home() {
                         animate="visible"
                     >
                         <motion.span className="hero-eyebrow" variants={fadeUp}>
-                            <span /> THE ART OF HOSPITALITY
+                            <span />
+                            THE ART OF HOSPITALITY
                         </motion.span>
 
                         <motion.h1 variants={fadeUp}>
@@ -728,6 +870,7 @@ export default function Home() {
                 </div>
 
                 <div className="hero-orbit" aria-hidden="true" />
+
                 <div className="hero-particles" aria-hidden="true">
                     <span />
                     <span />
@@ -738,6 +881,7 @@ export default function Home() {
             </section>
 
             {/* INTRODUCTION */}
+
             <section className="intro-section reveal reveal-stagger">
                 <span className="section-eyebrow">WELCOME TO LUXEHUB</span>
 
@@ -758,11 +902,13 @@ export default function Home() {
                 </Link>
             </section>
 
-            {/* EXPERIENCES */}
+            {/* EXPERIENCES CAROUSEL */}
+
             <section className="experiences-section" id="experiences">
                 <div className="section-heading reveal reveal-stagger">
                     <div>
                         <span className="section-eyebrow">EXPLORE LUXEHUB</span>
+
                         <h2>
                             Designed for <em>every moment.</em>
                         </h2>
@@ -780,6 +926,7 @@ export default function Home() {
             </section>
 
             {/* HIGHLIGHTS */}
+
             <section className="highlights-section">
                 <motion.div
                     className="highlights-image reveal"
@@ -792,7 +939,10 @@ export default function Home() {
                                   y: -7,
                               }
                     }
-                    transition={{ duration: 0.5, ease: easeOut }}
+                    transition={{
+                        duration: 0.5,
+                        ease: easeOut,
+                    }}
                 >
                     <img
                         src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85"
@@ -810,7 +960,10 @@ export default function Home() {
                     variants={staggerContainer}
                     initial="hidden"
                     whileInView="visible"
-                    viewport={{ once: true, amount: 0.2 }}
+                    viewport={{
+                        once: true,
+                        amount: 0.2,
+                    }}
                 >
                     <motion.span className="section-eyebrow" variants={fadeUp}>
                         THE LUXEHUB DIFFERENCE
@@ -852,9 +1005,11 @@ export default function Home() {
             </section>
 
             {/* TESTIMONIALS */}
+
             <Testimonials />
 
             {/* FINAL CTA */}
+
             <section className="final-cta reveal">
                 <div className="final-cta-overlay" />
 
@@ -863,11 +1018,25 @@ export default function Home() {
                     initial={
                         reduceMotion
                             ? false
-                            : { opacity: 0, y: 35, rotateX: -5 }
+                            : {
+                                  opacity: 0,
+                                  y: 35,
+                                  rotateX: -5,
+                              }
                     }
-                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                    viewport={{ once: true, amount: 0.35 }}
-                    transition={{ duration: 0.9, ease: easeOut }}
+                    whileInView={{
+                        opacity: 1,
+                        y: 0,
+                        rotateX: 0,
+                    }}
+                    viewport={{
+                        once: true,
+                        amount: 0.35,
+                    }}
+                    transition={{
+                        duration: 0.9,
+                        ease: easeOut,
+                    }}
                 >
                     <span className="section-eyebrow">
                         YOUR NEXT CHAPTER BEGINS HERE
